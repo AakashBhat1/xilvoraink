@@ -11,16 +11,16 @@ All journals, peer-reviewed articles, monographs, DOIs (`10.0000/demo.*`), ISSNs
 ## Local Development
 
 ```bash
-npm install
-npm run dev
+pnpm install
+pnpm run dev
 ```
 
 ## Type-Checking & Production Build
 
 ```bash
-npm run typecheck
-npm run build
-npm run preview
+pnpm run typecheck
+pnpm run build
+pnpm run preview
 ```
 
 ## GitHub Pages Deployment
