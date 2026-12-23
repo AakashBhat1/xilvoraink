@@ -43,13 +43,13 @@ jobs:
 
       - name: Add GitHub Pages SPA fallback & .nojekyll
         run: |
-          touch dist/.nojekyll
-          cp dist/index.html dist/404.html
+          touch web/dist/.nojekyll
+          cp web/dist/index.html web/dist/404.html
 
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
         with:
-          path: dist
+          path: web/dist
 
   deploy:
     environment:
