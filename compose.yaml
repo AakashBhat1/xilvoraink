@@ -1,0 +1,88 @@
+# Xilvora Ink full-stack container topology (PostgreSQL 18 + one-shot SQL migrator + Hono SPA/API server + optional Cloudflare Tunnel)
+name: xilvoraink
+
+services:
+  db:
+    image: postgres:18-alpine
+    environment:
+      POSTGRES_DB: xilvoraink
+      POSTGRES_USER: xilvoraink
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+    volumes:
+      - pgdata:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U xilvoraink -d xilvoraink"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    restart: unless-stopped
+
+  migrate:
+    image: ${XILVORAINK_IMAGE:-xilvoraink:local}
+    build:
+      context: .
+      dockerfile: server/Dockerfile
+    command: ["node", "dist/migrate.js"]
+    environment:
+      NODE_ENV: production
+      DATABASE_URL: postgres://xilvoraink:${POSTGRES_PASSWORD}@db:5432/xilvoraink
+      SESSION_SECRET: ${SESSION_SECRET:?set SESSION_SECRET in .env}
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: "no"
+
+  app:
+    image: ${XILVORAINK_IMAGE:-xilvoraink:local}
+    build:
+      context: .
+      dockerfile: server/Dockerfile
+    environment:
+      NODE_ENV: production
+      HOST: 0.0.0.0
+      PORT: "8787"
+      DATABASE_URL: postgres://xilvoraink:${POSTGRES_PASSWORD}@db:5432/xilvoraink
+      PUBLIC_ORIGIN: ${PUBLIC_ORIGIN:-https://xilvoraink.ideasfreshly.store}
+      SESSION_SECRET: ${SESSION_SECRET:?set SESSION_SECRET in .env}
+      EMAIL_MODE: ${EMAIL_MODE:-outbox_sink}
+      EMAIL_FROM: ${EMAIL_FROM:-noreply@xilvoraink.ideasfreshly.store}
+      RESEND_API_KEY: ${RESEND_API_KEY:-}
+      TURNSTILE_MODE: ${TURNSTILE_MODE:-bypass_test}
+      TURNSTILE_SECRET_KEY: ${TURNSTILE_SECRET_KEY:-}
+    # Strictly bound to loopback 127.0.0.1; public traffic enters only via Cloudflare Tunnel / reverse proxy.
+    ports:
+      - "127.0.0.1:${APP_PORT:-8788}:8787"
+    volumes:
+      - uploads:/data/uploads
+    depends_on:
+      db:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "node",
+          "-e",
+          "fetch('http://127.0.0.1:8787/ready').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))",
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 10s
+    restart: unless-stopped
+
+  tunnel:
+    profiles: ["tunnel"]
+    image: cloudflare/cloudflared:latest
+    command: ["tunnel", "--no-autoupdate", "run"]
+    environment:
+      TUNNEL_TOKEN: ${CLOUDFLARE_TUNNEL_TOKEN:-}
+    depends_on:
+      - app
+    restart: unless-stopped
+
+volumes:
+  pgdata:
+  uploads:

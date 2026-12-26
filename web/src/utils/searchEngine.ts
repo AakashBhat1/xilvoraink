@@ -1007,6 +1007,7 @@ export function filterBooks(
     accessModels?: AccessModel[];
     yearFrom?: number;
     yearTo?: number;
+    maxPriceUsd?: number;
   },
   sort: SortOption = 'relevance',
 ): Book[] {
@@ -1039,6 +1040,12 @@ export function filterBooks(
       return false;
     }
     if (filters.yearTo !== undefined && book.year > filters.yearTo) {
+      return false;
+    }
+    if (
+      filters.maxPriceUsd !== undefined &&
+      !book.formats.some((fmt) => fmt.samplePriceUsd <= filters.maxPriceUsd!)
+    ) {
       return false;
     }
     if (tokens.length > 0) {
