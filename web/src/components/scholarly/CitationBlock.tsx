@@ -129,7 +129,7 @@ export function CitationBlock({
     event: KeyboardEvent<HTMLButtonElement>,
     index: number,
   ) => {
-    let nextIndex = index;
+    let nextIndex: number;
     if (event.key === 'ArrowRight') {
       nextIndex = (index + 1) % CITATION_FORMATS.length;
     } else if (event.key === 'ArrowLeft') {

@@ -40,10 +40,10 @@ Concise structured summary (150--250 words) covering problem statement, methodol
 \\section{Introduction}
 State research motivation, gap, and primary contributions.
 
-\\section{Methodology \& Data Availability}
+\\section{Methodology \\& Data Availability}
 Describe experimental setup, statistical calibration, and repository artifacts.
 
-\\section{Results \& Discussion}
+\\section{Results \\& Discussion}
 Present findings referencing vector figures and booktabs tables.
 
 \\end{document}`;

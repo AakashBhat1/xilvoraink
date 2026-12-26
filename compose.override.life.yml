@@ -1,0 +1,29 @@
+# Life Home-Server Production Override Template
+# Copy to /srv/apps/xilvoraink/compose.override.yml on Life before starting the stack.
+# Enforces lower CPU/OOM priority so AdGuard Home / critical DNS services retain highest host priority (server-ops Rule 12),
+# and bind-mounts persistent state under /srv/data/apps/xilvoraink/.
+
+services:
+  db:
+    oom_score_adj: 500
+    cpu_shares: 512
+    mem_limit: 512m
+    volumes:
+      - /srv/data/apps/xilvoraink/postgres:/var/lib/postgresql
+
+  migrate:
+    oom_score_adj: 500
+    cpu_shares: 512
+    mem_limit: 256m
+
+  app:
+    oom_score_adj: 500
+    cpu_shares: 512
+    mem_limit: 384m
+    volumes:
+      - /srv/data/apps/xilvoraink/uploads:/data/uploads
+
+  tunnel:
+    oom_score_adj: 500
+    cpu_shares: 512
+    mem_limit: 128m
