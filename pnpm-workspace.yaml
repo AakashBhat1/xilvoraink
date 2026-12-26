@@ -1,2 +1,7 @@
+packages:
+  - web
+  - server
+  - packages/*
+
 allowBuilds:
   esbuild: true

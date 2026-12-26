@@ -183,11 +183,32 @@ settings:
 
 importers:
 
-  .:
+  .: {}
+
+  packages/contracts:
+    dependencies:
+      zod:
+        specifier: ^4.6.7
+        version: 4.6.7
+    devDependencies:
+      typescript:
+        specifier: ^5.6.3
+        version: 5.9.3
+
+  server:
+    devDependencies:
+      typescript:
+        specifier: ^5.6.3
+        version: 5.9.3
+
+  web:
     dependencies:
       '@hookform/resolvers':
         specifier: ^7.0.12
         version: 7.0.12(@standard-schema/spec@1.1.0)(react-hook-form@7.92.0(@types/react@18.3.32)(react@18.3.1))(zod@4.6.7)
+      '@xilvoraink/contracts':
+        specifier: workspace:*
+        version: link:../packages/contracts
       framer-motion:
         specifier: ^11.15.0
         version: 11.18.2(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
