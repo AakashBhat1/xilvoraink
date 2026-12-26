@@ -5,6 +5,11 @@ import { createServer } from 'node:net';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import {
+  apiSuccessEnvelopeSchema,
+  healthStatusSchema,
+  readyStatusSchema,
+} from '@xilvoraink/contracts';
 import { createApp } from '../src/app';
 import { runMigrateCli } from '../src/cli/migrate';
 import { createDbClient, type Sql } from '../src/db/client';
@@ -136,10 +141,9 @@ describe('PostgreSQL 18 migrations, system tables & /ready integration', () => {
 
     const healthRes = await app.request('/health');
     expect(healthRes.status).toBe(200);
-    const healthJson = (await healthRes.json()) as ApiSuccessEnvelope<{
-      status: string;
-    }>;
-    expect(healthJson.data.status).toBe('alive');
+    const healthJson = await healthRes.json();
+    const parsedHealth = apiSuccessEnvelopeSchema(healthStatusSchema).parse(healthJson);
+    expect(parsedHealth.data.status).toBe('ok');
 
     const readyRes = await app.request('/ready');
     expect(readyRes.status).toBe(503);
@@ -277,14 +281,12 @@ describe('PostgreSQL 18 migrations, system tables & /ready integration', () => {
     for (const endpoint of ['/ready', '/api/v1/ready']) {
       const readyRes = await app.request(endpoint);
       expect(readyRes.status).toBe(200);
-      const readyBody = (await readyRes.json()) as ApiSuccessEnvelope<{
-        status: string;
-        database: string;
-        migrationsApplied: number;
-      }>;
+      const readyBody = apiSuccessEnvelopeSchema(readyStatusSchema).parse(
+        await readyRes.json(),
+      );
       expect(readyBody.success).toBe(true);
       expect(readyBody.data.status).toBe('ready');
-      expect(readyBody.data.database).toBe('connected');
+      expect(readyBody.data.database).toBe('ok');
       expect(readyBody.data.migrationsApplied).toBeGreaterThanOrEqual(1);
     }
 

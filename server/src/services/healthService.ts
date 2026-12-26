@@ -1,19 +1,12 @@
+import type { HealthStatus, ReadyStatus } from '@xilvoraink/contracts';
 import type { Logger } from '../log';
 import { log } from '../log';
 import type { SystemRepository } from '../repositories/systemRepository';
 
-export interface LivenessReport {
-  status: 'alive';
-  service: string;
-  timestamp: string;
-}
+export type LivenessReport = HealthStatus;
 
-export interface ReadinessReadyReport {
+export interface ReadinessReadyReport extends ReadyStatus {
   ready: true;
-  status: 'ready';
-  database: 'connected';
-  migrationsApplied: number;
-  timestamp: string;
 }
 
 export interface ReadinessFailureReport {
@@ -50,7 +43,7 @@ export function createHealthService(
   return {
     getLiveness(): LivenessReport {
       return {
-        status: 'alive',
+        status: 'ok',
         service: serviceName,
         timestamp: now().toISOString(),
       };
@@ -81,7 +74,7 @@ export function createHealthService(
         return {
           ready: true,
           status: 'ready',
-          database: 'connected',
+          database: 'ok',
           migrationsApplied: dbStatus.migrationsApplied,
           timestamp: now().toISOString(),
         };

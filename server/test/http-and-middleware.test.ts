@@ -19,14 +19,14 @@ import type { HealthService } from '../src/services/healthService';
 
 const stubHealthService: HealthService = {
   getLiveness: () => ({
-    status: 'alive',
+    status: 'ok',
     service: 'xilvoraink-server',
     timestamp: '2026-05-01T00:00:00.000Z',
   }),
   getReadiness: async () => ({
     ready: true,
     status: 'ready',
-    database: 'connected',
+    database: 'ok',
     migrationsApplied: 1,
     timestamp: '2026-05-01T00:00:00.000Z',
   }),
@@ -38,9 +38,8 @@ describe('HTTP envelope, AppError helpers & Zod validation wrapper', () => {
     app.get('/items', (c) =>
       ok(c, [{ id: '1' }], 200, {
         page: 1,
-        pageSize: 20,
+        limit: 20,
         total: 1,
-        totalPages: 1,
       }),
     );
     app.get('/bad-fail', (c) =>
@@ -53,7 +52,7 @@ describe('HTTP envelope, AppError helpers & Zod validation wrapper', () => {
     expect(body).toEqual({
       success: true,
       data: [{ id: '1' }],
-      meta: { page: 1, pageSize: 20, total: 1, totalPages: 1 },
+      meta: { page: 1, limit: 20, total: 1 },
     });
 
     const badFailRes = await app.request('/bad-fail');

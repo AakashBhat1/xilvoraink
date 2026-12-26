@@ -17,14 +17,14 @@ const realWebIndexHtml = readFileSync(
 
 const stubHealthService: HealthService = {
   getLiveness: () => ({
-    status: 'alive',
+    status: 'ok',
     service: 'xilvoraink-server',
     timestamp: '2026-05-01T00:00:00.000Z',
   }),
   getReadiness: async () => ({
     ready: true,
     status: 'ready',
-    database: 'connected',
+    database: 'ok',
     migrationsApplied: 1,
     timestamp: '2026-05-01T00:00:00.000Z',
   }),

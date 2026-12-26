@@ -1,30 +1,19 @@
 import type { Context } from 'hono';
+import type {
+  ApiEnvelope,
+  ApiErrorDetail,
+  ApiErrorEnvelope,
+  ApiSuccessEnvelope,
+  PaginationMeta,
+} from '@xilvoraink/contracts';
 
-export interface PaginationMeta {
-  page: number;
-  pageSize: number;
-  total: number;
-  totalPages: number;
-}
-
-export interface ApiSuccessEnvelope<T> {
-  success: true;
-  data: T;
-  meta?: PaginationMeta;
-}
-
-export interface ApiErrorDetail {
-  code: string;
-  message: string;
-  fields?: Record<string, string>;
-}
-
-export interface ApiErrorEnvelope {
-  success: false;
-  error: ApiErrorDetail;
-}
-
-export type ApiEnvelope<T> = ApiSuccessEnvelope<T> | ApiErrorEnvelope;
+export type {
+  ApiEnvelope,
+  ApiErrorDetail,
+  ApiErrorEnvelope,
+  ApiSuccessEnvelope,
+  PaginationMeta,
+};
 
 export type SuccessStatusCode = 200 | 201 | 202;
 
