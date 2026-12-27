@@ -13,7 +13,13 @@ export type EmailKind =
   | 'reset_password'
   | 'password_changed'
   | 'two_factor_changed'
-  | 'two_factor_locked';
+  | 'two_factor_locked'
+  | 'order_placed'
+  | 'order_cancelled'
+  | 'inquiry_received'
+  | 'newsletter_confirm'
+  | 'newsletter_welcome'
+  | 'staff_notice';
 
 interface MessageContent {
   subject: string;
@@ -21,7 +27,7 @@ interface MessageContent {
   action?: { label: string; url: string };
 }
 
-function compose(to: string, name: string | undefined, content: MessageContent): EmailMessage {
+export function compose(to: string, name: string | undefined, content: MessageContent): EmailMessage {
   const greeting = name ? `Hello ${name},` : 'Hello,';
   const { subject, paragraphs, action } = content;
   const text = [

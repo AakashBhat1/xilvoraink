@@ -49,7 +49,7 @@ beforeEach(() => {
 });
 
 describe('pages that need an account', () => {
-  it.each(['/checkout', '/order-confirmation/XLV-ORD-1', '/admin/proposals'])(
+  it.each(['/checkout', '/order-confirmation/XLV-ORD-1', '/admin/proposals', '/staff/inbox'])(
     'sends a visitor from %s to sign in',
     async (route) => {
       renderRoute(route);
@@ -105,13 +105,13 @@ describe('personal data in the browser', () => {
     mockAccount({ account: ACCOUNT });
     const first = renderRoute('/account');
     await waitFor(() => expect(usePublishingStore.getState().ownerId).toBe('user-a'), LOAD);
-    expect(usePublishingStore.getState().demoCart).toHaveLength(1);
+    expect(usePublishingStore.getState().cart).toHaveLength(1);
     first.unmount();
 
     mockAccount({ account: { ...ACCOUNT, id: 'user-b' } });
     renderRoute('/account');
     await waitFor(() => expect(usePublishingStore.getState().ownerId).toBe('user-b'), LOAD);
-    expect(usePublishingStore.getState().demoCart).toEqual([]);
+    expect(usePublishingStore.getState().cart).toEqual([]);
   });
 
   it('stays when the server cannot say who is signed in', async () => {
@@ -120,17 +120,17 @@ describe('personal data in the browser', () => {
     vi.stubGlobal('fetch', vi.fn(() => Promise.reject(new TypeError('Failed to fetch'))));
     renderRoute('/checkout');
     expect(await screen.findByText('We could not check your sign-in', undefined, LOAD)).toBeInTheDocument();
-    expect(usePublishingStore.getState().demoCart).toHaveLength(1);
+    expect(usePublishingStore.getState().cart).toHaveLength(1);
   });
 
   it('follows changes made in another tab', async () => {
     usePublishingStore.getState().addToCart(CART_ITEM);
     const name = 'xilvora_publishing_store_v2';
-    const other = JSON.parse(window.localStorage.getItem(name) ?? '{}') as { state: { demoCart: unknown[] } };
-    other.state.demoCart = [];
+    const other = JSON.parse(window.localStorage.getItem(name) ?? '{}') as { state: { cart: unknown[] } };
+    other.state.cart = [];
     window.localStorage.setItem(name, JSON.stringify(other));
     window.dispatchEvent(new StorageEvent('storage', { key: name, newValue: 'changed' }));
-    await waitFor(() => expect(usePublishingStore.getState().demoCart).toEqual([]));
+    await waitFor(() => expect(usePublishingStore.getState().cart).toEqual([]));
   });
 });
 
@@ -166,7 +166,7 @@ describe('another open tab', () => {
   it('starts fresh when the saved data was deleted', () => {
     usePublishingStore.getState().addToCart(CART_ITEM);
     window.dispatchEvent(new StorageEvent('storage', { key: 'xilvora_publishing_store_v2', newValue: null }));
-    expect(usePublishingStore.getState().demoCart).toEqual([]);
+    expect(usePublishingStore.getState().cart).toEqual([]);
   });
 });
 

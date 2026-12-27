@@ -17,7 +17,7 @@ export function VerifyEmailPage() {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const { showToast } = useToast();
-  const hasCart = usePublishingStore((s) => s.demoCart.length > 0);
+  const hasCart = usePublishingStore((s) => s.cart.length > 0);
   const { register, handleSubmit, setError, formState } = useForm({ defaultValues: { password: '' } });
   const { errors, isSubmitting } = formState;
 

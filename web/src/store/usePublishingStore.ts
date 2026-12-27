@@ -1,16 +1,12 @@
 import { create } from 'zustand';
 import { persist, createJSONStorage } from 'zustand/middleware';
 import { browserStorage, followOtherTabs } from './browserStorage';
-import {
-  MAX_CART_QUANTITY,
-  migratePersistedState,
-  readPersistedState,
-} from './persistedPublishingState';
+import { MAX_ORDER_LINES, MAX_ORDER_QUANTITY, type OrderItemInput } from '@xilvoraink/contracts';
+import { migratePersistedState, readPersistedState } from './persistedPublishingState';
 import type { AuthorSubmissionDraft, DemoSubmissionRecord } from '../types/publishing';
 import type {
   CookiePreferences,
-  DemoCartItem,
-  DemoOrder,
+  CartItem,
   ReadingPreferences,
   RecentlyViewedItem,
   SavedPublicationItem,
@@ -105,29 +101,39 @@ export interface PublishingStoreState {
     personalizationDemo: boolean;
   }) => void;
 
-  // Cart & Promo & Demo Orders
-  demoCart: DemoCartItem[];
+  // Cart, promo code & checkout
+  cart: CartItem[];
   promoCode: string;
-  addToCart: (item: DemoCartItem) => void;
+  /** False when the cart is full and nothing was added. */
+  addToCart: (item: CartItem) => boolean;
   updateCartQty: (
     bookSlug: string,
-    format: DemoCartItem['format'],
+    format: CartItem['format'],
     quantity: number,
   ) => void;
   changeCartFormat: (
     bookSlug: string,
-    oldFormat: DemoCartItem['format'],
-    newFormat: DemoCartItem['format'],
+    oldFormat: CartItem['format'],
+    newFormat: CartItem['format'],
     newPriceUsd: number,
     newIsbn: string,
   ) => void;
-  removeFromCart: (bookSlug: string, format: DemoCartItem['format']) => void;
+  removeFromCart: (bookSlug: string, format: CartItem['format']) => void;
   clearCart: () => void;
-  applyPromoCode: (code: string) => { valid: boolean; discountRate: number; message: string };
-  orders: DemoOrder[];
-  placeDemoOrder: (
-    payload: Omit<DemoOrder, 'id' | 'placedAt' | 'isSimulated'>,
-  ) => DemoOrder;
+  /** Only remembers the code. The server decides whether it gives a discount. */
+  setPromoCode: (code: string) => void;
+  /**
+   * Names the order being placed, from before it is sent until the server confirms it. Kept in the
+   * browser so that a lost answer, or a closed tab, can never lead to a second order.
+   */
+  checkoutKey: string | null;
+  /** The key of the current checkout; makes one if there is none. */
+  beginCheckout: () => string;
+  /** Takes what was ordered out of the cart. Anything added meanwhile stays. */
+  /** False when this checkout was already completed, or the cart is someone else's by now. */
+  completeCheckout: (key: string, ordered: readonly OrderItemInput[]) => boolean;
+  /** Forgets a key whose order the server has refused. */
+  abandonCheckout: (key: string) => void;
 
   /** Names this browser's guest data, so the server adds it to an account only once. */
   guestId: string;
@@ -153,16 +159,16 @@ export const allowsPersonalization = (preferences: CookiePreferences | null): bo
   preferences?.personalizationDemo ?? true;
 
 const limitQuantity = (quantity: number): number =>
-  Math.min(MAX_CART_QUANTITY, Math.trunc(quantity));
+  Math.min(MAX_ORDER_QUANTITY, Math.trunc(quantity));
 
 const NO_PERSONAL_DATA = {
   ownerId: null,
   savedArticles: [],
   recentlyViewed: [],
   searchHistory: [],
-  demoCart: [],
+  cart: [],
   promoCode: '',
-  orders: [],
+  checkoutKey: null,
   submissionDraft: null,
   submittedManuscripts: SEEDED_SUBMISSIONS,
 } satisfies Partial<PublishingStoreState>;
@@ -252,32 +258,30 @@ export const usePublishingStore = create<PublishingStoreState>()(
           },
         }),
 
-      demoCart: [],
+      cart: [],
       promoCode: '',
       addToCart: (item) => {
-        const current = get().demoCart;
+        const current = get().cart;
         const idx = current.findIndex(
           (entry) =>
             entry.bookSlug === item.bookSlug && entry.format === item.format,
         );
         if (idx >= 0) {
-          const updated = [...current];
-          updated[idx] = {
-            ...updated[idx],
-            quantity: limitQuantity(updated[idx].quantity + Math.max(1, item.quantity)),
-          };
-          set({ demoCart: updated });
-        } else {
+          const quantity = limitQuantity(current[idx].quantity + Math.max(1, item.quantity));
+          if (quantity === current[idx].quantity) return false;
           set({
-            demoCart: [
-              ...current,
-              { ...item, quantity: limitQuantity(Math.max(1, item.quantity)) },
-            ],
+            cart: current.map((entry, position) => (position === idx ? { ...entry, quantity } : entry)),
           });
+          return true;
         }
+        if (current.length >= MAX_ORDER_LINES) return false;
+        set({
+          cart: [...current, { ...item, quantity: limitQuantity(Math.max(1, item.quantity)) }],
+        });
+        return true;
       },
       updateCartQty: (bookSlug, format, quantity) => {
-        const current = get().demoCart;
+        const current = get().cart;
         const next =
           quantity <= 0
             ? current.filter(
@@ -289,7 +293,7 @@ export const usePublishingStore = create<PublishingStoreState>()(
                   ? { ...entry, quantity: limitQuantity(quantity) }
                   : entry,
               );
-        set({ demoCart: next });
+        set({ cart: next });
       },
       changeCartFormat: (
         bookSlug,
@@ -299,7 +303,7 @@ export const usePublishingStore = create<PublishingStoreState>()(
         newIsbn,
       ) => {
         if (oldFormat === newFormat) return;
-        const current = get().demoCart;
+        const current = get().cart;
         const source = current.find(
           (item) => item.bookSlug === bookSlug && item.format === oldFormat,
         );
@@ -312,7 +316,7 @@ export const usePublishingStore = create<PublishingStoreState>()(
         );
         if (existingTarget) {
           set({
-            demoCart: withoutOld.map((item) =>
+            cart: withoutOld.map((item) =>
               item.bookSlug === bookSlug && item.format === newFormat
                 ? { ...item, quantity: limitQuantity(item.quantity + source.quantity) }
                 : item,
@@ -320,7 +324,7 @@ export const usePublishingStore = create<PublishingStoreState>()(
           });
         } else {
           set({
-            demoCart: [
+            cart: [
               ...withoutOld,
               {
                 ...source,
@@ -334,55 +338,35 @@ export const usePublishingStore = create<PublishingStoreState>()(
       },
       removeFromCart: (bookSlug, format) =>
         set((state) => ({
-          demoCart: state.demoCart.filter(
+          cart: state.cart.filter(
             (entry) =>
               !(entry.bookSlug === bookSlug && entry.format === format),
           ),
         })),
-      clearCart: () => set({ demoCart: [], promoCode: '' }),
-      applyPromoCode: (code) => {
-        const normalized = code.trim().toUpperCase();
-        if (normalized === 'SCHOLAR15') {
-          set({ promoCode: 'SCHOLAR15' });
-          return {
-            valid: true,
-            discountRate: 0.15,
-            message: 'Promo SCHOLAR15 applied: 15% academic demonstration discount.',
-          };
-        }
-        if (normalized === 'LIBRARY20') {
-          set({ promoCode: 'LIBRARY20' });
-          return {
-            valid: true,
-            discountRate: 0.2,
-            message: 'Promo LIBRARY20 applied: 20% institutional demonstration discount.',
-          };
-        }
-        if (!normalized) {
-          set({ promoCode: '' });
-          return { valid: false, discountRate: 0, message: 'Promo code cleared.' };
-        }
-        return {
-          valid: false,
-          discountRate: 0,
-          message: 'Unrecognized code. Try SCHOLAR15 or LIBRARY20 (demo).',
-        };
-      },
+      clearCart: () => set({ cart: [], promoCode: '' }),
+      setPromoCode: (code) => set({ promoCode: code.trim().toUpperCase() }),
 
-      orders: [],
-      placeDemoOrder: (payload) => {
-        const order: DemoOrder = {
-          ...payload,
-          id: `XLV-ORD-${Math.floor(100000 + Math.random() * 899999)}`,
-          placedAt: new Date().toISOString(),
-          isSimulated: true,
-        };
-        set((state) => ({
-          orders: [order, ...state.orders],
-          demoCart: [],
-          promoCode: '',
-        }));
-        return order;
+      checkoutKey: null,
+      beginCheckout: () => {
+        const key = get().checkoutKey ?? crypto.randomUUID();
+        set({ checkoutKey: key });
+        return key;
+      },
+      completeCheckout: (key, ordered) => {
+        // A late answer must not touch a cart that has moved on, or belongs to someone else.
+        if (get().checkoutKey !== key) return false;
+        const left = get().cart.flatMap((item) => {
+          const bought = ordered.find(
+            (line) => line.bookSlug === item.bookSlug && line.format === item.format,
+          );
+          const quantity = item.quantity - (bought?.quantity ?? 0);
+          return quantity > 0 ? [{ ...item, quantity }] : [];
+        });
+        set({ cart: left, promoCode: '', checkoutKey: null });
+        return true;
+      },
+      abandonCheckout: (key) => {
+        if (get().checkoutKey === key) set({ checkoutKey: null });
       },
 
       guestId: crypto.randomUUID(),
@@ -418,7 +402,7 @@ export const usePublishingStore = create<PublishingStoreState>()(
     {
       name: 'xilvora_publishing_store_v2',
       storage: createJSONStorage(() => browserStorage),
-      version: 1,
+      version: 2,
       migrate: migratePersistedState,
       merge: (stored, current) => ({ ...current, ...readPersistedState(stored) }),
       partialize: (state) => ({
@@ -427,9 +411,9 @@ export const usePublishingStore = create<PublishingStoreState>()(
         recentlyViewed: state.recentlyViewed,
         searchHistory: state.searchHistory,
         cookiePreferences: state.cookiePreferences,
-        demoCart: state.demoCart,
+        cart: state.cart,
         promoCode: state.promoCode,
-        orders: state.orders,
+        checkoutKey: state.checkoutKey,
         guestId: state.guestId,
         personalDataId: state.personalDataId,
         ownerId: state.ownerId,

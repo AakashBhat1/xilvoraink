@@ -25,7 +25,7 @@ export interface GlobalHeaderProps {
 export function GlobalHeader({ onOpenSearchModal }: GlobalHeaderProps) {
   const location = useLocation();
   const { savedArticles } = useLibrary();
-  const demoCart = usePublishingStore((s) => s.demoCart);
+  const cart = usePublishingStore((s) => s.cart);
   const { account, status } = useAccount();
 
   const [activeCategory, setActiveCategory] = useState<MegaMenuCategory | null>(
@@ -39,7 +39,7 @@ export function GlobalHeader({ onOpenSearchModal }: GlobalHeaderProps) {
   const mobileDrawerId = useId();
   const inlineSearchId = useId();
 
-  const cartCount = demoCart.reduce((sum, item) => sum + item.quantity, 0);
+  const cartCount = cart.reduce((sum, item) => sum + item.quantity, 0);
 
   useEffect(() => {
     if (!activeCategory) return;

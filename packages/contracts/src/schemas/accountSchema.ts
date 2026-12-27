@@ -1,4 +1,12 @@
 import * as z from 'zod';
+import {
+  catalogueSlugSchema,
+  emailSchema,
+  institutionSchema,
+  linkTokenSchema,
+  personNameSchema,
+  textField,
+} from './fields';
 
 export const USER_ROLES = ['author', 'reviewer', 'editor', 'admin', 'librarian'] as const;
 export type UserRole = (typeof USER_ROLES)[number];
@@ -13,21 +21,6 @@ export const MAX_PASSWORD_LENGTH = 128;
 export const MAX_SAVED_ITEMS = 500;
 export const MAX_HISTORY_ITEMS = 15;
 
-// PostgreSQL text cannot hold a null character.
-const withoutNull = (value: string): boolean => !value.includes('\0');
-const text = (max: number) =>
-  z.string().trim().max(max, `Use at most ${String(max)} characters.`).refine(withoutNull);
-
-export const emailSchema = z
-  .string()
-  .trim()
-  .toLowerCase()
-  .max(254, 'Enter a valid email address.')
-  .pipe(z.email('Enter a valid email address.'));
-
-const nameSchema = text(120).min(2, 'Enter your full name.');
-const institutionSchema = text(200);
-
 export const newPasswordSchema = z
   .string()
   .min(MIN_PASSWORD_LENGTH, `Use at least ${String(MIN_PASSWORD_LENGTH)} characters.`)
@@ -35,18 +28,15 @@ export const newPasswordSchema = z
 
 const existingPasswordSchema = z.string().min(1, 'Enter your password.').max(MAX_PASSWORD_LENGTH);
 
-/** 32 random bytes, base64url. */
-export const accountTokenSchema = z.string().regex(/^[\w-]{43}$/, 'This link is not valid.');
-
 export const registerRequestSchema = z.strictObject({
-  name: nameSchema,
+  name: personNameSchema,
   email: emailSchema,
   password: newPasswordSchema,
   institution: institutionSchema.default(''),
 });
 
 export const verifyEmailRequestSchema = z.strictObject({
-  token: accountTokenSchema,
+  token: linkTokenSchema,
   password: existingPasswordSchema,
 });
 
@@ -74,7 +64,7 @@ export const disableTwoFactorRequestSchema = z.strictObject({
 export const forgotPasswordRequestSchema = z.strictObject({ email: emailSchema });
 
 export const resetPasswordRequestSchema = z.strictObject({
-  token: accountTokenSchema,
+  token: linkTokenSchema,
   password: newPasswordSchema,
 });
 
@@ -84,7 +74,7 @@ export const changePasswordRequestSchema = z.strictObject({
 });
 
 export const updateProfileRequestSchema = z.strictObject({
-  name: nameSchema,
+  name: personNameSchema,
   institution: institutionSchema,
   orcid: z
     .string()
@@ -111,6 +101,10 @@ export const sessionStateSchema = z.object({
   account: accountSchema.nullable(),
   /** False when the server cannot send email, so sign-up and password reset are closed. */
   registrationOpen: z.boolean(),
+  /** True while no email service is set up: messages are kept and sent once there is one. */
+  emailDelayed: z.boolean(),
+  /** Present when public forms need a Cloudflare Turnstile check. */
+  turnstileSiteKey: z.string().nullable(),
 });
 
 export const sessionSummarySchema = z.object({
@@ -121,30 +115,29 @@ export const sessionSummarySchema = z.object({
   lastSeenAt: z.string(),
 });
 
-const catalogueSlug = z.string().regex(/^[\w-]{1,200}$/);
 // Only paths on this site: never `//host` or `javascript:`.
 const sitePath = z.string().max(400).regex(/^\/(?![/\\])[\w\-./]*$/);
 
 export const savedItemKeySchema = z.object({
   entityType: z.enum(['article', 'book', 'chapter', 'proceedings']),
-  slug: catalogueSlug,
+  slug: catalogueSlugSchema,
 });
 
 export const savedItemInputSchema = z.strictObject({
   ...savedItemKeySchema.shape,
-  title: text(500).min(1),
+  title: textField(500).min(1),
   url: sitePath,
-  authorsLabel: text(500),
+  authorsLabel: textField(500),
   year: z.number().int().min(0).max(9999),
-  sampleDoi: text(200),
+  sampleDoi: textField(200),
 });
 
 export const historyItemInputSchema = z.strictObject({
   entityType: z.enum(['article', 'journal', 'book', 'chapter', 'proceedings']),
-  slug: catalogueSlug,
-  title: text(500).min(1),
+  slug: catalogueSlugSchema,
+  title: textField(500).min(1),
   url: sitePath,
-  subtitle: text(500),
+  subtitle: textField(500),
 });
 
 export const savedItemSchema = savedItemInputSchema.extend({ savedAt: z.string() });

@@ -1,21 +1,27 @@
-import { MAX_HISTORY_ITEMS, MAX_SAVED_ITEMS, historyItemSchema, savedItemSchema } from '@xilvoraink/contracts';
+import {
+  BOOK_FORMATS,
+  MAX_HISTORY_ITEMS,
+  MAX_ORDER_LINES,
+  MAX_ORDER_QUANTITY,
+  MAX_SAVED_ITEMS,
+  historyItemSchema,
+  savedItemSchema,
+} from '@xilvoraink/contracts';
 import { z } from 'zod';
 import type { PublishingStoreState } from './usePublishingStore';
-
-export const MAX_CART_QUANTITY = 99;
 
 const cartItemSchema = z.object({
   bookSlug: z.string(),
   title: z.string(),
   authorsLabel: z.string(),
   sampleIsbn: z.string(),
-  format: z.enum(['Hardcover', 'Paperback', 'eBook (PDF/ePub)']),
+  format: z.enum(BOOK_FORMATS),
   samplePriceUsd: z.number().nonnegative(),
   quantity: z
     .number()
     .int()
     .min(1)
-    .transform((quantity) => Math.min(quantity, MAX_CART_QUANTITY)),
+    .transform((quantity) => Math.min(quantity, MAX_ORDER_QUANTITY)),
 });
 
 /** Keeps the entries that are valid, so one damaged entry does not cost the visitor the rest. */
@@ -30,14 +36,6 @@ const listOf = <T extends z.ZodType>(schema: T, max: number) =>
       .slice(0, max),
   );
 
-const orderSchema = z.looseObject({
-  id: z.string(),
-  placedAt: z.string(),
-  subtotalUsd: z.number(),
-  discountUsd: z.number(),
-  totalUsd: z.number(),
-  items: z.array(cartItemSchema),
-});
 const manuscriptSchema = z.looseObject({
   id: z.string(),
   manuscriptTitle: z.string(),
@@ -65,9 +63,9 @@ const persistedSchema = z.object({
   savedArticles: listOf(savedItemSchema, MAX_SAVED_ITEMS),
   recentlyViewed: listOf(historyItemSchema, MAX_HISTORY_ITEMS),
   searchHistory: listOf(z.string(), 10),
-  demoCart: listOf(cartItemSchema, 100),
+  cart: listOf(cartItemSchema, MAX_ORDER_LINES),
   promoCode: z.string().catch(''),
-  orders: listOf(orderSchema, 200),
+  checkoutKey: z.uuid().nullable().catch(null),
   submissionDraft: z.looseObject({ updatedAt: z.string() }).nullable().catch(null),
   submittedManuscripts: listOf(manuscriptSchema, 200).optional(),
 });
@@ -88,12 +86,19 @@ export function readPersistedState(stored: unknown): Partial<PublishingStoreStat
   } as unknown as Partial<PublishingStoreState>;
 }
 
-/** Version 0 had pretend accounts and receipts that could belong to anyone who used the browser. */
+/**
+ * Version 0 had pretend accounts and receipts that could belong to anyone who used the browser.
+ * Version 1 kept orders in the browser; they are on the server now. The cart is carried over.
+ */
 export function migratePersistedState(stored: unknown, version: number): unknown {
-  if (version >= 1 || typeof stored !== 'object' || stored === null) return stored;
-  const kept: Record<string, unknown> = { ...stored };
-  delete kept.demoAccount;
-  delete kept.orders;
-  delete kept.notifications;
-  return kept;
+  if (version >= 2 || typeof stored !== 'object' || stored === null) return stored;
+  const { demoAccount: _account, orders: _orders, notifications, demoCart, ...kept } = stored as Record<
+    string,
+    unknown
+  >;
+  return {
+    ...kept,
+    ...(demoCart === undefined ? {} : { cart: demoCart }),
+    ...(version >= 1 && notifications !== undefined ? { notifications } : {}),
+  };
 }

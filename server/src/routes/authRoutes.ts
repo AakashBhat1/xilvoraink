@@ -25,7 +25,8 @@ export interface AuthRoutesDeps {
   sessionService: SessionService;
   twoFactorService: TwoFactorService;
   cookies: AuthCookies;
-  registrationOpen: boolean;
+  /** What every page needs to know about this server. */
+  site: Pick<SessionState, 'registrationOpen' | 'emailDelayed' | 'turnstileSiteKey'>;
 }
 
 export function createAuthRoutes(deps: AuthRoutesDeps): Hono<{ Variables: SessionVariables }> {
@@ -50,7 +51,7 @@ export function createAuthRoutes(deps: AuthRoutesDeps): Hono<{ Variables: Sessio
   router.get('/session', (c) => {
     const state: SessionState = {
       account: c.get('session')?.account ?? null,
-      registrationOpen: deps.registrationOpen,
+      ...deps.site,
     };
     return ok(c, state);
   });

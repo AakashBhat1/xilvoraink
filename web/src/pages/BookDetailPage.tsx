@@ -11,7 +11,7 @@ import {
 } from 'lucide-react';
 import { useCatalogueRecord, useCatalogues } from '../api/catalogue';
 import { useLibrary } from '../context/LibraryContext';
-import { usePublishingStore } from '../store/usePublishingStore';
+import { useAddToCart } from '../shop/cart';
 import { useToast } from '../context/ToastContext';
 import { usePageSeo } from '../utils/seo';
 import type { CitationInput } from '../types/search';
@@ -32,7 +32,7 @@ export function BookDetailPage() {
   const book = useCatalogueRecord('books', slug);
 
   const { showToast } = useToast();
-  const addToCart = usePublishingStore((s) => s.addToCart);
+  const addToCart = useAddToCart();
   const { recordView } = useLibrary();
 
   const [selectedFormatIdx, setSelectedFormatIdx] = useState(0);
@@ -82,59 +82,22 @@ export function BookDetailPage() {
   const companionBook = relatedBooks[0];
 
   const handleAddSelected = () => {
-    if (!activeFormat) return;
-    addToCart({
-      bookSlug: book.slug,
-      title: book.title,
-      authorsLabel: book.authors.map((a) => a.name).join(', '),
-      sampleIsbn: activeFormat.sampleIsbn,
-      format: activeFormat.format,
-      samplePriceUsd: activeFormat.samplePriceUsd,
-      quantity: 1,
-    });
-    showToast({
-      title: 'Added to Demo Cart',
-      message: `${book.title} (${activeFormat.format})`,
-      variant: 'success',
-    });
+    if (activeFormat) addToCart({ book, format: activeFormat });
   };
 
   const handleBuyEbook = () => {
-    if (!ebookFormat) return;
-    addToCart({
-      bookSlug: book.slug,
-      title: book.title,
-      authorsLabel: book.authors.map((a) => a.name).join(', '),
-      sampleIsbn: ebookFormat.sampleIsbn,
-      format: ebookFormat.format,
-      samplePriceUsd: ebookFormat.samplePriceUsd,
-      quantity: 1,
-    });
-    showToast({
-      title: 'eBook Added to Demo Cart',
-      message: `${book.title} (${ebookFormat.format})`,
-      variant: 'success',
-    });
+    if (ebookFormat) addToCart({ book, format: ebookFormat });
   };
 
   const handleAddBundle = () => {
-    handleAddSelected();
-    if (bundleChecked && companionBook?.formats[0]) {
-      addToCart({
-        bookSlug: companionBook.slug,
-        title: companionBook.title,
-        authorsLabel: companionBook.authors.map((a) => a.name).join(', '),
-        sampleIsbn: companionBook.formats[0].sampleIsbn,
-        format: companionBook.formats[0].format,
-        samplePriceUsd: companionBook.formats[0].samplePriceUsd,
-        quantity: 1,
-      });
-    }
-    showToast({
-      title: 'Bundle Added to Demo Cart',
-      message: 'Selected monograph bundle added to your client-side cart.',
-      variant: 'success',
-    });
+    if (!activeFormat) return;
+    const [companionFormat] = companionBook?.formats ?? [];
+    addToCart(
+      { book, format: activeFormat },
+      ...(bundleChecked && companionBook && companionFormat
+        ? [{ book: companionBook, format: companionFormat }]
+        : []),
+    );
   };
 
   const citationInput: CitationInput = {
@@ -235,7 +198,7 @@ export function BookDetailPage() {
                   >
                     <ShoppingCart className="h-4 w-4" aria-hidden="true" />
                     <span>
-                      Add to Demo Cart —{' '}
+                      Add to Cart —{' '}
                       {activeFormat.samplePriceUsd === 0
                         ? 'OA ($0)'
                         : `$${activeFormat.samplePriceUsd}`}
@@ -260,10 +223,10 @@ export function BookDetailPage() {
 
               <div className="flex flex-col gap-3 border-t border-border pt-3">
                 <Link
-                  to="/contact?topic=book-inspection"
+                  to="/contact"
                   className="flex items-center justify-between text-xs font-bold text-ink hover:underline decoration-lime decoration-2 underline-offset-4"
                 >
-                  <span>Request inspection copy (Demo)</span>
+                  <span>Request inspection copy</span>
                   <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
                 </Link>
 

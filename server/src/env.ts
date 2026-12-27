@@ -71,6 +71,8 @@ export const envSchema = z
       z.enum(['bypass_test', 'enforce']).default('bypass_test'),
     ),
     TURNSTILE_SECRET_KEY: optionalNonEmptyString,
+    TURNSTILE_SITE_KEY: optionalNonEmptyString,
+    STAFF_NOTIFY_EMAIL: z.preprocess(emptyStringToUndefined, z.string().trim().email().optional()),
   })
   .superRefine((data, ctx) => {
     if (data.NODE_ENV === 'production' && !data.PUBLIC_ORIGIN.startsWith('https://')) {
@@ -99,16 +101,14 @@ export const envSchema = z
     }
 
     if (data.TURNSTILE_MODE === 'enforce') {
-      if (
-        !data.TURNSTILE_SECRET_KEY ||
-        data.TURNSTILE_SECRET_KEY.trim().length === 0
-      ) {
-        ctx.addIssue({
-          code: 'custom',
-          path: ['TURNSTILE_SECRET_KEY'],
-          message:
-            'TURNSTILE_SECRET_KEY is required when TURNSTILE_MODE is "enforce"',
-        });
+      for (const key of ['TURNSTILE_SECRET_KEY', 'TURNSTILE_SITE_KEY'] as const) {
+        if (!data[key]) {
+          ctx.addIssue({
+            code: 'custom',
+            path: [key],
+            message: `${key} is required when TURNSTILE_MODE is "enforce"`,
+          });
+        }
       }
     }
   });

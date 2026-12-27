@@ -77,7 +77,7 @@ export function InstitutionsPage() {
           COUNTER & MARC21 Hub
         </Link>
         <Link
-          to="/contact"
+          to="/librarians#licensing-form"
           className="inline-flex min-h-[44px] items-center rounded-full bg-lime px-5 py-2 text-sm font-medium text-ink hover:bg-lime-hover"
         >
           Request Institutional Quote
@@ -141,14 +141,14 @@ export function InstitutionsPage() {
 
                 <div className="mt-6 border-t border-current/15 pt-4">
                   <Link
-                    to="/librarians#licensing-inquiry"
+                    to="/librarians#licensing-form"
                     className={`inline-flex min-h-[44px] w-full items-center justify-center rounded-full px-4 py-2 text-sm font-semibold transition-colors ${
                       tier.highlighted
                         ? 'bg-lime text-ink hover:bg-lime-hover'
                         : 'border border-border bg-surface text-ink hover:border-ink'
                     }`}
                   >
-                    Inquire About Agreement (Demo)
+                    Inquire About Agreement
                   </Link>
                 </div>
               </article>

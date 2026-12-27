@@ -1,5 +1,6 @@
 import { Hono } from 'hono';
 import { createSecretBox } from './auth/crypto';
+import { createDesk } from './desk';
 import type { Sql } from './db/client';
 import type { Logger } from './log';
 import { createResendSender } from './mail/resendSender';
@@ -10,9 +11,9 @@ import { createReaderRepository } from './repositories/readerRepository';
 import { createSessionRepository } from './repositories/sessionRepository';
 import { createAuthRoutes } from './routes/authRoutes';
 import { createMeRoutes } from './routes/meRoutes';
-import { createStaffRoutes } from './routes/staffRoutes';
 import { createAccountService } from './services/accountService';
 import { createEmailService, type EmailSender, type EmailService } from './services/emailService';
+import { noHumanCheck, type HumanCheck } from './services/humanCheck';
 import { createSessionService } from './services/sessionService';
 import { createTwoFactorService } from './services/twoFactorService';
 
@@ -26,6 +27,10 @@ export interface AccountsConfig {
   emailSender?: EmailSender;
   /** Sign-up and password reset need working email. */
   registrationOpen: boolean;
+  /** Set when public forms need a Cloudflare Turnstile check. */
+  turnstile?: { siteKey: string; check: HumanCheck };
+  /** Told about new orders and messages, besides the staff inbox. */
+  staffEmail?: string;
   now?: () => number;
 }
 
@@ -59,7 +64,7 @@ export function createEmailSender(env: {
     : undefined;
 }
 
-/** Wires accounts, sessions, two-factor sign-in and per-reader data. */
+/** Wires everything that depends on who is signed in, and what visitors send to the publisher. */
 export function createAccounts(sql: Sql, config: AccountsConfig): AccountsModule {
   const { logger, publicOrigin, registrationOpen } = config;
   const accounts = createAccountRepository(sql);
@@ -86,14 +91,33 @@ export function createAccounts(sql: Sql, config: AccountsConfig): AccountsModule
     now: config.now,
   });
   const cookies = createAuthCookies(publicOrigin.startsWith('https://'));
+  const desk = createDesk(sql, {
+    accounts,
+    email,
+    humanCheck: config.turnstile?.check ?? noHumanCheck,
+    origin: publicOrigin,
+    throttleSecret: config.sessionSecret,
+    staffEmail: config.staffEmail,
+    logger,
+  });
 
   const routes = new Hono<{ Variables: SessionVariables }>();
-  for (const area of ['/auth/*', '/me/*', '/staff/*']) {
+  for (const area of ['/auth/*', '/me/*', '/orders', '/orders/*', '/staff/*']) {
     routes.use(area, createSessionLoader(sessionService, cookies));
   }
   routes.route(
     '/auth',
-    createAuthRoutes({ accountService, sessionService, twoFactorService, cookies, registrationOpen }),
+    createAuthRoutes({
+      accountService,
+      sessionService,
+      twoFactorService,
+      cookies,
+      site: {
+        registrationOpen,
+        emailDelayed: config.emailSender === undefined,
+        turnstileSiteKey: config.turnstile?.siteKey ?? null,
+      },
+    }),
   );
   routes.route(
     '/me',
@@ -105,7 +129,10 @@ export function createAccounts(sql: Sql, config: AccountsConfig): AccountsModule
       cookies,
     }),
   );
-  routes.route('/staff', createStaffRoutes());
+  routes.route('/orders', desk.orders);
+  routes.route('/staff', desk.staff);
+  routes.route('/cart', desk.cart);
+  routes.route('/', desk.forms);
 
   return {
     routes,
@@ -121,7 +148,10 @@ export function createAccounts(sql: Sql, config: AccountsConfig): AccountsModule
       };
       const timers = [
         every('email', EMAIL_INTERVAL_MS, () => email.run()),
-        every('cleanup', CLEANUP_INTERVAL_MS, () => accounts.removeExpired()),
+        every('cleanup', CLEANUP_INTERVAL_MS, async () => {
+          await accounts.removeExpired();
+          await email.removeFinished();
+        }),
       ];
       return async () => {
         timers.forEach((timer) => clearInterval(timer));

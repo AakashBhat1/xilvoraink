@@ -186,7 +186,7 @@ export function ReviewersPortalPage() {
               to="/contact"
               className="inline-flex min-h-[44px] items-center rounded-editorial bg-primary px-4 py-2 text-sm font-semibold text-white hover:bg-secondary"
             >
-              Volunteer Inquiry (Demo)
+              Volunteer Inquiry
             </Link>
           </div>
         </section>

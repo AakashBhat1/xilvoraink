@@ -1,5 +1,6 @@
 import type { UpdateProfileRequest, UserRole } from '@xilvoraink/contracts';
 import type { Sql, Tx } from '../db/client';
+import { addAuditEntry } from './auditLog';
 
 export interface UserRecord {
   id: string;
@@ -232,10 +233,8 @@ export function createAccountRepository(sql: Sql) {
     },
 
     async audit(entry: AuditEntry): Promise<void> {
-      await sql`
-        INSERT INTO public.audit_log (action, actor_user_id, entity_type, entity_id, ip_address, metadata)
-        VALUES (${entry.action}, ${entry.actorId ?? null}, 'user', ${entry.targetUserId},
-          ${entry.ip ?? null}, ${sql.json(entry.details ?? {})})`;
+      const { targetUserId, ...rest } = entry;
+      await addAuditEntry(sql, { ...rest, entityType: 'user', entityId: targetUserId });
     },
 
     /** Counts one attempt and returns how many were made in the current window. */

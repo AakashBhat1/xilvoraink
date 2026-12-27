@@ -1,11 +1,12 @@
 import { useQueryClient } from '@tanstack/react-query';
-import { Bookmark, Clock, LogOut, Package, ShieldCheck, Trash2, User } from 'lucide-react';
+import { Bookmark, Clock, Inbox, LogOut, ShieldCheck, Trash2, User } from 'lucide-react';
 import { Link, useNavigate } from 'react-router-dom';
 import { signOut, useAccount } from '../account/session';
 import { describeError } from '../api/client';
 import { DeviceList } from '../components/account/DeviceList';
 import { GuestItemsPrompt } from '../components/account/GuestItemsPrompt';
 import { LibraryStatus } from '../components/account/LibraryStatus';
+import { OrderHistory } from '../components/account/OrderHistory';
 import { PasswordForm } from '../components/account/PasswordForm';
 import { ProfileForm } from '../components/account/ProfileForm';
 import { ReadingSettings } from '../components/account/ReadingSettings';
@@ -16,8 +17,6 @@ import { LoadingSkeleton } from '../components/common/LoadingSkeleton';
 import { PageHeader } from '../components/common/PageHeader';
 import { useLibrary } from '../context/LibraryContext';
 import { useToast } from '../context/ToastContext';
-import { usePublishingStore } from '../store/usePublishingStore';
-import { formatMoment } from '../utils/dates';
 import { usePageSeo } from '../utils/seo';
 
 export function AccountPage() {
@@ -27,7 +26,6 @@ export function AccountPage() {
   const queryClient = useQueryClient();
   const { account, status } = useAccount();
   const { savedArticles, toggleSaved, recentlyViewed, status: libraryStatus, retry } = useLibrary();
-  const orders = usePublishingStore((s) => s.orders);
 
   usePageSeo({
     title: 'Account & Saved Library',
@@ -74,6 +72,15 @@ export function AccountPage() {
           { label: 'Account' },
         ]}
       >
+        {account?.staffAccess && (
+          <Link
+            to="/staff/inbox"
+            className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full border border-border bg-page px-5 py-2 text-sm font-medium text-ink hover:border-ink"
+          >
+            <Inbox className="h-4 w-4" aria-hidden="true" />
+            <span>Staff Inbox</span>
+          </Link>
+        )}
         <Link
           to="/author/submissions"
           className="inline-flex min-h-[44px] items-center rounded-full border border-border bg-page px-5 py-2 text-sm font-medium text-ink hover:border-ink"
@@ -216,54 +223,7 @@ export function AccountPage() {
               )}
             </section>
 
-            {account && (
-              <section
-                aria-labelledby="demo-orders-heading"
-                className="rounded-card border border-border bg-page p-6"
-              >
-                <h2
-                  id="demo-orders-heading"
-                  className="flex items-center gap-2 text-lg font-bold text-ink"
-                >
-                  <Package className="h-5 w-5" aria-hidden="true" />
-                  <span>Simulated Order Receipts ({orders.length})</span>
-                </h2>
-                {orders.length > 0 ? (
-                  <ul className="mt-4 space-y-3">
-                    {orders.map((ord) => (
-                      <li
-                        key={ord.id}
-                        className="flex flex-wrap items-center justify-between gap-3 rounded-card border border-border bg-surface p-4"
-                      >
-                        <div>
-                          <p className="font-mono text-sm font-bold text-ink">
-                            {ord.id}
-                          </p>
-                          <p className="text-xs text-muted">
-                            {formatMoment(ord.placedAt)} ·{' '}
-                            {ord.items.length} title(s) · Total ${ord.totalUsd.toFixed(2)} (Demo)
-                          </p>
-                        </div>
-                        <Link
-                          to={`/order-confirmation/${ord.id}`}
-                          className="inline-flex min-h-[38px] items-center rounded-full bg-lime px-4 py-1 text-xs font-semibold text-ink hover:bg-lime-hover"
-                        >
-                          View Receipt →
-                        </Link>
-                      </li>
-                    ))}
-                  </ul>
-                ) : (
-                  <p className="mt-4 rounded-card bg-surface p-4 text-sm text-muted">
-                    No simulated orders placed yet. Browse our{' '}
-                    <Link to="/books" className="font-semibold text-ink underline">
-                      Books Catalog
-                    </Link>{' '}
-                    to test cart &amp; checkout.
-                  </p>
-                )}
-              </section>
-            )}
+            {account && <OrderHistory />}
 
             {/* Reading History */}
             <section

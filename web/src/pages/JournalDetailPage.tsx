@@ -204,7 +204,7 @@ export function JournalDetailPage() {
                 className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-full border border-border bg-page px-4 py-2.5 text-sm font-semibold text-ink transition-colors hover:border-ink hover:bg-surface-soft"
               >
                 <Bell className="h-4 w-4 text-ink" aria-hidden="true" />
-                <span>Sign Up for TOC Alerts</span>
+                <span>Subscribe to Newsletter</span>
               </button>
             </div>
           </div>
@@ -357,10 +357,10 @@ export function JournalDetailPage() {
                     />
                     <div className="rounded-card border border-border bg-surface p-5">
                       <h3 className="font-serif text-base font-bold text-navy">
-                        Receive Issue & TOC Alerts
+                        Our Newsletter
                       </h3>
                       <p className="mt-1 text-xs text-muted">
-                        Sign up locally to preview table-of-contents notifications for {journal.abbreviation}.
+                        New issues, books and Calls for Papers in the discipline of {journal.abbreviation}.
                       </p>
                       <div className="mt-4">
                         <NewsletterForm
@@ -593,8 +593,8 @@ export function JournalDetailPage() {
         <Modal
           isOpen
           onClose={() => setAlertModalOpen(false)}
-          title={`TOC Alerts: ${journal.abbreviation}`}
-          subtitle="Subscribe locally to receive simulated issue notifications for this demonstration journal."
+          title="Subscribe to Our Newsletter"
+          subtitle="News from the discipline of this journal, sent by email."
           size="md"
         >
           <NewsletterForm

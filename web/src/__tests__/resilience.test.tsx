@@ -115,16 +115,16 @@ describe('data stored in the browser', () => {
   it('is dropped where damaged and kept where valid', () => {
     const good = { bookSlug: 'b', title: 'B', authorsLabel: 'A', sampleIsbn: '1', format: 'Paperback', samplePriceUsd: 5, quantity: 200 };
     const state = readPersistedState({
-      demoCart: [null, { ...good, quantity: -3 }, { ...good, quantity: 1.5 }, good],
+      cart: [null, { ...good, quantity: -3 }, { ...good, quantity: 1.5 }, good],
       savedArticles: { not: 'a list' },
       searchHistory: ['kept', 7],
       readingPrefs: 'large',
-      orders: null,
+      checkoutKey: 'not-a-key',
       submissionDraft: [],
     });
-    expect(readPersistedState({ demoCart: [good] }).demoCart).toHaveLength(1);
-    expect(state.demoCart).toEqual([{ ...good, quantity: 99 }]);
-    expect(state).toMatchObject({ savedArticles: [], searchHistory: ['kept'], orders: [], submissionDraft: null });
+    expect(readPersistedState({ cart: [good] }).cart).toHaveLength(1);
+    expect(state.cart).toEqual([{ ...good, quantity: 99 }]);
+    expect(state).toMatchObject({ savedArticles: [], searchHistory: ['kept'], checkoutKey: null, submissionDraft: null });
     expect(state).not.toHaveProperty('readingPrefs');
     expect(readPersistedState('nonsense')).toEqual({});
   });
@@ -134,9 +134,14 @@ describe('data stored in the browser', () => {
     expect(migrated).toEqual({ searchHistory: ['q'] });
   });
 
-  it.each([null, {}, [null]])('never blanks the site when the cart is %j', async (demoCart) => {
+  it('keeps the cart of the previous version, but not orders that never reached us', () => {
+    const old = { demoCart: ['item'], orders: [1], promoCode: 'SCHOLAR15' };
+    expect(migratePersistedState(old, 1)).toEqual({ cart: ['item'], promoCode: 'SCHOLAR15' });
+  });
+
+  it.each([null, {}, [null]])('never blanks the site when the cart is %j', async (cart) => {
     mockAccount({});
-    window.localStorage.setItem('xilvora_publishing_store_v2', JSON.stringify({ state: { demoCart }, version: 1 }));
+    window.localStorage.setItem('xilvora_publishing_store_v2', JSON.stringify({ state: { cart }, version: 2 }));
     const { usePublishingStore } = await import('../store/usePublishingStore');
     await usePublishingStore.persist.rehydrate();
     renderRoute('/cart');

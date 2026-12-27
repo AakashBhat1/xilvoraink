@@ -1,9 +1,11 @@
 import path from 'node:path';
-import { createAccounts, type AccountsModule } from '../../src/accounts';
+import { Secret, TOTP } from 'otpauth';
+import { createAccounts, type AccountsConfig, type AccountsModule } from '../../src/accounts';
 import { createApp } from '../../src/app';
 import { runMigrations } from '../../src/db/migrate';
 import { createLogger } from '../../src/log';
 import type { EmailMessage } from '../../src/mail/messages';
+import { createAccountRepository } from '../../src/repositories/accountRepository';
 import { startTestDatabase, type TestDatabase } from './testDatabase';
 
 export const ORIGIN = 'https://xilvoraink.example';
@@ -28,6 +30,8 @@ export interface AccountsHarness {
   browser(ip?: string): TestBrowser;
   /** Registers, confirms and signs in. */
   signUp(email: string, browser?: TestBrowser): Promise<TestBrowser>;
+  /** Someone with a staff role who signed in with two-factor. */
+  signUpStaff(email: string): Promise<TestBrowser>;
   /** The token in the newest email to that address. */
   linkToken(email: string): string;
   stop(): Promise<void>;
@@ -84,7 +88,9 @@ export class TestBrowser {
     this.post('/auth/sign-in', { email, password, remember });
 }
 
-export async function startAccountsHarness(): Promise<AccountsHarness> {
+export async function startAccountsHarness(
+  overrides: Partial<AccountsConfig> = {},
+): Promise<AccountsHarness> {
   const database = await startTestDatabase();
   await runMigrations(database.sql, { migrationsDir: path.resolve('migrations') });
   const outbox: EmailMessage[] = [];
@@ -103,6 +109,7 @@ export async function startAccountsHarness(): Promise<AccountsHarness> {
       },
     },
     now: () => clock.now,
+    ...overrides,
   });
   const app = createApp({
     healthService: {} as never,
@@ -124,6 +131,17 @@ export async function startAccountsHarness(): Promise<AccountsHarness> {
     return token;
   };
 
+  const signUp = async (email: string, visitor = browser()): Promise<TestBrowser> => {
+    const registered = await visitor.post('/auth/register', { name: 'Test Person', email, password: PASSWORD });
+    if (registered.status !== 202) throw new Error(`register answered ${String(registered.status)}`);
+    const verified = await visitor.post('/auth/verify-email', {
+      token: linkToken(email.trim().toLowerCase()),
+      password: PASSWORD,
+    });
+    if (verified.status !== 201) throw new Error(`verify answered ${String(verified.status)}`);
+    return visitor;
+  };
+
   return {
     database,
     accounts,
@@ -133,14 +151,20 @@ export async function startAccountsHarness(): Promise<AccountsHarness> {
     clock,
     browser,
     linkToken,
-    async signUp(email, visitor = browser()) {
-      const registered = await visitor.post('/auth/register', { name: 'Test Person', email, password: PASSWORD });
-      if (registered.status !== 202) throw new Error(`register answered ${String(registered.status)}`);
-      const verified = await visitor.post('/auth/verify-email', {
-        token: linkToken(email.trim().toLowerCase()),
-        password: PASSWORD,
+    signUp,
+    async signUpStaff(email) {
+      const visitor = await signUp(email);
+      const repository = createAccountRepository(database.sql);
+      const user = await repository.findByEmail(email);
+      if (!user) throw new Error('The staff account was not created.');
+      await repository.setRole(user.id, 'editor', true);
+      await visitor.signIn(email);
+      const setup = await visitor.post('/me/two-factor/setup', { password: PASSWORD });
+      const code = new TOTP({ secret: Secret.fromBase32(setup.data.secret as string) }).generate({
+        timestamp: clock.now,
       });
-      if (verified.status !== 201) throw new Error(`verify answered ${String(verified.status)}`);
+      const confirmed = await visitor.post('/me/two-factor/confirm', { code });
+      if (confirmed.status !== 200) throw new Error(`two-factor answered ${String(confirmed.status)}`);
       return visitor;
     },
     stop: () => database.stop(),

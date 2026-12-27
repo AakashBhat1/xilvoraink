@@ -1,4 +1,3 @@
-import { createHmac } from 'node:crypto';
 import type { RegisterRequest, SignInRequest, UpdateProfileRequest } from '@xilvoraink/contracts';
 import { hashPassword, hashToken, issueToken, verifyPassword } from '../auth/crypto';
 import { AppError, rateLimited, serviceUnavailable, unauthorized } from '../http/errors';
@@ -8,6 +7,7 @@ import { messages } from '../mail/messages';
 import type { AccountRepository, UserRecord } from '../repositories/accountRepository';
 import type { SessionRepository } from '../repositories/sessionRepository';
 import type { EmailService } from './emailService';
+import { createThrottles } from './throttles';
 import {
   checkedCredentials,
   type ClientInfo,
@@ -47,7 +47,6 @@ export interface AccountServiceDeps {
   sessionService: SessionService;
   email: EmailService;
   origin: string;
-  /** Keys the attempt counters, so the table does not list who tried to sign in. */
   throttleSecret: string;
   registrationOpen: boolean;
   logger: Logger;
@@ -69,13 +68,7 @@ export function createAccountService(deps: AccountServiceDeps) {
   const { accounts, sessions, sessionService, email, origin, logger } = deps;
   const background = new Set<Promise<void>>();
 
-  const throttleKey = (purpose: keyof typeof LIMITS, subject: string): Buffer =>
-    createHmac('sha256', deps.throttleSecret).update(`${purpose}:${subject}`).digest();
-
-  const withinLimit = async (purpose: keyof typeof LIMITS, subject: string): Promise<boolean> => {
-    const { attempts, windowSeconds } = LIMITS[purpose];
-    return (await accounts.takeAttempt(throttleKey(purpose, subject), windowSeconds)) <= attempts;
-  };
+  const { withinLimit, clearAttempts } = createThrottles(accounts, deps.throttleSecret, LIMITS);
 
   const requireWithinLimit = async (purpose: keyof typeof LIMITS, subject: string): Promise<void> => {
     if (!(await withinLimit(purpose, subject))) {
@@ -109,7 +102,7 @@ export function createAccountService(deps: AccountServiceDeps) {
 
   const sendMail = async (...args: Parameters<EmailService['enqueue']>): Promise<void> => {
     await email.enqueue(...args);
-    void email.run().catch((error: unknown) => logger.error('email run failed', { error }));
+    email.runSoon();
   };
 
   /** Checks the signed-in person's own password before a sensitive change. */
@@ -123,7 +116,7 @@ export function createAccountService(deps: AccountServiceDeps) {
         fields: { password: 'The password is not correct.' },
       });
     }
-    await accounts.clearAttempts(throttleKey('password', user.id));
+    await clearAttempts('password', user.id);
   };
 
   return {
@@ -194,7 +187,7 @@ export function createAccountService(deps: AccountServiceDeps) {
       const user = await accounts.findByEmail(request.email);
       const correct = await verifyPassword(request.password, user?.passwordHash);
       if (!user || !correct) throw invalidCredentials();
-      await accounts.clearAttempts(throttleKey('signIn', visitor));
+      await clearAttempts('signIn', visitor);
 
       if (user.twoFactorEnabled) {
         const { token, hash } = issueToken();
@@ -235,7 +228,7 @@ export function createAccountService(deps: AccountServiceDeps) {
       await accounts.audit({ action: 'password.reset', actorId: userId, targetUserId: userId, ip: client.ip });
       const user = await accounts.findById(userId);
       if (!user) return;
-      await accounts.clearAttempts(throttleKey('signInAnywhere', user.email));
+      await clearAttempts('signInAnywhere', user.email);
       await sendMail('password_changed', messages.passwordChanged(user.email, user.name, origin));
     },
 
