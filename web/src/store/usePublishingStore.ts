@@ -139,6 +139,8 @@ export interface PublishingStoreState {
   guestId: string;
   /** The account this browser's personal data belongs to; null while used by a guest. */
   ownerId: string | null;
+  /** True after a visit to the demo, whose items must not reach the real site. */
+  fromDemo: boolean;
   setOwner: (ownerId: string) => void;
   /** Changes whenever personal data is cleared, so forms still open in any tab start empty. */
   personalDataId: string;
@@ -372,6 +374,7 @@ export const usePublishingStore = create<PublishingStoreState>()(
       guestId: crypto.randomUUID(),
       personalDataId: '',
       ownerId: null,
+      fromDemo: false,
       setOwner: (ownerId) => set({ ownerId }),
       clearPersonalData: () =>
         set({
@@ -417,6 +420,7 @@ export const usePublishingStore = create<PublishingStoreState>()(
         guestId: state.guestId,
         personalDataId: state.personalDataId,
         ownerId: state.ownerId,
+        fromDemo: state.fromDemo,
         submissionDraft: state.submissionDraft,
         submittedManuscripts: state.submittedManuscripts,
       }),

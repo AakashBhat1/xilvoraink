@@ -17,6 +17,35 @@ describe('loadEnv & resolveWebDistDir', () => {
     }
   });
 
+  it('turns email and Turnstile off and uses its own database in demo mode', () => {
+    const source = {
+      DATABASE_URL: `${VALID_DB_URL}?sslmode=disable`,
+      SESSION_SECRET: VALID_SECRET,
+      EMAIL_MODE: 'resend',
+      RESEND_API_KEY: 'key',
+      TURNSTILE_MODE: 'enforce',
+      TURNSTILE_SECRET_KEY: 'key',
+      TURNSTILE_SITE_KEY: 'key',
+      STAFF_NOTIFY_EMAIL: 'desk@example.com',
+    };
+    expect(loadEnv({ ...source, SITE_MODE: '' })).toMatchObject({
+      SITE_MODE: 'live',
+      DATABASE_URL: source.DATABASE_URL,
+      TURNSTILE_MODE: 'enforce',
+    });
+    expect(loadEnv({ ...source, SITE_MODE: 'demo' })).toMatchObject({
+      DATABASE_URL: 'postgres://xilvoraink:supersecret@127.0.0.1:5432/xilvoraink_demo?sslmode=disable',
+      EMAIL_MODE: 'outbox_sink',
+      TURNSTILE_MODE: 'bypass_test',
+      STAFF_NOTIFY_EMAIL: undefined,
+    });
+    const other = `${VALID_DB_URL}?dbname=xilvoraink&database=xilvoraink`;
+    expect(loadEnv({ ...source, SITE_MODE: 'demo', DATABASE_URL: other }).DATABASE_URL).toBe(
+      `${VALID_DB_URL}_demo`,
+    );
+    expect(() => loadEnv({ ...source, SITE_MODE: 'demmo' })).toThrow('SITE_MODE');
+  });
+
   it('loads valid minimal configuration with safe defaults', () => {
     const env = loadEnv({
       DATABASE_URL: VALID_DB_URL,

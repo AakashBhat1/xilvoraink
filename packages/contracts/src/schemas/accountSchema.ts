@@ -105,7 +105,12 @@ export const sessionStateSchema = z.object({
   emailDelayed: z.boolean(),
   /** Present when public forms need a Cloudflare Turnstile check. */
   turnstileSiteKey: z.string().nullable(),
+  /** True on a demo server: visitors sign in with a button and everything is deleted every night. */
+  demo: z.boolean(),
 });
+
+export const DEMO_ROLES = ['customer', 'staff'] as const;
+export const demoSignInRequestSchema = z.strictObject({ role: z.enum(DEMO_ROLES) });
 
 export const sessionSummarySchema = z.object({
   id: z.string(),
@@ -153,6 +158,7 @@ export type RegisterRequest = z.infer<typeof registerRequestSchema>;
 export type SignInRequest = z.infer<typeof signInRequestSchema>;
 export type UpdateProfileRequest = z.infer<typeof updateProfileRequestSchema>;
 export type Account = z.infer<typeof accountSchema>;
+export type DemoRole = (typeof DEMO_ROLES)[number];
 export type SessionState = z.infer<typeof sessionStateSchema>;
 export type SessionSummary = z.infer<typeof sessionSummarySchema>;
 export type SavedItemKey = z.infer<typeof savedItemKeySchema>;

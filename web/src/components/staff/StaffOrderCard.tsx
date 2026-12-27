@@ -69,7 +69,7 @@ function LoadedOrder({ number }: { number: string }) {
 function CancelOrder({ order }: { order: StaffOrder }) {
   const [asking, setAsking] = useState(false);
   const change = useStaffChange();
-  const { emailDelayed } = useAccount();
+  const { emailDelayed, demo } = useAccount();
   if (!asking) {
     return (
       <button
@@ -85,9 +85,9 @@ function CancelOrder({ order }: { order: StaffOrder }) {
     <div role="group" aria-label="Cancel this order" className="space-y-3 rounded-card border border-error/40 p-4">
       <p className="text-sm text-ink">
         Cancel {order.number}? This cannot be undone.{' '}
-        {emailDelayed
-          ? 'Emails are delayed at the moment, so please tell the customer yourself.'
-          : 'The customer gets an email.'}
+        {demo && 'On the real site, the customer gets an email.'}
+        {!demo && emailDelayed && 'Emails are delayed at the moment, so please tell the customer yourself.'}
+        {!demo && !emailDelayed && 'The customer gets an email.'}
       </p>
       <div className="flex flex-wrap gap-2">
         <button

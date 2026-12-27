@@ -6,6 +6,7 @@ import { GlobalFooter } from './components/layout/GlobalFooter';
 import { CookieConsent } from './components/layout/CookieConsent';
 import { ScrollProgress } from './components/common/ScrollProgress';
 import { ConnectionStatus } from './components/common/ConnectionStatus';
+import { DemoBar } from './components/demo/DemoBar';
 import { useSessionSync } from './account/session';
 import { PersonalForm } from './components/account/PersonalForm';
 import { RequireAccount } from './components/account/RequireAccount';
@@ -160,6 +161,7 @@ export function App() {
       <ScrollToTop />
       <ConnectionStatus />
       <ScrollProgress />
+      <DemoBar />
       <GlobalHeader />
 
       <main

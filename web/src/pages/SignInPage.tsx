@@ -19,6 +19,7 @@ import { readReturnPath } from '../account/returnPath';
 import { applyAccount, signOut, useAccount } from '../account/session';
 import { apiSend, describeError } from '../api/client';
 import { AuthLayout } from '../components/account/AuthLayout';
+import { DemoButtons } from '../components/demo/DemoButtons';
 import { FormError, PRIMARY_BUTTON, SECONDARY_BUTTON, TextField } from '../components/account/fields';
 import { useToast } from '../context/ToastContext';
 import { usePageSeo } from '../utils/seo';
@@ -34,7 +35,7 @@ export function SignInPage({ defaultMode }: { defaultMode?: Mode }) {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const { showToast } = useToast();
-  const { account, registrationOpen } = useAccount();
+  const { account, registrationOpen, demo } = useAccount();
   const [view, setView] = useState<View>('form');
   const [sentTo, setSentTo] = useState<{ email: string; purpose: 'register' | 'forgot' } | null>(null);
   // Decided when the page opens: someone already signed in sees their account card instead.
@@ -87,6 +88,26 @@ export function SignInPage({ defaultMode }: { defaultMode?: Mode }) {
               <LogOut className="h-4 w-4" aria-hidden="true" />
               <span>Sign out</span>
             </button>
+          </div>
+        </div>
+      </AuthLayout>
+    );
+  }
+
+  if (demo) {
+    return (
+      <AuthLayout>
+        <div className="space-y-5">
+          <h2 className="text-2xl font-bold text-ink">Choose a side to try</h2>
+          <p className="text-sm text-charcoal">
+            You need no email address or password in the demo. As a customer you can order books. As
+            staff you see the orders and messages. You can change sides at any time.
+          </p>
+          {returnPath.startsWith('/checkout') && (
+            <p className="text-sm text-ink">Continue as a customer to order. Your cart is kept.</p>
+          )}
+          <div className="flex flex-col gap-3">
+            <DemoButtons className={PRIMARY_BUTTON} />
           </div>
         </div>
       </AuthLayout>

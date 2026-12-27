@@ -138,6 +138,8 @@ test('messages and the newsletter reach staff, who can handle them', async ({ pa
   await turnOnTwoFactor(page);
   await page.getByRole('link', { name: 'Staff Inbox' }).click();
   await page.getByRole('link', { name: /^Messages/ }).click();
+  // Changing tabs empties the search box, so wait for it.
+  await expect(page.getByRole('link', { name: /^Messages/ })).toHaveAttribute('aria-current', 'page');
   await page.getByRole('searchbox', { name: /Search by number/ }).fill(reference);
   await page.getByRole('searchbox', { name: /Search by number/ }).press('Enter');
   await expect(page.getByText('How long does a review take on average?')).toBeVisible();

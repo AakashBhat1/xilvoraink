@@ -5,6 +5,7 @@ import { fileURLToPath } from 'node:url';
 import { serve, type ServerType } from '@hono/node-server';
 import { createAccounts, createEmailSender } from './accounts';
 import { createApp } from './app';
+import { assertDemoDatabase } from './db/demoDatabase';
 import { createDbClient, type Sql } from './db/client';
 import { loadEnv, resolveWebDistDir, type Env } from './env';
 import type { Logger } from './log';
@@ -40,7 +41,11 @@ export async function startServer(
 
   mkdirSync(path.resolve(env.UPLOADS_DIR), { recursive: true });
 
-  if (env.NODE_ENV === 'production' && env.TURNSTILE_MODE !== 'enforce') {
+  const demo = env.SITE_MODE === 'demo';
+  if (demo) {
+    logger.warn('demo mode: own database, no email, and visitor data is deleted every night');
+  }
+  if (!demo && env.NODE_ENV === 'production' && env.TURNSTILE_MODE !== 'enforce') {
     logger.warn('Turnstile is off: only rate limits protect the public forms from robots');
   }
 
@@ -48,6 +53,15 @@ export async function startServer(
     max: 10,
     statementTimeoutMs: 5_000,
   });
+
+  if (demo) {
+    try {
+      await assertDemoDatabase(sql);
+    } catch (error: unknown) {
+      await sql.end({ timeout: 5 });
+      throw error;
+    }
+  }
 
   const webDistDir = resolveWebDistDir(env.WEB_DIST_DIR);
   const systemRepository = createSystemRepository(sql);
@@ -69,7 +83,8 @@ export async function startServer(
     publicOrigin: env.PUBLIC_ORIGIN,
     logger,
     emailSender,
-    registrationOpen: emailSender !== undefined || env.NODE_ENV !== 'production',
+    registrationOpen: !demo && (emailSender !== undefined || env.NODE_ENV !== 'production'),
+    demo,
     turnstile:
       env.TURNSTILE_MODE === 'enforce' && env.TURNSTILE_SITE_KEY && env.TURNSTILE_SECRET_KEY
         ? {
@@ -79,7 +94,7 @@ export async function startServer(
         : undefined,
     staffEmail: env.STAFF_NOTIFY_EMAIL,
   });
-  if (!emailSender) {
+  if (!emailSender && !demo) {
     logger.warn('email is not configured: messages stay in the outbox', {
       registrationOpen: env.NODE_ENV !== 'production',
     });
@@ -100,6 +115,7 @@ export async function startServer(
     port: listenPort,
     webDistDir,
     logger,
+    hiddenFromSearch: demo,
   });
 
   return await new Promise<RunningServer>((resolve, reject) => {

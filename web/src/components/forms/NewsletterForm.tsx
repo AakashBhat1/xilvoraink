@@ -16,7 +16,7 @@ const ALL_DISCIPLINES = '';
 
 export function NewsletterForm({ variant = 'card', defaultInterest = ALL_DISCIPLINES }: NewsletterFormProps) {
   const subjects = useSubjectsForNavigation();
-  const { emailDelayed } = useAccount();
+  const { emailDelayed, demo } = useAccount();
   const id = useId();
   const emailInput = useRef<HTMLInputElement>(null);
   const [email, setEmail] = useState('');
@@ -76,10 +76,16 @@ export function NewsletterForm({ variant = 'card', defaultInterest = ALL_DISCIPL
           <div className="min-w-0 text-sm">
             <p className="font-bold">{emailDelayed ? 'Your request is saved' : 'Check your email'}</p>
             <p className={`mt-1 text-xs leading-relaxed ${isFooter ? 'text-dark-muted' : 'text-muted'}`}>
-              {emailDelayed && 'Our emails are delayed at the moment. '}A confirmation link should reach{' '}
-              <strong className="break-all font-semibold">{requestedFor}</strong>
-              {emailDelayed ? ' later' : ' in a few minutes'}. The newsletter starts after you open it. If
-              you asked more than once, use the newest email.
+              {demo ? (
+                'This is a demo, so no email is sent. On the real site, a link in an email confirms the newsletter.'
+              ) : (
+                <>
+                  {emailDelayed && 'Our emails are delayed at the moment. '}A confirmation link should reach{' '}
+                  <strong className="break-all font-semibold">{requestedFor}</strong>
+                  {emailDelayed ? ' later' : ' in a few minutes'}. The newsletter starts after you open it.
+                  If you asked more than once, use the newest email.
+                </>
+              )}
             </p>
             <button
               type="button"

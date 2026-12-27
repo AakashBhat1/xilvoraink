@@ -76,6 +76,7 @@ const NOBODY: AccountState = {
   registrationOpen: true,
   emailDelayed: false,
   turnstileSiteKey: null,
+  demo: false,
   saved: [],
 };
 let accountState: AccountState = NOBODY;

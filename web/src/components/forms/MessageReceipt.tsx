@@ -14,7 +14,7 @@ interface MessageReceiptProps {
 
 /** Shown only after the server has saved the message. */
 export function MessageReceipt({ receipt, email, details, actions }: MessageReceiptProps) {
-  const { emailDelayed } = useAccount();
+  const { emailDelayed, demo } = useAccount();
   const heading = useRef<HTMLHeadingElement>(null);
   // The form that had the focus is gone.
   useEffect(() => heading.current?.focus(), []);
@@ -36,9 +36,15 @@ export function MessageReceipt({ receipt, email, details, actions }: MessageRece
             We Received Your Message
           </h2>
           <p className="mt-1 text-sm text-ink">
-            Our staff will read it and answer at <strong className="break-all">{email}</strong>. Please keep
-            the reference.{' '}
-            {emailDelayed && 'Our automatic confirmation emails are delayed at the moment.'}
+            {demo ? (
+              'This is a demo, so nobody will answer. Choose “Try as staff” to see it in the staff inbox.'
+            ) : (
+              <>
+                Our staff will read it and answer at <strong className="break-all">{email}</strong>. Please
+                keep the reference.{' '}
+                {emailDelayed && 'Our automatic confirmation emails are delayed at the moment.'}
+              </>
+            )}
           </p>
           <dl className="mt-4 grid grid-cols-1 gap-3 rounded-editorial border border-border bg-surface p-4 text-sm sm:grid-cols-2">
             {rows.map(({ label, value }) => (

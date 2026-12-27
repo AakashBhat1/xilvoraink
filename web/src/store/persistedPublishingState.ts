@@ -60,6 +60,7 @@ const persistedSchema = z.object({
   guestId: z.uuid().optional().catch(undefined),
   personalDataId: z.string().catch(''),
   ownerId: z.string().nullable().catch(null),
+  fromDemo: z.boolean().catch(false),
   savedArticles: listOf(savedItemSchema, MAX_SAVED_ITEMS),
   recentlyViewed: listOf(historyItemSchema, MAX_HISTORY_ITEMS),
   searchHistory: listOf(z.string(), 10),

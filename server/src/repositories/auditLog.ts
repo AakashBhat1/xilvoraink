@@ -2,7 +2,7 @@ import type { Sql, Tx } from '../db/client';
 
 export interface AuditLogEntry {
   action: string;
-  entityType: 'user' | 'order' | 'inquiry' | 'newsletter_subscriber';
+  entityType: 'user' | 'order' | 'inquiry' | 'newsletter_subscriber' | 'demo';
   entityId: string;
   actorId?: string;
   ip?: string;
