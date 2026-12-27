@@ -93,7 +93,12 @@ export function createAccountRepository(sql: Sql) {
           VALUES (${pending.email}, ${pending.name}, ${pending.institution}, ${pending.passwordHash})
           ON CONFLICT (email) DO NOTHING
           RETURNING id`;
-        await tx`DELETE FROM public.pending_registrations WHERE email = ${pending.email}`;
+        // Skips a link that is being confirmed right now: waiting for it would be a deadlock, and
+        // that confirmation finds the account and ends without a result.
+        await tx`
+          DELETE FROM public.pending_registrations WHERE token_hash IN (
+            SELECT token_hash FROM public.pending_registrations WHERE email = ${pending.email}
+            FOR UPDATE SKIP LOCKED)`;
         return user?.id;
       });
     },
@@ -114,6 +119,11 @@ export function createAccountRepository(sql: Sql) {
     /** Uses up a reset link, sets the password and signs every device out. */
     async resetPassword(tokenHash: Buffer, passwordHash: string): Promise<string | undefined> {
       return sql.begin(async (tx) => {
+        // The account first, so that two links for one account wait in line instead of deadlocking.
+        await tx`
+          SELECT id FROM public.users WHERE id = (
+            SELECT user_id FROM public.password_reset_tokens WHERE token_hash = ${tokenHash})
+          FOR NO KEY UPDATE`;
         const [reset] = await tx<{ userId: string }[]>`
           DELETE FROM public.password_reset_tokens
           WHERE token_hash = ${tokenHash} AND expires_at > now()
