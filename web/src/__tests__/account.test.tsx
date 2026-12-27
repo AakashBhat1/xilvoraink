@@ -188,6 +188,19 @@ describe('when the server does not answer', () => {
     expect(screen.queryByRole('link', { name: 'Register' })).not.toBeInTheDocument();
   });
 
+  it('takes a save back when it did not reach the server', async () => {
+    mockAccount({ account: ACCOUNT });
+    renderRoute('/articles');
+    const [save] = await screen.findAllByRole('button', { name: 'Save' }, LOAD);
+    await screen.findByRole('link', { name: 'Person A' }, LOAD);
+    await waitFor(() => expect(sentTo('/me/saved')).toHaveLength(1));
+    failing('/me/saved');
+    await userEvent.click(save!);
+    expect(await screen.findByText('Your library was not changed')).toBeInTheDocument();
+    expect(screen.queryByText(/^Saved \(1\)/)).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Saved' })).not.toBeInTheDocument();
+  });
+
   it('says that a library could not be loaded instead of calling it empty', async () => {
     mockAccount({ account: ACCOUNT });
     failing('/me/saved');
