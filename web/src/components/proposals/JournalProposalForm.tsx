@@ -10,7 +10,7 @@ import {
   RotateCcw,
   Save,
 } from 'lucide-react';
-import { SUBJECTS } from '../../data/subjects';
+import { useCatalogues } from '../../api/catalogue';
 import { DOCUMENT_SLOTS_BY_CATEGORY } from '../../data/proposalGuidelines';
 import {
   JOURNAL_STEP_FIELDS,
@@ -67,7 +67,7 @@ function createDefaultJournalData(): JournalProposalData {
     alternativeJournalTitle: '',
     proposedAbbreviation: '',
     journalDescription: '',
-    primarySubject: SUBJECTS[0]?.slug ?? 'computer-science',
+    primarySubject: 'artificial-intelligence',
     secondarySubjects: '',
     keywords: '',
     publishingLanguage: 'English',
@@ -164,6 +164,7 @@ function createDefaultJournalData(): JournalProposalData {
 }
 
 export function JournalProposalForm() {
+  const [allSubjects] = useCatalogues('subjects');
   const prefersReducedMotion = useReducedMotion();
   const { showToast } = useToast();
 
@@ -432,7 +433,7 @@ export function JournalProposalForm() {
                       error={errors.primarySubject?.message}
                     >
                       <select {...register('primarySubject')} className={INPUT_CLASS}>
-                        {SUBJECTS.map((s) => (
+                        {allSubjects.map((s) => (
                           <option key={s.slug} value={s.slug}>
                             {s.name}
                           </option>

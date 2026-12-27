@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Calendar, CheckCircle2, MapPin, Users } from 'lucide-react';
-import { ACADEMIC_EVENTS } from '../data/events';
+import { useCatalogues } from '../api/catalogue';
 import { useToast } from '../context/ToastContext';
 import { usePageSeo } from '../utils/seo';
 import { PageHeader } from '../components/common/PageHeader';
@@ -15,6 +15,7 @@ const FORMAT_FILTERS: Array<'All' | AcademicEvent['format']> = [
 ];
 
 export function EventsPage() {
+  const [allEvents] = useCatalogues('events');
   const [selectedFormat, setSelectedFormat] =
     useState<(typeof FORMAT_FILTERS)[number]>('All');
   const [registeredIds, setRegisteredIds] = useState<string[]>([]);
@@ -30,8 +31,8 @@ export function EventsPage() {
 
   const visibleEvents =
     selectedFormat === 'All'
-      ? ACADEMIC_EVENTS
-      : ACADEMIC_EVENTS.filter((e) => e.format === selectedFormat);
+      ? allEvents
+      : allEvents.filter((e) => e.format === selectedFormat);
 
   const handleToggleRegister = (evt: AcademicEvent) => {
     const already = registeredIds.includes(evt.id);

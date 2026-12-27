@@ -1,12 +1,12 @@
 import { Link } from 'react-router-dom';
 import { ArrowRight, BookOpen, Layers, Users } from 'lucide-react';
-import { BOOK_SERIES, BOOKS } from '../data/books';
-import { getSubjectBySlug } from '../data/subjects';
+import { findBySlug, useCatalogues } from '../api/catalogue';
 import { usePageSeo } from '../utils/seo';
 import { PageHeader } from '../components/common/PageHeader';
 import { BookCoverSvg } from '../components/common/EditorialMedia';
 
 export function SeriesDirectoryPage() {
+  const [allBooks, allSeries, allSubjects] = useCatalogues('books', 'series', 'subjects');
   usePageSeo({
     title: 'Scholarly Book Series',
     description:
@@ -26,7 +26,7 @@ export function SeriesDirectoryPage() {
           { label: 'Books', to: '/books' },
           { label: 'Book Series' },
         ]}
-        badge={`${BOOK_SERIES.length} Active Series (Demo)`}
+        badge={`${allSeries.length} Active Series (Demo)`}
       >
         <Link
           to="/books"
@@ -38,8 +38,8 @@ export function SeriesDirectoryPage() {
       </PageHeader>
 
       <div className="mx-auto max-w-container space-y-8 px-4 py-8 sm:px-6 lg:px-8">
-        {BOOK_SERIES.map((series) => {
-          const seriesBooks = BOOKS.filter((b) => b.seriesSlug === series.slug);
+        {allSeries.map((series) => {
+          const seriesBooks = allBooks.filter((b) => b.seriesSlug === series.slug);
 
           return (
             <section
@@ -83,7 +83,7 @@ export function SeriesDirectoryPage() {
 
                   <div className="flex flex-wrap gap-1.5 pt-1">
                     {series.subjectSlugs.map((subSlug) => {
-                      const sub = getSubjectBySlug(subSlug);
+                      const sub = findBySlug(allSubjects, subSlug);
                       return (
                         <Link
                           key={subSlug}

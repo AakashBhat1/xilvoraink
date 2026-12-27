@@ -1,9 +1,16 @@
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 
+/** The API server; override when it is not running on its default port. */
+const apiProxy = {
+  '/api': process.env.XILVORAINK_API_URL || 'http://127.0.0.1:8787',
+};
+
 export default defineConfig({
   base: process.env.VITE_BASE_PATH || '/',
   plugins: [react()],
+  server: { proxy: apiProxy },
+  preview: { proxy: apiProxy },
   build: {
     target: 'es2022',
     sourcemap: false,
@@ -14,7 +21,7 @@ export default defineConfig({
 
           if (normalized.includes('/node_modules/')) {
             if (
-              /\/node_modules\/(?:react|react-dom|scheduler|react-router|react-router-dom|@remix-run\/router|cookie|set-cookie-parser|zustand)\//.test(
+              /\/node_modules\/(?:react|react-dom|scheduler|react-router|react-router-dom|@remix-run\/router|cookie|set-cookie-parser|zustand|@tanstack\/[^/]+)\//.test(
                 normalized,
               )
             ) {
@@ -46,12 +53,6 @@ export default defineConfig({
           }
 
           if (normalized.includes('/web/src/data/') || normalized.includes('/src/data/')) {
-            if (/\/data\/(?:articles|journals|specialIssues)\.ts$/.test(normalized)) {
-              return 'data-journals-articles';
-            }
-            if (/\/data\/(?:books|collections|proceedings)\.ts$/.test(normalized)) {
-              return 'data-books-proceedings';
-            }
             if (/\/data\/(?:proposalSeeds|proposalGuidelines)\.ts$/.test(normalized)) {
               return 'data-proposals';
             }

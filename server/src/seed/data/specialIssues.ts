@@ -1,4 +1,4 @@
-import type { CallForPapers, SpecialIssue } from '../types/publishing';
+import type { CallForPapers, SpecialIssue } from '@xilvoraink/contracts';
 
 export const SPECIAL_ISSUES: SpecialIssue[] = [
   {
@@ -436,7 +436,3 @@ export const CALLS_FOR_PAPERS: CallForPapers[] = [
     ],
   },
 ];
-
-export function getSpecialIssueBySlug(slug: string): SpecialIssue | undefined {
-  return SPECIAL_ISSUES.find((issue) => issue.slug === slug);
-}

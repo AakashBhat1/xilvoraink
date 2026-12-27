@@ -1,7 +1,6 @@
 import { useMemo, useState } from 'react';
 import { RotateCcw, Search } from 'lucide-react';
-import { PROCEEDINGS } from '../data/proceedings';
-import { SUBJECTS } from '../data/subjects';
+import { useCatalogues } from '../api/catalogue';
 import type { AccessModel, SubjectSlug } from '../types/publishing';
 import type { FilterGroup, SortOption } from '../types/search';
 import { paginate } from '../utils/searchEngine';
@@ -17,6 +16,7 @@ const PAGE_SIZE = 6;
 const ACCESS_MODELS: AccessModel[] = ['Open Access', 'Hybrid OA', 'Subscription'];
 
 export function ProceedingsDirectoryPage() {
+  const [allProceedings, allSubjects] = useCatalogues('proceedings', 'subjects');
   const [query, setQuery] = useState('');
   const [selectedSubjects, setSelectedSubjects] = useState<SubjectSlug[]>([]);
   const [selectedYears, setSelectedYears] = useState<string[]>([]);
@@ -35,23 +35,23 @@ export function ProceedingsDirectoryPage() {
 
   const uniqueYears = useMemo(
     () =>
-      Array.from(new Set(PROCEEDINGS.map((p) => String(p.year)))).sort((a, b) =>
+      Array.from(new Set(allProceedings.map((p) => String(p.year)))).sort((a, b) =>
         b.localeCompare(a),
       ),
-    [],
+    [allProceedings],
   );
 
   const uniqueLocations = useMemo(
     () =>
-      Array.from(new Set(PROCEEDINGS.map((p) => p.location))).sort((a, b) =>
+      Array.from(new Set(allProceedings.map((p) => p.location))).sort((a, b) =>
         a.localeCompare(b),
       ),
-    [],
+    [allProceedings],
   );
 
   const filteredProceedings = useMemo(() => {
     const q = query.trim().toLowerCase();
-    const list = PROCEEDINGS.filter((proc) => {
+    const list = allProceedings.filter((proc) => {
       if (
         selectedSubjects.length > 0 &&
         !proc.subjectSlugs.some((s) => selectedSubjects.includes(s))
@@ -108,14 +108,7 @@ export function ProceedingsDirectoryPage() {
       default:
         return copy.sort((a, b) => b.year - a.year || a.title.localeCompare(b.title));
     }
-  }, [
-    query,
-    selectedSubjects,
-    selectedYears,
-    selectedLocations,
-    selectedAccess,
-    sort,
-  ]);
+  }, [query, allProceedings, sort, selectedSubjects, selectedYears, selectedLocations, selectedAccess]);
 
   const paginated = useMemo(
     () => paginate(filteredProceedings, page, PAGE_SIZE),
@@ -131,7 +124,7 @@ export function ProceedingsDirectoryPage() {
         options: uniqueYears.map((yr) => ({
           value: yr,
           label: yr,
-          count: PROCEEDINGS.filter((p) => String(p.year) === yr).length,
+          count: allProceedings.filter((p) => String(p.year) === yr).length,
         })),
       },
       {
@@ -141,7 +134,7 @@ export function ProceedingsDirectoryPage() {
         options: ACCESS_MODELS.map((model) => ({
           value: model,
           label: model,
-          count: PROCEEDINGS.filter((p) => p.accessModel === model).length,
+          count: allProceedings.filter((p) => p.accessModel === model).length,
         })),
       },
       {
@@ -151,21 +144,21 @@ export function ProceedingsDirectoryPage() {
         options: uniqueLocations.map((loc) => ({
           value: loc,
           label: loc,
-          count: PROCEEDINGS.filter((p) => p.location === loc).length,
+          count: allProceedings.filter((p) => p.location === loc).length,
         })),
       },
       {
         id: 'subject',
         label: 'Subject Area',
         defaultOpen: false,
-        options: SUBJECTS.map((s) => ({
+        options: allSubjects.map((s) => ({
           value: s.slug,
           label: s.name,
-          count: PROCEEDINGS.filter((p) => p.subjectSlugs.includes(s.slug)).length,
+          count: allProceedings.filter((p) => p.subjectSlugs.includes(s.slug)).length,
         })),
       },
     ],
-    [uniqueYears, uniqueLocations],
+    [uniqueYears, uniqueLocations, allSubjects, allProceedings],
   );
 
   const handleToggleOption = (groupId: string, value: string) => {
@@ -217,7 +210,7 @@ export function ProceedingsDirectoryPage() {
           { label: 'Home', to: '/' },
           { label: 'Conference Proceedings' },
         ]}
-        badge={`${PROCEEDINGS.length} Demonstration Volumes`}
+        badge={`${allProceedings.length} Demonstration Volumes`}
       />
 
       <div className="mx-auto max-w-container space-y-6 px-4 py-8 sm:px-6 lg:px-8">

@@ -1,15 +1,15 @@
 import { Link, useParams } from 'react-router-dom';
 import { Award, Globe2, Mail, Users } from 'lucide-react';
-import { getJournalBySlug } from '../data/journals';
-import { getProfileBySlug, RESEARCHER_PROFILES } from '../data/profiles';
+import { findBySlug, useCatalogueRecord, useCatalogues } from '../api/catalogue';
 import { usePageSeo } from '../utils/seo';
 import { PageHeader } from '../components/common/PageHeader';
 import { ErrorState } from '../components/common/ErrorState';
 import { ScholarAvatarSvg } from '../components/common/EditorialMedia';
 
 export function JournalEditorialBoardPage() {
+  const [allPeople] = useCatalogues('people');
   const { slug = '' } = useParams<{ slug: string }>();
-  const journal = getJournalBySlug(slug);
+  const journal = useCatalogueRecord('journals', slug);
 
   usePageSeo({
     title: journal
@@ -34,15 +34,15 @@ export function JournalEditorialBoardPage() {
     );
   }
 
-  const editorInChief = getProfileBySlug(journal.editorInChiefSlug);
+  const editorInChief = findBySlug(allPeople, journal.editorInChiefSlug);
   const boardMembers = journal.editorialBoardSlugs
-    .map((memberSlug) => getProfileBySlug(memberSlug))
+    .map((memberSlug) => findBySlug(allPeople, memberSlug))
     .filter((m): m is NonNullable<typeof m> => Boolean(m));
 
   const fallbackMembers =
     boardMembers.length > 0
       ? boardMembers
-      : RESEARCHER_PROFILES.filter(
+      : allPeople.filter(
           (p) =>
             p.slug !== editorInChief?.slug &&
             p.subjectSlugs.some((s) => journal.subjectSlugs.includes(s)),

@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom';
 import { ArrowRight, Clock } from 'lucide-react';
+import { findBySlug, useCatalogues } from '../../api/catalogue';
 import type { Journal } from '../../types/publishing';
-import { getSubjectBySlug } from '../../data/subjects';
 import { JournalCoverSvg } from '../common/EditorialMedia';
 
 export interface JournalCardProps {
@@ -21,8 +21,9 @@ function getAccessBadgeClasses(accessModel: Journal['accessModel']): string {
 }
 
 export function JournalCard({ journal, layout = 'grid' }: JournalCardProps) {
+  const [allSubjects] = useCatalogues('subjects');
   const isRow = layout === 'row';
-  const primarySubject = getSubjectBySlug(journal.subjectSlugs[0]);
+  const primarySubject = findBySlug(allSubjects, journal.subjectSlugs[0]);
 
   return (
     <article

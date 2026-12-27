@@ -13,12 +13,7 @@ import {
   ShieldCheck,
   TrendingUp,
 } from 'lucide-react';
-import { ARTICLES } from '../data/articles';
-import { BOOKS } from '../data/books';
-import { COLLECTIONS } from '../data/collections';
-import { JOURNALS } from '../data/journals';
-import { NEWS_ITEMS } from '../data/news';
-import { SUBJECTS } from '../data/subjects';
+import { useCatalogueStats, useCatalogues } from '../api/catalogue';
 import { usePageSeo } from '../utils/seo';
 import { BookCoverSvg } from '../components/common/EditorialMedia';
 import { PageTransition, SectionReveal } from '../components/common/MotionPrimitives';
@@ -41,6 +36,8 @@ const HOME_SUBJECT_SLUGS = [
 type NoteworthyTab = 'new-releases' | 'bestsellers' | 'coming-soon' | 'open-access';
 
 export function HomePage() {
+  const [allArticles, allBooks, allCollections, allJournals, allNews, allSubjects] = useCatalogues('articles', 'books', 'collections', 'journals', 'news', 'subjects');
+  const stats = useCatalogueStats();
   usePageSeo({
     title: 'Xilvora Ink — Knowledge, published beautifully.',
     description:
@@ -54,31 +51,31 @@ export function HomePage() {
     useState<NoteworthyTab>('new-releases');
 
   const homeSubjects = HOME_SUBJECT_SLUGS.map((slug) =>
-    SUBJECTS.find((s) => s.slug === slug),
+    allSubjects.find((s) => s.slug === slug),
   ).filter((s): s is NonNullable<typeof s> => Boolean(s));
 
-  const visibleBooks = Array.from({ length: 4 }, (_, idx) => {
-    const targetIdx = (bookOffset + idx) % BOOKS.length;
-    return BOOKS[targetIdx];
+  const visibleBooks = Array.from({ length: Math.min(4, allBooks.length) }, (_, idx) => {
+    const targetIdx = (bookOffset + idx) % allBooks.length;
+    return allBooks[targetIdx];
   });
 
-  const featuredJournals = JOURNALS.filter((j) => j.featured).slice(0, 3);
+  const featuredJournals = allJournals.filter((j) => j.featured).slice(0, 3);
 
   const noteworthyItems = (() => {
     switch (noteworthyTab) {
       case 'bestsellers':
-        return BOOKS.filter((b) => b.bestseller || b.featured).slice(0, 4);
+        return allBooks.filter((b) => b.bestseller || b.featured).slice(0, 4);
       case 'coming-soon':
-        return BOOKS.slice(5, 9);
+        return allBooks.slice(5, 9);
       case 'open-access':
-        return BOOKS.filter((b) => b.accessModel === 'Open Access').slice(0, 4);
+        return allBooks.filter((b) => b.accessModel === 'Open Access').slice(0, 4);
       case 'new-releases':
       default:
-        return BOOKS.slice(0, 4);
+        return allBooks.slice(0, 4);
     }
   })();
 
-  const latestArticles = ARTICLES.slice(0, 3);
+  const latestArticles = allArticles.slice(0, 3);
 
   return (
     <PageTransition>
@@ -229,7 +226,7 @@ export function HomePage() {
         <div className="grid grid-cols-2 gap-8 rounded-card bg-dark-band px-8 py-12 text-white lg:grid-cols-4">
           <div className="space-y-1">
             <p className="text-3xl font-bold text-lime sm:text-4xl">
-              {BOOKS.length * 10 + 140}+
+              {stats.books + stats.chapters}
             </p>
             <p className="text-sm text-dark-muted">
               Sample Chapters &amp; Books (Demo)
@@ -237,7 +234,7 @@ export function HomePage() {
           </div>
           <div className="space-y-1">
             <p className="text-3xl font-bold text-lime sm:text-4xl">
-              {JOURNALS.length}
+              {stats.journals}
             </p>
             <p className="text-sm text-dark-muted">
               Demonstration Journals
@@ -245,7 +242,7 @@ export function HomePage() {
           </div>
           <div className="space-y-1">
             <p className="text-3xl font-bold text-lime sm:text-4xl">
-              {SUBJECTS.length}
+              {stats.subjects}
             </p>
             <p className="text-sm text-dark-muted">
               Academic Subject Portals
@@ -276,7 +273,7 @@ export function HomePage() {
               to="/subjects"
               className="inline-flex items-center gap-1.5 text-sm font-bold text-ink hover:underline decoration-lime decoration-2 underline-offset-4"
             >
-              <span>All {SUBJECTS.length} subjects</span>
+              <span>All {allSubjects.length} subjects</span>
               <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </Link>
           </div>
@@ -309,7 +306,7 @@ export function HomePage() {
                   aria-label="Previous books"
                   onClick={() =>
                     setBookOffset(
-                      (prev) => (prev - 1 + BOOKS.length) % BOOKS.length,
+                      (prev) => (prev - 1 + allBooks.length) % allBooks.length,
                     )
                   }
                   className="flex h-10 w-10 items-center justify-center rounded-full border border-border bg-page text-ink transition-colors hover:border-ink"
@@ -320,7 +317,7 @@ export function HomePage() {
                   type="button"
                   aria-label="Next books"
                   onClick={() =>
-                    setBookOffset((prev) => (prev + 1) % BOOKS.length)
+                    setBookOffset((prev) => (prev + 1) % allBooks.length)
                   }
                   className="flex h-10 w-10 items-center justify-center rounded-full border border-border bg-page text-ink transition-colors hover:border-ink"
                 >
@@ -501,7 +498,7 @@ export function HomePage() {
                 </Link>
               </div>
               <div className="space-y-3">
-                {COLLECTIONS.slice(0, 3).map((col) => (
+                {allCollections.slice(0, 3).map((col) => (
                   <Link
                     key={col.id}
                     to="/collections"
@@ -744,7 +741,7 @@ export function HomePage() {
             </div>
 
             <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
-              {NEWS_ITEMS.slice(0, 3).map((news) => (
+              {allNews.slice(0, 3).map((news) => (
                 <article
                   key={news.id}
                   className="flex flex-col justify-between overflow-hidden rounded-card border border-border bg-page p-6 shadow-ambient transition-colors hover:border-ink"

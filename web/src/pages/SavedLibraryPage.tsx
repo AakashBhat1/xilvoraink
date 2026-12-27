@@ -103,7 +103,7 @@ export function SavedLibraryPage() {
         `${index + 1}. [${item.entityType.toUpperCase()}] ${item.title}`,
         `   Authors: ${item.authorsLabel}`,
         `   Year: ${item.year} | Sample DOI (Demo): ${item.sampleDoi}`,
-        `   Route: https://demo.xilvora.ink${item.url}`,
+        `   Route: ${window.location.origin}${item.url}`,
         '',
       );
     });

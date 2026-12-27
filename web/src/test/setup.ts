@@ -1,6 +1,7 @@
 import '@testing-library/jest-dom/vitest';
 import { cleanup } from '@testing-library/react';
-import { afterEach, vi } from 'vitest';
+import { afterEach, beforeEach, vi } from 'vitest';
+import { mockCatalogueApi } from './mockCatalogueApi';
 
 Object.defineProperty(window, 'scrollTo', {
   writable: true,
@@ -62,7 +63,12 @@ Object.defineProperty(globalThis, 'ResizeObserver', {
   value: MockResizeObserver,
 });
 
+beforeEach(() => {
+  mockCatalogueApi();
+});
+
 afterEach(() => {
   cleanup();
+  vi.unstubAllGlobals();
   window.localStorage.clear();
 });

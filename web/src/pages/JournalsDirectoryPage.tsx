@@ -9,14 +9,13 @@ import {
   SlidersHorizontal,
   X,
 } from 'lucide-react';
+import { useCatalogues } from '../api/catalogue';
 import type {
   AccessModel,
   Journal,
   SubjectSlug,
 } from '../types/publishing';
 import type { SortOption } from '../types/search';
-import { JOURNALS } from '../data/journals';
-import { SUBJECTS } from '../data/subjects';
 import { usePageSeo } from '../utils/seo';
 import { filterJournals, paginate } from '../utils/searchEngine';
 import { Breadcrumbs } from '../components/common/Breadcrumbs';
@@ -33,6 +32,7 @@ const LETTERS = [
 ] as const;
 
 export function JournalsDirectoryPage() {
+  const [allJournals, allSubjects] = useCatalogues('journals', 'subjects');
   usePageSeo({
     title: 'Journals Directory & Search | Xilvora Ink',
     description:
@@ -55,6 +55,7 @@ export function JournalsDirectoryPage() {
   const filteredJournals = useMemo(
     () =>
       filterJournals(
+        allJournals,
         {
           query,
           letter,
@@ -65,15 +66,7 @@ export function JournalsDirectoryPage() {
         },
         sort,
       ),
-    [
-      query,
-      letter,
-      selectedSubjects,
-      selectedPubTypes,
-      selectedAccess,
-      selectedFreq,
-      sort,
-    ],
+    [allJournals, query, letter, selectedSubjects, selectedPubTypes, selectedAccess, selectedFreq, sort],
   );
 
   const paged = useMemo(
@@ -87,10 +80,10 @@ export function JournalsDirectoryPage() {
         id: 'subjects',
         label: 'Subject Area',
         defaultOpen: true,
-        options: SUBJECTS.slice(0, 12).map((s) => ({
+        options: allSubjects.slice(0, 12).map((s) => ({
           value: s.slug,
           label: s.name,
-          count: JOURNALS.filter((j) => j.subjectSlugs.includes(s.slug)).length,
+          count: allJournals.filter((j) => j.subjectSlugs.includes(s.slug)).length,
         })),
       },
       {
@@ -102,7 +95,7 @@ export function JournalsDirectoryPage() {
         ).map((model) => ({
           value: model,
           label: model,
-          count: JOURNALS.filter((j) => j.accessModel === model).length,
+          count: allJournals.filter((j) => j.accessModel === model).length,
         })),
       },
       {
@@ -118,7 +111,7 @@ export function JournalsDirectoryPage() {
         ).map((pt) => ({
           value: pt,
           label: pt,
-          count: JOURNALS.filter((j) => j.publicationType === pt).length,
+          count: allJournals.filter((j) => j.publicationType === pt).length,
         })),
       },
       {
@@ -130,11 +123,11 @@ export function JournalsDirectoryPage() {
         ).map((freq) => ({
           value: freq,
           label: freq,
-          count: JOURNALS.filter((j) => j.frequency === freq).length,
+          count: allJournals.filter((j) => j.frequency === freq).length,
         })),
       },
     ],
-    [],
+    [allJournals, allSubjects],
   );
 
   const handleToggleOption = (groupId: string, value: string) => {
@@ -177,7 +170,7 @@ export function JournalsDirectoryPage() {
   for (const s of selectedSubjects) {
     activeChips.push({
       key: `sub-${s}`,
-      label: SUBJECTS.find((x) => x.slug === s)?.name ?? s,
+      label: allSubjects.find((x) => x.slug === s)?.name ?? s,
       onRemove: () => handleToggleOption('subjects', s),
     });
   }
@@ -220,7 +213,7 @@ export function JournalsDirectoryPage() {
                   <span>Peer-Reviewed Periodicals</span>
                 </span>
                 <span className="inline-flex items-center rounded-full bg-lime px-3 py-1 text-xs font-bold text-ink">
-                  {JOURNALS.length} Demonstration Journals
+                  {allJournals.length} Demonstration Journals
                 </span>
               </div>
 
@@ -322,7 +315,7 @@ export function JournalsDirectoryPage() {
                 <SlidersHorizontal className="h-4 w-4 text-muted" aria-hidden="true" />
                 <span>
                   Showing <strong>{filteredJournals.length}</strong> of{' '}
-                  <strong>{JOURNALS.length}</strong> journals
+                  <strong>{allJournals.length}</strong> journals
                 </span>
               </div>
 

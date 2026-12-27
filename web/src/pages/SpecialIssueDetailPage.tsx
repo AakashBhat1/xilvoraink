@@ -1,9 +1,7 @@
 import { useMemo } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { Calendar, CheckCircle2, FileUp, Users } from 'lucide-react';
-import { ARTICLES } from '../data/articles';
-import { getSpecialIssueBySlug } from '../data/specialIssues';
-import { getSubjectBySlug } from '../data/subjects';
+import { findBySlug, useCatalogueRecord, useCatalogues } from '../api/catalogue';
 import { usePageSeo } from '../utils/seo';
 import { Breadcrumbs } from '../components/common/Breadcrumbs';
 import { ErrorState } from '../components/common/ErrorState';
@@ -22,8 +20,9 @@ function getStatusClasses(status: 'Active' | 'Upcoming' | 'Closed'): string {
 }
 
 export function SpecialIssueDetailPage() {
+  const [allArticles, allSubjects] = useCatalogues('articles', 'subjects');
   const { slug = '' } = useParams<{ slug: string }>();
-  const specialIssue = getSpecialIssueBySlug(slug);
+  const specialIssue = useCatalogueRecord('special-issues', slug);
 
   usePageSeo({
     title: specialIssue ? specialIssue.title : 'Special Issue Not Found',
@@ -36,12 +35,12 @@ export function SpecialIssueDetailPage() {
 
   const collectionArticles = useMemo(() => {
     if (!specialIssue) return [];
-    return ARTICLES.filter(
+    return allArticles.filter(
       (a) =>
         specialIssue.articleSlugs.includes(a.slug) ||
         a.specialIssueSlug === specialIssue.slug,
     );
-  }, [specialIssue]);
+  }, [allArticles, specialIssue]);
 
   if (!specialIssue) {
     return (
@@ -105,7 +104,7 @@ export function SpecialIssueDetailPage() {
 
               <div className="flex flex-wrap gap-1.5 pt-1">
                 {specialIssue.subjectSlugs.map((subSlug) => {
-                  const sub = getSubjectBySlug(subSlug);
+                  const sub = findBySlug(allSubjects, subSlug);
                   return (
                     <Link
                       key={subSlug}

@@ -1,7 +1,6 @@
 import { useMemo, useState } from 'react';
 import { RotateCcw, Search } from 'lucide-react';
-import { SPECIAL_ISSUES } from '../data/specialIssues';
-import { SUBJECTS } from '../data/subjects';
+import { useCatalogues } from '../api/catalogue';
 import type { SpecialIssueStatus, SubjectSlug } from '../types/publishing';
 import type { FilterGroup } from '../types/search';
 import { paginate } from '../utils/searchEngine';
@@ -16,6 +15,7 @@ const PAGE_SIZE = 6;
 const ALL_STATUSES: SpecialIssueStatus[] = ['Active', 'Upcoming', 'Closed'];
 
 export function SpecialIssuesPage() {
+  const [allSpecialIssues, allSubjects] = useCatalogues('special-issues', 'subjects');
   const [query, setQuery] = useState('');
   const [selectedStatuses, setSelectedStatuses] = useState<
     SpecialIssueStatus[]
@@ -33,7 +33,7 @@ export function SpecialIssuesPage() {
 
   const filteredIssues = useMemo(() => {
     const q = query.trim().toLowerCase();
-    return SPECIAL_ISSUES.filter((issue) => {
+    return allSpecialIssues.filter((issue) => {
       if (
         selectedStatuses.length > 0 &&
         !selectedStatuses.includes(issue.status)
@@ -60,7 +60,7 @@ export function SpecialIssuesPage() {
       }
       return true;
     });
-  }, [query, selectedStatuses, selectedSubjects]);
+  }, [allSpecialIssues, query, selectedStatuses, selectedSubjects]);
 
   const paginated = useMemo(
     () => paginate(filteredIssues, page, PAGE_SIZE),
@@ -76,22 +76,22 @@ export function SpecialIssuesPage() {
         options: ALL_STATUSES.map((status) => ({
           value: status,
           label: status,
-          count: SPECIAL_ISSUES.filter((si) => si.status === status).length,
+          count: allSpecialIssues.filter((si) => si.status === status).length,
         })),
       },
       {
         id: 'subject',
         label: 'Subject Area',
         defaultOpen: true,
-        options: SUBJECTS.map((s) => ({
+        options: allSubjects.map((s) => ({
           value: s.slug,
           label: s.name,
-          count: SPECIAL_ISSUES.filter((si) => si.subjectSlugs.includes(s.slug))
+          count: allSpecialIssues.filter((si) => si.subjectSlugs.includes(s.slug))
             .length,
         })),
       },
     ],
-    [],
+    [allSpecialIssues, allSubjects],
   );
 
   const handleToggleOption = (groupId: string, value: string) => {
@@ -131,7 +131,7 @@ export function SpecialIssuesPage() {
           { label: 'Home', to: '/' },
           { label: 'Special Issues' },
         ]}
-        badge={`${SPECIAL_ISSUES.length} Special Issues`}
+        badge={`${allSpecialIssues.length} Special Issues`}
       />
 
       <div className="mx-auto max-w-container space-y-6 px-4 py-8 sm:px-6 lg:px-8">

@@ -10,7 +10,7 @@ import {
   RotateCcw,
   Save,
 } from 'lucide-react';
-import { SUBJECTS } from '../../data/subjects';
+import { useCatalogues } from '../../api/catalogue';
 import { DOCUMENT_SLOTS_BY_CATEGORY } from '../../data/proposalGuidelines';
 import {
   BOOK_STEP_FIELDS,
@@ -64,7 +64,7 @@ function createDefaultBookData(): BookProposalData {
     subtitle: '',
     bookType: 'Research Monograph',
     otherBookTypeSpecify: '',
-    primarySubject: SUBJECTS[0]?.slug ?? 'computer-science',
+    primarySubject: 'artificial-intelligence',
     secondarySubject: '',
     keywords: '',
     proposedLanguage: 'English',
@@ -163,6 +163,7 @@ function createDefaultBookData(): BookProposalData {
 }
 
 export function BookProposalForm() {
+  const [allSubjects] = useCatalogues('subjects');
   const prefersReducedMotion = useReducedMotion();
   const { showToast } = useToast();
 
@@ -513,7 +514,7 @@ export function BookProposalForm() {
                         {...register('primarySubject')}
                         className={INPUT_CLASS}
                       >
-                        {SUBJECTS.map((s) => (
+                        {allSubjects.map((s) => (
                           <option key={s.slug} value={s.slug}>
                             {s.name}
                           </option>

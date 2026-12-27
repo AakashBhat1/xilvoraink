@@ -1,10 +1,7 @@
 import { useId, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Search, X } from 'lucide-react';
-import { SUBJECTS } from '../data/subjects';
-import { JOURNALS } from '../data/journals';
-import { ARTICLES } from '../data/articles';
-import { BOOKS } from '../data/books';
+import { useCatalogues } from '../api/catalogue';
 import { usePageSeo } from '../utils/seo';
 import { PageHeader } from '../components/common/PageHeader';
 import { SectionHeading } from '../components/common/SectionHeading';
@@ -12,10 +9,11 @@ import { SubjectCard } from '../components/scholarly/SubjectCard';
 import { EmptyState } from '../components/common/EmptyState';
 
 export function SubjectsDirectoryPage() {
+  const [allArticles, allBooks, allJournals, allSubjects] = useCatalogues('articles', 'books', 'journals', 'subjects');
   usePageSeo({
-    title: 'Scholarly Subjects & Disciplines (15 Portals)',
+    title: `Scholarly Subjects & Disciplines (${allSubjects.length} Portals)`,
     description:
-      'Browse all 15 Xilvora Ink academic disciplines spanning AI, Computer Science, Engineering, Natural Sciences, Medicine, Social Sciences, and Management.',
+      'Browse all Xilvora Ink academic disciplines spanning AI, Computer Science, Engineering, Natural Sciences, Medicine, Social Sciences, and Management.',
     canonicalPath: '/subjects',
     ogType: 'website',
   });
@@ -25,22 +23,22 @@ export function SubjectsDirectoryPage() {
 
   const filteredSubjects = useMemo(() => {
     const q = filterText.trim().toLowerCase();
-    if (!q) return SUBJECTS;
-    return SUBJECTS.filter(
+    if (!q) return allSubjects;
+    return allSubjects.filter(
       (s) =>
         s.name.toLowerCase().includes(q) ||
         s.shortDescription.toLowerCase().includes(q) ||
         s.keyThemes.some((theme) => theme.toLowerCase().includes(q)),
     );
-  }, [filterText]);
+  }, [allSubjects, filterText]);
 
   return (
     <div>
       <PageHeader
         eyebrow="Subject Portals"
-        badge="15 Canonical Disciplines · Demo Catalog"
+        badge={`${allSubjects.length} Canonical Disciplines · Demo Catalog`}
         title="Browse Scholarly Subjects & Disciplines"
-        subtitle="Explore curated journals, peer-reviewed articles, monographs, special issues, and open calls for papers across 15 core research domains."
+        subtitle={`Explore curated journals, peer-reviewed articles, monographs, special issues, and open calls for papers across ${allSubjects.length} core research domains.`}
         breadcrumbs={[
           { label: 'Home', to: '/' },
           { label: 'Subjects' },
@@ -65,7 +63,7 @@ export function SubjectsDirectoryPage() {
               Disciplines
             </p>
             <p className="mt-1 font-serif text-2xl font-bold text-navy">
-              {SUBJECTS.length}
+              {allSubjects.length}
             </p>
             <p className="text-[11px] text-muted">Demonstration Catalog Scope</p>
           </div>
@@ -74,7 +72,7 @@ export function SubjectsDirectoryPage() {
               Peer-Reviewed Journals
             </p>
             <p className="mt-1 font-serif text-2xl font-bold text-navy">
-              {JOURNALS.length}
+              {allJournals.length}
             </p>
             <p className="text-[11px] text-muted">Active Demo Venues</p>
           </div>
@@ -83,7 +81,7 @@ export function SubjectsDirectoryPage() {
               Indexed Articles
             </p>
             <p className="mt-1 font-serif text-2xl font-bold text-navy">
-              {ARTICLES.length}
+              {allArticles.length}
             </p>
             <p className="text-[11px] text-muted">7 Article Types Covered</p>
           </div>
@@ -92,7 +90,7 @@ export function SubjectsDirectoryPage() {
               Scholarly Books
             </p>
             <p className="mt-1 font-serif text-2xl font-bold text-navy">
-              {BOOKS.length}
+              {allBooks.length}
             </p>
             <p className="text-[11px] text-muted">Monographs & Handbooks</p>
           </div>
@@ -134,7 +132,7 @@ export function SubjectsDirectoryPage() {
           </div>
 
           <div className="flex flex-wrap gap-1.5" aria-label="Quick subject jump links">
-            {SUBJECTS.slice(0, 6).map((subject) => (
+            {allSubjects.slice(0, 6).map((subject) => (
               <Link
                 key={subject.slug}
                 to={`/subjects/${subject.slug}`}
@@ -156,8 +154,8 @@ export function SubjectsDirectoryPage() {
         {filteredSubjects.length === 0 ? (
           <EmptyState
             title="No matching disciplines found"
-            description={`No subject portals matched "${filterText}". Clear the filter to view all 15 disciplines.`}
-            actionLabel="Show All 15 Subjects"
+            description={`No subject portals matched "${filterText}". Clear the filter to view all disciplines.`}
+            actionLabel={`Show All ${allSubjects.length} Subjects`}
             onAction={() => setFilterText('')}
           />
         ) : (

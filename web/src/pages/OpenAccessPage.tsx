@@ -1,13 +1,12 @@
 import { Link } from 'react-router-dom';
 import { CheckCircle2, Globe2, Info, LockOpen, Scale } from 'lucide-react';
-import { JOURNALS } from '../data/journals';
-import { ARTICLES } from '../data/articles';
-import { BOOKS } from '../data/books';
+import { useCatalogues } from '../api/catalogue';
 import { usePageSeo } from '../utils/seo';
 import { PageHeader } from '../components/common/PageHeader';
 import { SectionHeading } from '../components/common/SectionHeading';
 
 export function OpenAccessPage() {
+  const [allArticles, allBooks, allJournals] = useCatalogues('articles', 'books', 'journals');
   usePageSeo({
     title: 'Open Access Policy & CC BY 4.0 Licensing',
     description:
@@ -16,13 +15,13 @@ export function OpenAccessPage() {
     ogType: 'website',
   });
 
-  const oaJournalsCount = JOURNALS.filter(
+  const oaJournalsCount = allJournals.filter(
     (j) => j.accessModel === 'Open Access',
   ).length;
-  const oaArticlesCount = ARTICLES.filter(
+  const oaArticlesCount = allArticles.filter(
     (a) => a.accessModel === 'Open Access',
   ).length;
-  const oaBooksCount = BOOKS.filter(
+  const oaBooksCount = allBooks.filter(
     (b) => b.accessModel === 'Open Access',
   ).length;
 
@@ -63,7 +62,7 @@ export function OpenAccessPage() {
               Full Open Access Journals
             </p>
             <p className="mt-1 font-serif text-2xl font-bold text-navy">
-              {oaJournalsCount} of {JOURNALS.length}
+              {oaJournalsCount} of {allJournals.length}
             </p>
             <p className="text-xs text-muted">Demonstration Catalog Scope</p>
           </div>
@@ -72,7 +71,7 @@ export function OpenAccessPage() {
               Open Access Articles
             </p>
             <p className="mt-1 font-serif text-2xl font-bold text-navy">
-              {oaArticlesCount} of {ARTICLES.length}
+              {oaArticlesCount} of {allArticles.length}
             </p>
             <p className="text-xs text-muted">Immediate CC BY 4.0 Access</p>
           </div>
@@ -81,7 +80,7 @@ export function OpenAccessPage() {
               Open Access Books
             </p>
             <p className="mt-1 font-serif text-2xl font-bold text-navy">
-              {oaBooksCount} of {BOOKS.length}
+              {oaBooksCount} of {allBooks.length}
             </p>
             <p className="text-xs text-muted">Monographs & Handbooks</p>
           </div>

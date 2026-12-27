@@ -9,7 +9,7 @@ import {
   Quote,
   ShoppingCart,
 } from 'lucide-react';
-import { BOOKS, getBookBySlug } from '../data/books';
+import { useCatalogueRecord, useCatalogues } from '../api/catalogue';
 import { usePublishingStore } from '../store/usePublishingStore';
 import { useToast } from '../context/ToastContext';
 import { usePageSeo } from '../utils/seo';
@@ -26,8 +26,9 @@ import { CitationBlock } from '../components/scholarly/CitationBlock';
 import { ShareButton } from '../components/scholarly/ShareButton';
 
 export function BookDetailPage() {
+  const [allBooks] = useCatalogues('books');
   const { slug } = useParams<{ slug: string }>();
-  const book = slug ? getBookBySlug(slug) : undefined;
+  const book = useCatalogueRecord('books', slug);
 
   const { showToast } = useToast();
   const addToCart = usePublishingStore((s) => s.addToCart);
@@ -76,7 +77,7 @@ export function BookDetailPage() {
   const ebookFormat = book.formats.find((f) =>
     f.format.toLowerCase().includes('ebook'),
   );
-  const relatedBooks = BOOKS.filter((b) => b.slug !== book.slug).slice(0, 4);
+  const relatedBooks = allBooks.filter((b) => b.slug !== book.slug).slice(0, 4);
   const companionBook = relatedBooks[0];
 
   const handleAddSelected = () => {

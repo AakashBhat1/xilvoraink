@@ -14,8 +14,12 @@ import {
   createRequestLoggerMiddleware,
   createSecureHeadersMiddleware,
 } from './middleware/security';
+import { createCatalogueRoutes } from './routes/catalogueRoutes';
 import { createHealthRoutes } from './routes/healthRoutes';
+import { createSitemapRoutes } from './routes/sitemapRoutes';
+import type { CatalogueService } from './services/catalogueService';
 import type { HealthService } from './services/healthService';
+import type { SitemapService } from './services/sitemapService';
 import {
   registerSpaHandler,
   type HeadMetaResolver,
@@ -23,6 +27,8 @@ import {
 
 export interface CreateAppOptions {
   healthService: HealthService;
+  catalogueService?: CatalogueService;
+  sitemapService?: SitemapService;
   publicOrigin?: string;
   nodeEnv?: 'development' | 'test' | 'production';
   port?: number;
@@ -75,6 +81,8 @@ export function createApp(
 ): Hono<{ Variables: RequestIdVariables }> {
   const {
     healthService,
+    catalogueService,
+    sitemapService,
     publicOrigin = 'https://xilvoraink.ideasfreshly.store',
     nodeEnv = 'production',
     port,
@@ -82,7 +90,7 @@ export function createApp(
     headMetaResolver,
     logger = log,
     apiBodyLimitBytes = 1024 * 1024,
-    apiRateLimit = { limit: 120, windowMs: 60_000 },
+    apiRateLimit = { limit: 300, windowMs: 60_000 },
     configureApiV1,
   } = options;
 
@@ -127,10 +135,17 @@ export function createApp(
 
   const apiV1 = new Hono<{ Variables: RequestIdVariables }>();
   apiV1.route('/', createHealthRoutes(healthService));
+  if (catalogueService) {
+    apiV1.route('/', createCatalogueRoutes(catalogueService));
+  }
   if (configureApiV1) {
     configureApiV1(apiV1);
   }
   app.route('/api/v1', apiV1);
+
+  if (sitemapService) {
+    app.route('/', createSitemapRoutes(sitemapService));
+  }
 
   registerSpaHandler(app, {
     webDistDir,

@@ -1,4 +1,4 @@
-import type { ScholarlyCollection } from '../types/publishing';
+import type { ScholarlyCollection } from '@xilvoraink/contracts';
 
 export const COLLECTIONS: ScholarlyCollection[] = [
   {
@@ -96,10 +96,7 @@ export const COLLECTIONS: ScholarlyCollection[] = [
       'conformal-prediction-intervals-nonstationary-time-series',
     ],
     bookSlugs: ['clinical-decision-support-and-equitable-biostatistics'],
-    journalSlugs: [
-      'data-science-statistical-computing',
-      'health-informatics-clinical-medicine',
-    ],
+    journalSlugs: ['data-science-statistical-computing', 'health-informatics-clinical-medicine'],
     publishedYear: 2026,
     openAccessCount: 4,
   },

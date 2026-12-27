@@ -7,6 +7,8 @@ export interface ExtraHeadMetaTag {
 export type OpenGraphType = 'website' | 'article' | 'book' | 'profile';
 
 export interface PageHeadMeta {
+  /** HTTP status for the document; 404 when the URL names a record that does not exist. */
+  status?: 200 | 404;
   title?: string;
   description?: string;
   canonicalPath?: string;

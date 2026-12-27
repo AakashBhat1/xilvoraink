@@ -1,11 +1,6 @@
 import { Link, useParams } from 'react-router-dom';
 import { Award, BookOpen, Building2, Info, MapPin } from 'lucide-react';
-import { getProfileBySlug } from '../data/profiles';
-import { ARTICLES } from '../data/articles';
-import { BOOKS, BOOK_CHAPTERS } from '../data/books';
-import { JOURNALS } from '../data/journals';
-import { PROCEEDINGS } from '../data/proceedings';
-import { getSubjectBySlug } from '../data/subjects';
+import { findBySlug, useCatalogueRecord, useCatalogues } from '../api/catalogue';
 import { usePageSeo } from '../utils/seo';
 import { PageHeader } from '../components/common/PageHeader';
 import { SectionHeading } from '../components/common/SectionHeading';
@@ -16,8 +11,9 @@ import { BookCard } from '../components/scholarly/BookCard';
 import { ChapterCard } from '../components/scholarly/ChapterCard';
 
 export function AuthorProfilePage() {
+  const [allArticles, allBooks, allChapters, allJournals, allProceedings, allSubjects] = useCatalogues('articles', 'books', 'chapters', 'journals', 'proceedings', 'subjects');
   const { slug = '' } = useParams<{ slug: string }>();
-  const profile = getProfileBySlug(slug);
+  const profile = useCatalogueRecord('people', slug);
 
   usePageSeo({
     title: profile
@@ -42,23 +38,23 @@ export function AuthorProfilePage() {
     );
   }
 
-  const authoredArticles = ARTICLES.filter((a) =>
+  const authoredArticles = allArticles.filter((a) =>
     a.authors.some((au) => au.authorSlug === profile.slug),
   );
-  const authoredBooks = BOOKS.filter((b) =>
+  const authoredBooks = allBooks.filter((b) =>
     b.authors.some((au) => au.authorSlug === profile.slug),
   );
-  const authoredChapters = BOOK_CHAPTERS.filter((c) =>
+  const authoredChapters = allChapters.filter((c) =>
     c.authors.some((au) => au.authorSlug === profile.slug),
   );
-  const editedOrAuthoredProceedings = PROCEEDINGS.filter(
+  const editedOrAuthoredProceedings = allProceedings.filter(
     (p) =>
       p.editors.some((ed) => ed.authorSlug === profile.slug) ||
       p.papers.some((paper) =>
         paper.authors.some((au) => au.authorSlug === profile.slug),
       ),
   );
-  const associatedJournals = JOURNALS.filter((j) =>
+  const associatedJournals = allJournals.filter((j) =>
     profile.journalSlugs.includes(j.slug),
   );
 
@@ -179,7 +175,7 @@ export function AuthorProfilePage() {
               </h2>
               <div className="mt-2 flex flex-wrap gap-1.5">
                 {profile.subjectSlugs.map((sSlug) => {
-                  const subj = getSubjectBySlug(sSlug);
+                  const subj = findBySlug(allSubjects, sSlug);
                   return (
                     <Link
                       key={sSlug}

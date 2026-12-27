@@ -1,4 +1,4 @@
-import { Suspense, lazy, useEffect, useState } from 'react';
+import { lazy, useEffect, useState } from 'react';
 import { Route, Routes, useLocation } from 'react-router-dom';
 import { useToast } from './context/ToastContext';
 import { GlobalHeader } from './components/layout/GlobalHeader';
@@ -6,7 +6,7 @@ import { GlobalFooter } from './components/layout/GlobalFooter';
 import { CookieConsent } from './components/layout/CookieConsent';
 import { ScrollProgress } from './components/common/ScrollProgress';
 import { BackToTop } from './components/common/BackToTop';
-import { LoadingSkeleton } from './components/common/LoadingSkeleton';
+import { CatalogueBoundary } from './components/common/CatalogueBoundary';
 import { ToastNotification } from './components/common/ToastNotification';
 
 // Milestone 4 — Core Discovery & Publication Detail Pages
@@ -156,7 +156,7 @@ export function App() {
         tabIndex={-1}
         className="min-h-[60vh] flex-1 focus:outline-none"
       >
-        <Suspense fallback={<LoadingSkeleton variant="page" />}>
+        <CatalogueBoundary>
           <Routes>
             {/* A. Core Discovery & Homepage */}
             <Route path="/" element={<HomePage />} />
@@ -328,7 +328,7 @@ export function App() {
             <Route path="/404" element={<NotFoundPage />} />
             <Route path="*" element={<NotFoundPage />} />
           </Routes>
-        </Suspense>
+        </CatalogueBoundary>
       </main>
 
       <BackToTop />

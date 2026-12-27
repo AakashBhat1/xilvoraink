@@ -10,7 +10,7 @@ import {
   ShoppingCart,
   Trash2,
 } from 'lucide-react';
-import { BOOKS } from '../data/books';
+import { useCatalogues } from '../api/catalogue';
 import { usePublishingStore } from '../store/usePublishingStore';
 import { useToast } from '../context/ToastContext';
 import { usePageSeo } from '../utils/seo';
@@ -19,6 +19,7 @@ import { EmptyState } from '../components/common/EmptyState';
 import { PageTransition } from '../components/common/MotionPrimitives';
 
 export function CartPage() {
+  const [allBooks] = useCatalogues('books');
   usePageSeo({
     title: 'Your Acquisition Cart (Demo) | Xilvora Ink',
     description:
@@ -59,7 +60,7 @@ export function CartPage() {
   };
 
   const handleSeedDemoItems = () => {
-    BOOKS.slice(0, 2).forEach((book) => {
+    allBooks.slice(0, 2).forEach((book) => {
       const fmt = book.formats[0];
       if (!fmt) return;
       addToCart({
@@ -144,7 +145,7 @@ export function CartPage() {
               {/* Left Column: Line Items (8 cols) */}
               <section className="space-y-4 lg:col-span-8">
                 {demoCart.map((item) => {
-                  const book = BOOKS.find((b) => b.slug === item.bookSlug);
+                  const book = allBooks.find((b) => b.slug === item.bookSlug);
                   const formats = book?.formats ?? [];
 
                   return (

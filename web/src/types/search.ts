@@ -7,24 +7,14 @@ import type {
   SpecialIssueStatus,
   SubjectSlug,
 } from './publishing';
+import type { SearchScope } from '@xilvoraink/contracts';
 
-export type SearchScope =
-  | 'all'
-  | 'articles'
-  | 'journals'
-  | 'books'
-  | 'chapters'
-  | 'proceedings'
-  | 'authors'
-  | 'topics';
-
-export type SortOption =
-  | 'relevance'
-  | 'newest'
-  | 'oldest'
-  | 'title-asc'
-  | 'title-desc'
-  | 'most-cited';
+export type {
+  SearchResultItem,
+  SearchScope,
+  SearchSuggestion,
+  SortOption,
+} from '@xilvoraink/contracts';
 
 export interface FilterOption {
   value: string;
@@ -57,28 +47,6 @@ export interface SearchFilters {
   authorQuery?: string;
   doiOrIsbnQuery?: string;
   letter?: string; // For A-Z directory navigation ('ALL' | 'A'..'Z')
-}
-
-export interface SearchResultItem {
-  entityType: 'article' | 'journal' | 'book' | 'chapter' | 'proceedings' | 'author' | 'subject';
-  id: string;
-  slug: string;
-  url: string;
-  title: string;
-  subtitle: string;
-  snippet: string;
-  year?: number;
-  accessModel?: AccessModel;
-  badgeLabel: string;
-  subjectSlugs: SubjectSlug[];
-  citationsCount?: number;
-  relevanceScore: number;
-}
-
-export interface SearchSuggestion {
-  label: string;
-  category: string;
-  to: string;
 }
 
 export type CitationFormat = 'APA' | 'MLA' | 'Chicago' | 'IEEE' | 'BibTeX';

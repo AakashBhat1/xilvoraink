@@ -9,11 +9,7 @@ import {
   Info,
   ShieldCheck,
 } from 'lucide-react';
-import { ARTICLES } from '../data/articles';
-import { getJournalBySlug } from '../data/journals';
-import { getProfileBySlug } from '../data/profiles';
-import { SPECIAL_ISSUES } from '../data/specialIssues';
-import { getSubjectBySlug } from '../data/subjects';
+import { findBySlug, useCatalogueRecord, useCatalogues } from '../api/catalogue';
 import { useLibrary } from '../context/LibraryContext';
 import { usePageSeo } from '../utils/seo';
 import { Breadcrumbs } from '../components/common/Breadcrumbs';
@@ -29,8 +25,9 @@ import { PublicationMetadata } from '../components/scholarly/PublicationMetadata
 import { NewsletterForm } from '../components/forms/NewsletterForm';
 
 export function JournalDetailPage() {
+  const [allArticles, allPeople, allSpecialIssues, allSubjects] = useCatalogues('articles', 'people', 'special-issues', 'subjects');
   const { slug = '' } = useParams<{ slug: string }>();
-  const journal = getJournalBySlug(slug);
+  const journal = useCatalogueRecord('journals', slug);
   const { recordView } = useLibrary();
   const [alertModalOpen, setAlertModalOpen] = useState(false);
 
@@ -55,16 +52,16 @@ export function JournalDetailPage() {
   }, [journal, recordView]);
 
   const journalArticles = useMemo(
-    () => (journal ? ARTICLES.filter((a) => a.journalSlug === journal.slug) : []),
-    [journal],
+    () => (journal ? allArticles.filter((a) => a.journalSlug === journal.slug) : []),
+    [allArticles, journal],
   );
 
   const journalSpecialIssues = useMemo(
     () =>
       journal
-        ? SPECIAL_ISSUES.filter((si) => si.journalSlug === journal.slug)
+        ? allSpecialIssues.filter((si) => si.journalSlug === journal.slug)
         : [],
-    [journal],
+    [allSpecialIssues, journal],
   );
 
   if (!journal) {
@@ -79,9 +76,9 @@ export function JournalDetailPage() {
     );
   }
 
-  const editorInChief = getProfileBySlug(journal.editorInChiefSlug);
+  const editorInChief = findBySlug(allPeople, journal.editorInChiefSlug);
   const boardMembers = journal.editorialBoardSlugs
-    .map((memberSlug) => getProfileBySlug(memberSlug))
+    .map((memberSlug) => findBySlug(allPeople, memberSlug))
     .filter((p): p is NonNullable<typeof p> => Boolean(p));
 
   const metadataRows = [
@@ -169,7 +166,7 @@ export function JournalDetailPage() {
 
                 <div className="mt-3 flex flex-wrap gap-1.5">
                   {journal.subjectSlugs.map((subSlug) => {
-                    const sub = getSubjectBySlug(subSlug);
+                    const sub = findBySlug(allSubjects, subSlug);
                     return (
                       <Link
                         key={subSlug}

@@ -1,7 +1,6 @@
 import { useEffect } from 'react';
 
 const SITE_NAME = 'Xilvora Ink';
-const DEMO_ORIGIN = 'https://demo.xilvora.ink';
 
 export interface PageSeoOptions {
   title: string;
@@ -49,7 +48,7 @@ export function usePageSeo({
   const normalizedPath = canonicalPath.startsWith('/')
     ? canonicalPath
     : `/${canonicalPath}`;
-  const canonicalUrl = `${DEMO_ORIGIN}${normalizedPath}`;
+  const canonicalUrl = `${window.location.origin}${normalizedPath}`;
 
   useEffect(() => {
     if (typeof document === 'undefined') {

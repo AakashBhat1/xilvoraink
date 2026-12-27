@@ -1,10 +1,9 @@
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { LayoutGrid, List, Search, SlidersHorizontal, X } from 'lucide-react';
+import { useCatalogues } from '../api/catalogue';
 import type { AccessModel, BookType, SubjectSlug } from '../types/publishing';
 import type { SortOption } from '../types/search';
-import { BOOKS, BOOK_SERIES } from '../data/books';
-import { SUBJECTS } from '../data/subjects';
 import { usePageSeo } from '../utils/seo';
 import { filterBooks, paginate } from '../utils/searchEngine';
 import { Breadcrumbs } from '../components/common/Breadcrumbs';
@@ -16,6 +15,7 @@ import { FilterSidebar } from '../components/search/FilterSidebar';
 import { SortDropdown } from '../components/search/SortDropdown';
 
 export function BooksCatalogPage() {
+  const [allBooks, allSeries, allSubjects] = useCatalogues('books', 'series', 'subjects');
   usePageSeo({
     title: 'Books & Monographs Catalog | Xilvora Ink',
     description:
@@ -37,6 +37,7 @@ export function BooksCatalogPage() {
 
   const filteredBooks = useMemo(() => {
     const base = filterBooks(
+      allBooks,
       {
         query,
         subjects: selectedSubjects,
@@ -63,17 +64,7 @@ export function BooksCatalogPage() {
       }
       return true;
     });
-  }, [
-    query,
-    selectedSubjects,
-    selectedBookTypes,
-    selectedAccess,
-    selectedFormat,
-    selectedSeries,
-    yearFrom,
-    yearTo,
-    sort,
-  ]);
+  }, [allBooks, query, selectedSubjects, selectedBookTypes, selectedAccess, yearFrom, yearTo, sort, selectedFormat, selectedSeries]);
 
   const paged = useMemo(() => paginate(filteredBooks, page, 6), [filteredBooks, page]);
 
@@ -83,10 +74,10 @@ export function BooksCatalogPage() {
         id: 'subjects',
         label: 'Subject',
         defaultOpen: true,
-        options: SUBJECTS.slice(0, 10).map((s) => ({
+        options: allSubjects.slice(0, 10).map((s) => ({
           value: s.slug,
           label: s.name,
-          count: BOOKS.filter((b) => b.subjectSlugs.includes(s.slug)).length,
+          count: allBooks.filter((b) => b.subjectSlugs.includes(s.slug)).length,
         })),
       },
       {
@@ -104,7 +95,7 @@ export function BooksCatalogPage() {
         ).map((bt) => ({
           value: bt,
           label: bt,
-          count: BOOKS.filter((b) => b.bookType === bt).length,
+          count: allBooks.filter((b) => b.bookType === bt).length,
         })),
       },
       {
@@ -115,7 +106,7 @@ export function BooksCatalogPage() {
           (model) => ({
             value: model,
             label: model,
-            count: BOOKS.filter((b) => b.accessModel === model).length,
+            count: allBooks.filter((b) => b.accessModel === model).length,
           }),
         ),
       },
@@ -133,13 +124,13 @@ export function BooksCatalogPage() {
         id: 'series',
         label: 'Series',
         defaultOpen: false,
-        options: BOOK_SERIES.map((ser) => ({
+        options: allSeries.map((ser) => ({
           value: ser.slug,
           label: ser.name,
         })),
       },
     ],
-    [],
+    [allBooks, allSeries, allSubjects],
   );
 
   const handleToggleOption = (groupId: string, value: string) => {
@@ -174,7 +165,7 @@ export function BooksCatalogPage() {
 
   const activeChips: { label: string; onRemove: () => void }[] = [
     ...selectedSubjects.map((s) => ({
-      label: SUBJECTS.find((sub) => sub.slug === s)?.name ?? s,
+      label: allSubjects.find((sub) => sub.slug === s)?.name ?? s,
       onRemove: () => handleToggleOption('subjects', s),
     })),
     ...selectedBookTypes.map((t) => ({

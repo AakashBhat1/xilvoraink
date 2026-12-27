@@ -1,8 +1,8 @@
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, Calendar, User } from 'lucide-react';
+import { useCatalogues } from '../api/catalogue';
 import type { NewsItem } from '../types/publishing';
-import { NEWS_ITEMS } from '../data/news';
 import { usePageSeo } from '../utils/seo';
 import { PageHeader } from '../components/common/PageHeader';
 import { EmptyState } from '../components/common/EmptyState';
@@ -16,6 +16,7 @@ const NEWS_CATEGORIES: ('All' | NewsItem['category'])[] = [
 ];
 
 export function NewsPage() {
+  const [allNews] = useCatalogues('news');
   usePageSeo({
     title: 'Research News & Editorial Announcements',
     description:
@@ -28,15 +29,15 @@ export function NewsPage() {
     useState<(typeof NEWS_CATEGORIES)[number]>('All');
 
   const filteredNews = useMemo(() => {
-    if (activeCategory === 'All') return NEWS_ITEMS;
-    return NEWS_ITEMS.filter((item) => item.category === activeCategory);
-  }, [activeCategory]);
+    if (activeCategory === 'All') return allNews;
+    return allNews.filter((item) => item.category === activeCategory);
+  }, [activeCategory, allNews]);
 
   return (
     <div>
       <PageHeader
         eyebrow="Announcements & Updates"
-        badge={`${NEWS_ITEMS.length} Published Briefings`}
+        badge={`${allNews.length} Published Briefings`}
         title="Research News & Platform Announcements"
         subtitle="Stay informed on editorial charters, open-access waiver modeling, special issue openings, and accessibility releases."
         breadcrumbs={[
@@ -62,8 +63,8 @@ export function NewsPage() {
           {NEWS_CATEGORIES.map((category) => {
             const count =
               category === 'All'
-                ? NEWS_ITEMS.length
-                : NEWS_ITEMS.filter((n) => n.category === category).length;
+                ? allNews.length
+                : allNews.filter((n) => n.category === category).length;
             const active = activeCategory === category;
 
             return (

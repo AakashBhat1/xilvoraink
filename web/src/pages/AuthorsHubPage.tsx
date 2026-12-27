@@ -13,13 +13,13 @@ import {
   Sparkles,
   Upload,
 } from 'lucide-react';
-import { JOURNALS } from '../data/journals';
-import { PLATFORM_FAQS } from '../data/policies';
+import { useCatalogues } from '../api/catalogue';
 import { usePageSeo } from '../utils/seo';
 import { Accordion } from '../components/common/Accordion';
 import { PageTransition } from '../components/common/MotionPrimitives';
 
 export function AuthorsHubPage() {
+  const [allJournals, allFaqs] = useCatalogues('journals', 'faqs');
   usePageSeo({
     title: 'For Authors — Publishing Journey, Journal Matcher & APC Calculator | Xilvora Ink',
     description:
@@ -45,13 +45,13 @@ export function AuthorsHubPage() {
       .filter((t) => t.length > 2);
 
     if (tokens.length === 0) {
-      return JOURNALS.slice(0, 3).map((j, idx) => ({
+      return allJournals.slice(0, 3).map((j, idx) => ({
         journal: j,
         scoreLabel: `${96 - idx * 5}% Match (Demo)`,
       }));
     }
 
-    return [...JOURNALS]
+    return [...allJournals]
       .map((j) => {
         const haystack = `${j.title} ${j.description} ${j.aimsAndScope.join(' ')} ${j.subjectSlugs.join(' ')}`.toLowerCase();
         const hits = tokens.filter((t) => haystack.includes(t)).length;
@@ -63,7 +63,7 @@ export function AuthorsHubPage() {
         journal: entry.journal,
         scoreLabel: `${Math.max(76, 96 - idx * 6)}% Match (Demo)`,
       }));
-  }, [submittedMatchQuery, abstractKeywords]);
+  }, [submittedMatchQuery, abstractKeywords, allJournals]);
 
   const apcEstimate = useMemo(() => {
     const baseSample = 2450;
@@ -528,7 +528,7 @@ export function AuthorsHubPage() {
 
           <Accordion
             defaultOpenIds={['faq-1']}
-            items={PLATFORM_FAQS.slice(0, 4).map((f) => ({
+            items={allFaqs.slice(0, 4).map((f) => ({
               id: f.id,
               title: f.title,
               content: f.content,

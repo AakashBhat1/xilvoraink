@@ -1,10 +1,11 @@
 import { Link } from 'react-router-dom';
 import { BookOpen, Compass, FileText, Home, Library } from 'lucide-react';
-import { SUBJECTS } from '../data/subjects';
+import { useSubjectsForNavigation } from '../api/catalogue';
 import { usePageSeo } from '../utils/seo';
 import { GlobalSearch } from '../components/search/GlobalSearch';
 
 export function NotFoundPage() {
+  const allSubjects = useSubjectsForNavigation();
   usePageSeo({
     title: 'Page Not Found (404)',
     description:
@@ -13,7 +14,7 @@ export function NotFoundPage() {
     ogType: 'website',
   });
 
-  const popularSubjects = SUBJECTS.slice(0, 6);
+  const popularSubjects = allSubjects.slice(0, 6);
 
   return (
     <div className="mx-auto max-w-container px-4 py-12 sm:px-6 lg:px-8 lg:py-16">
@@ -82,7 +83,7 @@ export function NotFoundPage() {
               to="/subjects"
               className="inline-flex min-h-[38px] items-center rounded-editorial bg-navy px-3 py-1.5 text-xs font-semibold text-white hover:bg-primary"
             >
-              All 15 Subjects →
+              {allSubjects.length > 0 ? `All ${allSubjects.length} Subjects →` : 'All Subjects →'}
             </Link>
           </div>
         </div>

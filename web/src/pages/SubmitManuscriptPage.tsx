@@ -1,19 +1,20 @@
 import { Link, useSearchParams } from 'react-router-dom';
 import { BookOpenCheck, Info } from 'lucide-react';
-import { getJournalBySlug } from '../data/journals';
-import { getSpecialIssueBySlug } from '../data/specialIssues';
+import { findBySlug, useCatalogues } from '../api/catalogue';
 import { usePageSeo } from '../utils/seo';
+import { EmptyState } from '../components/common/EmptyState';
 import { PageHeader } from '../components/common/PageHeader';
 import { SubmissionForm } from '../components/forms/SubmissionForm';
 
 export function SubmitManuscriptPage() {
+  const [allJournals, allSpecialIssues] = useCatalogues('journals', 'special-issues');
   const [searchParams] = useSearchParams();
   const journalParam = searchParams.get('journal') ?? undefined;
   const specialIssueParam = searchParams.get('specialIssue') ?? undefined;
 
-  const matchedJournal = journalParam ? getJournalBySlug(journalParam) : undefined;
+  const matchedJournal = journalParam ? findBySlug(allJournals, journalParam) : undefined;
   const matchedIssue = specialIssueParam
-    ? getSpecialIssueBySlug(specialIssueParam)
+    ? findBySlug(allSpecialIssues, specialIssueParam)
     : undefined;
 
   usePageSeo({
@@ -72,10 +73,19 @@ export function SubmitManuscriptPage() {
             </div>
           )}
 
-          <SubmissionForm
-            preselectedJournalSlug={journalParam}
-            preselectedSpecialIssueSlug={specialIssueParam}
-          />
+          {allJournals.length > 0 ? (
+            <SubmissionForm
+              preselectedJournalSlug={journalParam}
+              preselectedSpecialIssueSlug={specialIssueParam}
+            />
+          ) : (
+            <EmptyState
+              title="No journals are open for submission"
+              description="Journals will appear here once they are published in the catalogue."
+              actionLabel="Contact the Editorial Office"
+              actionTo="/contact"
+            />
+          )}
         </div>
       </div>
     </div>

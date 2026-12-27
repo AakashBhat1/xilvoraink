@@ -1,29 +1,5 @@
-import { render, within } from '@testing-library/react';
-import { MotionConfig } from 'framer-motion';
-import { MemoryRouter } from 'react-router-dom';
 import { describe, expect, it } from 'vitest';
-import { App } from '../App';
-import { LibraryProvider } from '../context/LibraryContext';
-import { ToastProvider } from '../context/ToastContext';
-
-function renderRoute(initialRoute: string) {
-  const view = render(
-    <MotionConfig reducedMotion="user">
-      <MemoryRouter initialEntries={[initialRoute]}>
-        <ToastProvider>
-          <LibraryProvider>
-            <App />
-          </LibraryProvider>
-        </ToastProvider>
-      </MemoryRouter>
-    </MotionConfig>,
-  );
-  const main = view.container.querySelector('main');
-  if (!main) {
-    throw new Error('Expected <main> landmark in App shell');
-  }
-  return { ...view, mainScope: within(main) };
-}
+import { renderRoute } from '../test/renderRoute';
 
 const FIND_OPTIONS = { timeout: 10000 };
 

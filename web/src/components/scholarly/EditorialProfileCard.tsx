@@ -1,8 +1,7 @@
 import { Link } from 'react-router-dom';
 import { Award, Building2 } from 'lucide-react';
+import { findBySlug, useCatalogues } from '../../api/catalogue';
 import type { ResearcherProfile } from '../../types/publishing';
-import { getSubjectBySlug } from '../../data/subjects';
-import { getJournalBySlug } from '../../data/journals';
 import { ScholarAvatarSvg } from '../common/EditorialMedia';
 
 export interface EditorialProfileCardProps {
@@ -14,9 +13,10 @@ export function EditorialProfileCard({
   profile,
   journalTitle,
 }: EditorialProfileCardProps) {
+  const [allJournals, allSubjects] = useCatalogues('journals', 'subjects');
   const primaryJournalSlug = profile.journalSlugs[0];
   const resolvedJournal = primaryJournalSlug
-    ? getJournalBySlug(primaryJournalSlug)
+    ? findBySlug(allJournals, primaryJournalSlug)
     : undefined;
   const displayJournalTitle = journalTitle ?? resolvedJournal?.title;
 
@@ -73,7 +73,7 @@ export function EditorialProfileCard({
 
         <div className="mt-3 flex flex-wrap gap-1.5">
           {profile.subjectSlugs.map((slug) => {
-            const subject = getSubjectBySlug(slug);
+            const subject = findBySlug(allSubjects, slug);
             return (
               <Link
                 key={slug}

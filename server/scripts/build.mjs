@@ -17,6 +17,7 @@ await build({
   entryPoints: {
     index: 'src/index.ts',
     migrate: 'src/cli/migrate.ts',
+    seed: 'src/cli/seed.ts',
   },
   outdir: distDir,
   bundle: true,

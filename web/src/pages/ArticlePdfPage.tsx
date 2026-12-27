@@ -8,14 +8,14 @@ import {
   ZoomIn,
   ZoomOut,
 } from 'lucide-react';
-import { getArticleBySlug } from '../data/articles';
+import { useCatalogueRecord } from '../api/catalogue';
 import { usePageSeo } from '../utils/seo';
 import { ErrorState } from '../components/common/ErrorState';
 import { DOIComponent } from '../components/scholarly/DOIComponent';
 
 export function ArticlePdfPage() {
   const { slug = '' } = useParams<{ slug: string }>();
-  const article = getArticleBySlug(slug);
+  const article = useCatalogueRecord('articles', slug);
   const [zoomPercent, setZoomPercent] = useState(100);
   const [downloadedNotice, setDownloadedNotice] = useState(false);
 

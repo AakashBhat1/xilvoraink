@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
 import { Clock, Eye, Info, Scale, ShieldCheck } from 'lucide-react';
-import { JOURNALS } from '../data/journals';
+import { useCatalogues } from '../api/catalogue';
 import { usePageSeo } from '../utils/seo';
 import { PageHeader } from '../components/common/PageHeader';
 import { SectionHeading } from '../components/common/SectionHeading';
@@ -39,6 +39,7 @@ const REVIEW_STAGES = [
 ];
 
 export function PeerReviewPage() {
+  const [allJournals] = useCatalogues('journals');
   usePageSeo({
     title: 'Peer Review Process, Models & Appeals',
     description:
@@ -48,8 +49,8 @@ export function PeerReviewPage() {
   });
 
   const avgFirstDecisionDays = Math.round(
-    JOURNALS.reduce((acc, j) => acc + j.metrics.firstDecisionDays, 0) /
-      Math.max(1, JOURNALS.length),
+    allJournals.reduce((acc, j) => acc + j.metrics.firstDecisionDays, 0) /
+      Math.max(1, allJournals.length),
   );
 
   return (
@@ -192,7 +193,7 @@ export function PeerReviewPage() {
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-border">
-                  {JOURNALS.slice(0, 6).map((journal) => (
+                  {allJournals.slice(0, 6).map((journal) => (
                     <tr key={journal.id}>
                       <th scope="row" className="px-4 py-2.5 font-medium text-navy">
                         <Link
