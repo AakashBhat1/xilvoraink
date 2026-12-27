@@ -14,22 +14,19 @@ export const sessionQuery = queryOptions({
 
 export type SessionStatus = 'loading' | 'guest' | 'member' | 'unavailable';
 
-export interface CurrentAccount {
+export interface CurrentAccount extends SessionState {
   status: SessionStatus;
-  account: Account | null;
-  registrationOpen: boolean;
 }
+
+/** Assumed until the server has answered. */
+const UNKNOWN_SITE = { registrationOpen: true, emailDelayed: false, turnstileSiteKey: null };
 
 export function useAccount(): CurrentAccount {
   const { data, isError } = useQuery(sessionQuery);
   if (data) {
-    return {
-      status: data.account ? 'member' : 'guest',
-      account: data.account,
-      registrationOpen: data.registrationOpen,
-    };
+    return { ...data, status: data.account ? 'member' : 'guest' };
   }
-  return { status: isError ? 'unavailable' : 'loading', account: null, registrationOpen: true };
+  return { status: isError ? 'unavailable' : 'loading', account: null, ...UNKNOWN_SITE };
 }
 
 function clearBrowserData(): void {
@@ -49,10 +46,7 @@ export function adoptAccount(account: Account | null): void {
 export function applyAccount(queryClient: QueryClient, account: Account | null): void {
   const previous = queryClient.getQueryData(sessionQuery.queryKey);
   adoptAccount(account);
-  queryClient.setQueryData(sessionQuery.queryKey, {
-    account,
-    registrationOpen: previous?.registrationOpen ?? true,
-  });
+  queryClient.setQueryData(sessionQuery.queryKey, { ...UNKNOWN_SITE, ...previous, account });
   if (previous?.account?.id !== account?.id) {
     queryClient.removeQueries({ queryKey: ['me'] });
   }

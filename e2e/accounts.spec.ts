@@ -1,55 +1,5 @@
-import { execFileSync } from 'node:child_process';
-import { randomUUID } from 'node:crypto';
-import { readFileSync } from 'node:fs';
-import { expect, test, type Page } from '@playwright/test';
-import { E2E_ENV_FILE } from './database.mjs';
-
-const PASSWORD = 'correct horse battery';
-
-const serverEnv = () => ({
-  ...process.env,
-  NODE_ENV: 'test',
-  ...(JSON.parse(readFileSync(E2E_ENV_FILE, 'utf8')) as Record<string, string>),
-});
-
-/** Runs one of the server's own command-line tools, as an administrator would. */
-const serverTool = (tool: string, ...args: string[]) =>
-  execFileSync(process.execPath, [`server/dist/${tool}.js`, ...args], { env: serverEnv(), encoding: 'utf8' });
-
-async function emailedLink(email: string, page: string): Promise<string> {
-  let link = '';
-  await expect
-    .poll(() => {
-      const message = serverTool('mail').split('\n---\n').find((text) => text.includes(`To: ${email}`) && text.includes(page));
-      link = message?.match(/https?:\/\/\S+#token=\S+/)?.[0] ?? '';
-      return link;
-    })
-    .not.toBe('');
-  return link;
-}
-
-const newEmail = () => `reader-${randomUUID().slice(0, 8)}@example.com`;
-
-async function register(page: Page, email: string, name = 'Test Reader') {
-  await page.goto('/register');
-  await page.getByLabel('Full name').fill(name);
-  await page.getByLabel('Email address').fill(email);
-  await page.getByLabel('Password', { exact: true }).fill(PASSWORD);
-  await page.getByRole('button', { name: 'Create account', exact: true }).click();
-  await expect(page.getByRole('heading', { name: 'Check your email' })).toBeVisible();
-  await page.goto(await emailedLink(email, '/verify-email'));
-  await expect(page).toHaveURL(/\/verify-email$/);
-  await page.getByLabel('Password', { exact: true }).fill(PASSWORD);
-  await page.getByRole('button', { name: 'Confirm and sign in' }).click();
-  await expect(page.getByText('Signed in', { exact: true }).first()).toBeVisible();
-}
-
-async function signIn(page: Page, email: string, password = PASSWORD) {
-  await page.goto('/login');
-  await page.getByLabel('Email address').fill(email);
-  await page.getByLabel('Password', { exact: true }).fill(password);
-  await page.getByRole('button', { name: 'Sign in', exact: true }).click();
-}
+import { expect } from '@playwright/test';
+import { emailedLink, newEmail, PASSWORD, register, serverTool, signIn, test, turnOnTwoFactor } from './support';
 
 test('buying needs an account, and the cart survives signing in', async ({ page, browser }) => {
   const email = newEmail();
@@ -133,18 +83,7 @@ test('the staff area needs a staff role and two-factor sign-in', async ({ page }
   serverTool('staff', 'grant', '--email', email, '--role', 'editor');
   await signIn(page, email);
   await expect(page).toHaveURL(/\/account$/);
-  await page.getByRole('button', { name: 'Turn on' }).click();
-  // The change-password form on the same page has its own labels.
-  await page.getByLabel('Password', { exact: true }).fill(PASSWORD);
-  await page.getByRole('button', { name: 'Continue' }).click();
-  const secret = (await page.locator('code').textContent()) ?? '';
-  const { Secret, TOTP } = await import('../server/node_modules/otpauth/dist/otpauth.node.mjs');
-  const code = () => new TOTP({ secret: Secret.fromBase32(secret) });
-  await page.getByLabel('6-digit code').fill(code().generate());
-  await page.getByRole('button', { name: 'Turn on' }).click();
-  await expect(page.getByRole('heading', { name: 'Save your recovery codes' })).toBeVisible();
-  const recoveryCode = (await page.locator('ul.font-mono li').first().textContent()) ?? '';
-  await page.getByRole('button', { name: 'I have saved them' }).click();
+  const recoveryCode = await turnOnTwoFactor(page);
   await page.goto('/admin/proposals');
   await expect(page.getByRole('heading', { level: 1 })).toContainText(/Proposal|Editorial/);
 

@@ -5,6 +5,11 @@ export type Tx = postgres.TransactionSql;
 
 const IDLE_IN_TRANSACTION_TIMEOUT_MS = 30_000;
 
+/** Everything `work` does is saved together or not at all. Inside it, use only `tx`. */
+export async function inTransaction<T>(sql: Sql, work: (tx: Tx) => Promise<T>): Promise<T> {
+  return (await sql.begin(work)) as T;
+}
+
 export interface DbClientOptions {
   max?: number;
   statementTimeoutMs?: number;

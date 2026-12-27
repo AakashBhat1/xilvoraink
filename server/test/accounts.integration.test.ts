@@ -365,6 +365,12 @@ describe('accounts and sessions', () => {
         'POST /api/v1/auth/sign-out',
         'POST /api/v1/auth/forgot-password',
         'POST /api/v1/auth/reset-password',
+        'POST /api/v1/cart/quote',
+        'POST /api/v1/contact',
+        'POST /api/v1/library-inquiries',
+        'POST /api/v1/newsletter',
+        'POST /api/v1/newsletter/confirm',
+        'POST /api/v1/newsletter/unsubscribe',
         'GET /api/v1/health',
         'GET /api/v1/ready',
       ]);

@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react';
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   ArrowRight,
@@ -7,10 +7,10 @@ import {
   Database,
   Download,
   Library,
-  Send,
   ShieldCheck,
   Table2,
   Ticket,
+  type LucideIcon,
 } from 'lucide-react';
 import {
   Bar,
@@ -24,6 +24,18 @@ import {
 import { useToast } from '../context/ToastContext';
 import { usePageSeo } from '../utils/seo';
 import { PageTransition } from '../components/common/MotionPrimitives';
+import { LibraryInquiryForm, type LibraryPackage } from '../components/forms/LibraryInquiryForm';
+
+interface LibraryPackageCard {
+  icon: LucideIcon;
+  badge: string;
+  badgeLime: boolean;
+  title: LibraryPackage;
+  desc: string;
+  bullets: string[];
+  cta: string;
+  primaryCta?: boolean;
+}
 
 const COUNTER_MONTHLY_DATA = [
   { month: 'Jan', requests: 11400 },
@@ -61,35 +73,7 @@ export function LibrariansHubPage() {
   });
 
   const { showToast } = useToast();
-  const [fullName, setFullName] = useState('');
-  const [workEmail, setWorkEmail] = useState('');
-  const [institution, setInstitution] = useState('');
-  const [packageInterest, setPackageInterest] = useState('Subject Collections');
-  const [notes, setNotes] = useState('');
-  const [submittedReceipt, setSubmittedReceipt] = useState<string | null>(null);
-
-  const handleInquirySubmit = (e: FormEvent) => {
-    e.preventDefault();
-    if (!fullName.trim() || !workEmail.trim() || !institution.trim()) {
-      showToast({
-        title: 'Missing Required Fields',
-        message: 'Please provide your name, institutional email, and library name.',
-        variant: 'error',
-      });
-      return;
-    }
-    const receipt = `XLV-LIB-${new Date().getUTCFullYear()}-${Math.floor(1000 + Math.random() * 8999)}`;
-    setSubmittedReceipt(receipt);
-    showToast({
-      title: 'Licensing Inquiry Recorded (Demo)',
-      message: `Client-side demonstration receipt ${receipt} created.`,
-      variant: 'success',
-    });
-    setFullName('');
-    setWorkEmail('');
-    setInstitution('');
-    setNotes('');
-  };
+  const [packageInterest, setPackageInterest] = useState<LibraryPackage>('Subject Collections');
 
   return (
     <PageTransition>
@@ -192,7 +176,7 @@ export function LibrariansHubPage() {
           </div>
 
           <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
-            {[
+            {([
               {
                 icon: Library,
                 badge: 'Most Popular',
@@ -233,7 +217,7 @@ export function LibrariansHubPage() {
                 ],
                 cta: 'Request Token Pricing',
               },
-            ].map((pkg) => (
+            ] satisfies LibraryPackageCard[]).map((pkg) => (
               <article
                 key={pkg.title}
                 className="flex flex-col justify-between rounded-card border border-border bg-page p-6 shadow-ambient"
@@ -536,124 +520,20 @@ export function LibrariansHubPage() {
           <div className="grid grid-cols-1 items-start gap-10 rounded-card border border-border bg-page p-8 shadow-ambient lg:grid-cols-12 lg:p-12">
             <div className="space-y-4 lg:col-span-5">
               <span className="text-xs font-bold uppercase tracking-wider text-olive">
-                Institutional Licensing (Demo)
+                Institutional Licensing
               </span>
               <h2 className="text-3xl font-bold text-ink sm:text-4xl">
                 Request custom pricing or a 30-day free trial
               </h2>
               <p className="text-sm leading-relaxed text-muted">
-                Submit a demonstration institutional licensing request below. All
-                submissions generate local browser confirmation receipts without
-                live transmission.
+                Tell us about your institution and what you are looking for. You get a
+                reference number, and our staff answer by email.
               </p>
             </div>
 
-            <form
-              onSubmit={handleInquirySubmit}
-              className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:col-span-7"
-            >
-              <div>
-                <label
-                  htmlFor="lib-name"
-                  className="mb-1.5 block text-xs font-bold text-ink"
-                >
-                  Full Name *
-                </label>
-                <input
-                  id="lib-name"
-                  type="text"
-                  required
-                  value={fullName}
-                  onChange={(e) => setFullName(e.target.value)}
-                  placeholder="Dr. Clara Linwood"
-                  className="min-h-[44px] w-full rounded-full border border-border bg-page px-5 text-sm text-ink focus:border-ink"
-                />
-              </div>
-              <div>
-                <label
-                  htmlFor="lib-email"
-                  className="mb-1.5 block text-xs font-bold text-ink"
-                >
-                  Institutional Email *
-                </label>
-                <input
-                  id="lib-email"
-                  type="email"
-                  required
-                  value={workEmail}
-                  onChange={(e) => setWorkEmail(e.target.value)}
-                  placeholder="library@institution.edu"
-                  className="min-h-[44px] w-full rounded-full border border-border bg-page px-5 text-sm text-ink focus:border-ink"
-                />
-              </div>
-              <div>
-                <label
-                  htmlFor="lib-inst"
-                  className="mb-1.5 block text-xs font-bold text-ink"
-                >
-                  Institution / Library Name *
-                </label>
-                <input
-                  id="lib-inst"
-                  type="text"
-                  required
-                  value={institution}
-                  onChange={(e) => setInstitution(e.target.value)}
-                  placeholder="Northbridge University Library (Demo)"
-                  className="min-h-[44px] w-full rounded-full border border-border bg-page px-5 text-sm text-ink focus:border-ink"
-                />
-              </div>
-              <div>
-                <label
-                  htmlFor="lib-pkg"
-                  className="mb-1.5 block text-xs font-bold text-ink"
-                >
-                  Package Interest
-                </label>
-                <select
-                  id="lib-pkg"
-                  value={packageInterest}
-                  onChange={(e) => setPackageInterest(e.target.value)}
-                  className="min-h-[44px] w-full rounded-full border border-border bg-page px-5 text-sm text-ink focus:border-ink"
-                >
-                  <option>Subject Collections</option>
-                  <option>Evidence-Based Acquisition</option>
-                  <option>Pay-Per-View &amp; Token Access</option>
-                  <option>30-Day Free Institutional Trial</option>
-                </select>
-              </div>
-              <div className="sm:col-span-2">
-                <label
-                  htmlFor="lib-notes"
-                  className="mb-1.5 block text-xs font-bold text-ink"
-                >
-                  FTE Count or Licensing Notes
-                </label>
-                <input
-                  id="lib-notes"
-                  type="text"
-                  value={notes}
-                  onChange={(e) => setNotes(e.target.value)}
-                  placeholder="e.g., 18,000 FTE, interested in STEM & Law frontlist"
-                  className="min-h-[44px] w-full rounded-full border border-border bg-page px-5 text-sm text-ink focus:border-ink"
-                />
-              </div>
-
-              <div className="flex flex-wrap items-center justify-between gap-4 pt-2 sm:col-span-2">
-                {submittedReceipt && (
-                  <p className="text-xs font-bold text-olive">
-                    Demo receipt {submittedReceipt} recorded locally.
-                  </p>
-                )}
-                <button
-                  type="submit"
-                  className="ml-auto inline-flex min-h-[44px] items-center gap-2 rounded-full bg-ink px-8 text-sm font-bold text-lime transition-colors hover:bg-lime hover:text-ink"
-                >
-                  <span>Submit Licensing Inquiry (Demo)</span>
-                  <Send className="h-4 w-4" aria-hidden="true" />
-                </button>
-              </div>
-            </form>
+            <div className="lg:col-span-7">
+              <LibraryInquiryForm selectedPackage={packageInterest} />
+            </div>
           </div>
         </div>
       </section>

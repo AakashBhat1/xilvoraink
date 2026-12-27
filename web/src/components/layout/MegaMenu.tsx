@@ -90,7 +90,7 @@ const MENU_DATA: Record<
         links: [
           { label: 'Librarian & Institutional Hub', to: '/librarians' },
           { label: 'Institutional Access', to: '/institutions' },
-          { label: 'Acquisition Cart (Demo)', to: '/cart' },
+          { label: 'Your Cart', to: '/cart' },
           { label: 'Saved Reading List', to: '/saved' },
         ],
       },

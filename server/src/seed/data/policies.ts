@@ -26,23 +26,36 @@ export const POLICY_DOCUMENTS: Record<PolicyDocument['key'], PolicyDocument> = {
         ],
       },
       {
+        id: 'what-you-send',
+        heading: '2. What You Send Us',
+        paragraphs: [
+          'These are stored on our server so that our staff can answer you:',
+        ],
+        bullets: [
+          'Orders: the books, prices, your name, email address, institution, address and how you plan to pay. We never ask for card numbers.',
+          'Messages from the contact and library forms: your name, email address, institution and what you wrote.',
+          'Newsletter: your email address and discipline. You are subscribed only after you confirm by email, and every newsletter has a link that removes both. A request that is not confirmed is removed 30 days after its email was sent.',
+          'Emails we sent you: your address and the subject line, for 30 days.',
+        ],
+      },
+      {
         id: 'without-account',
-        heading: '2. What Stays in Your Browser',
+        heading: '3. What Stays in Your Browser',
         paragraphs: [
           'Without an account, saved publications, recently viewed items, searches and your cart stay in this browser. Signing in does not add them to your account unless you agree.',
-          'These always stay in your browser and are removed when you sign out: your cart, recent searches, and drafts and test submissions of manuscripts and proposals. Book orders, manuscript submissions, proposals, contact messages and newsletter sign-ups are not sent to us yet.',
+          'These always stay in your browser and are removed when you sign out: your cart, recent searches, and drafts and test submissions of manuscripts and proposals. Manuscript submissions and proposals are not sent to us yet.',
         ],
       },
       {
         id: 'services',
-        heading: '3. Services We Use',
+        heading: '4. Services We Use',
         paragraphs: [
-          'Pages reach you through Cloudflare, which sees your network address. Fonts are loaded from Google. An email delivery service receives your address and the text of the emails we send you about your account. We do not use advertising or analytics trackers.',
+          'Pages reach you through Cloudflare, which sees your network address. Fonts are loaded from Google. An email delivery service receives your address and the text of the emails we send you. If our forms ask Cloudflare to check that you are not a robot, Cloudflare also sees technical details of your browser. We do not use advertising or analytics trackers.',
         ],
       },
       {
         id: 'your-control',
-        heading: '4. Your Choices',
+        heading: '5. Your Choices',
         paragraphs: [
           'On the Account page you can change your details, sign out other devices and remove saved publications. Signing out removes your personal details from the browser you used.',
         ],
@@ -55,7 +68,7 @@ export const POLICY_DOCUMENTS: Record<PolicyDocument['key'], PolicyDocument> = {
     eyebrow: 'Terms & Conditions',
     title: 'Terms of Use & Demonstration Integrity Charter',
     subtitle:
-      'Usage terms governing demonstration bibliographic records, simulated checkout workflows, and open-access licensing illustrations.',
+      'Usage terms governing demonstration bibliographic records, book orders, and open-access licensing illustrations.',
     metaDescription: 'Terms of use and scholarly demonstration integrity rules for Xilvora Ink.',
     lastReviewed: '2026-04-01 (Demo)',
     sections: [
@@ -68,9 +81,9 @@ export const POLICY_DOCUMENTS: Record<PolicyDocument['key'], PolicyDocument> = {
       },
       {
         id: 'no-live-transactions',
-        heading: '2. Simulated Submissions & Orders',
+        heading: '2. Orders & Submissions',
         paragraphs: [
-          'Submitting a manuscript via /submit or completing simulated checkout via /checkout produces client-side confirmation receipts for UX evaluation only. No real peer review is initiated and no payment is processed.',
+          'Book orders placed through /checkout are saved by us and are awaiting payment. This website takes no payment. We contact you to agree on payment, delivery and taxes before anything is sent, and we may cancel an order that we cannot supply. Submitting a manuscript via /submit is still a preview: it is not sent to us and starts no peer review.',
         ],
       },
     ],
@@ -235,8 +248,8 @@ export const PLATFORM_FAQS: FaqEntry[] = [
   {
     id: 'faq-6',
     category: 'Orders & Account',
-    title: 'Are payments and manuscript submissions on this site live?',
+    title: 'Can I order books and submit manuscripts here?',
     content:
-      'Not yet. Accounts and saved publications are real, and you need to sign in to check out. Checkout takes no payment and sends no order yet, and manuscript submissions (/submit) and contact messages (/contact) are previews that are not sent to us.',
+      'You can order books after signing in. We save your order and contact you about payment and delivery, because the site takes no payment itself. Messages through the contact page also reach us. Manuscript submissions (/submit) are still a preview and are not sent to us.',
   },
 ];

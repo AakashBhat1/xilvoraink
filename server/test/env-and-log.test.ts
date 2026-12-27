@@ -90,20 +90,21 @@ describe('loadEnv & resolveWebDistDir', () => {
     expect(validResendEnv.RESEND_API_KEY).toBe('re_live_1234567890');
   });
 
-  it('requires TURNSTILE_SECRET_KEY when TURNSTILE_MODE=enforce', () => {
+  it('requires both Turnstile keys when TURNSTILE_MODE=enforce', () => {
     expect(() =>
       loadEnv({
         DATABASE_URL: VALID_DB_URL,
         SESSION_SECRET: VALID_SECRET,
         TURNSTILE_MODE: 'enforce',
       }),
-    ).toThrow(/TURNSTILE_SECRET_KEY/);
+    ).toThrow(/TURNSTILE_SECRET_KEY.*TURNSTILE_SITE_KEY/);
 
     const validTurnstileEnv = loadEnv({
       DATABASE_URL: VALID_DB_URL,
       SESSION_SECRET: VALID_SECRET,
       TURNSTILE_MODE: 'enforce',
       TURNSTILE_SECRET_KEY: '0x4AAAAAAABBBBBBBBBBBBBB',
+      TURNSTILE_SITE_KEY: '0x4AAAAAAACCCCCCCC',
     });
     expect(validTurnstileEnv.TURNSTILE_MODE).toBe('enforce');
   });

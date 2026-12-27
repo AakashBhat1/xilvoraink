@@ -4,7 +4,8 @@ import { Bookmark, Download, Quote, ShoppingCart } from 'lucide-react';
 import type { Book } from '../../types/publishing';
 import type { CitationInput } from '../../types/search';
 import { useLibrary } from '../../context/LibraryContext';
-import { usePublishingStore } from '../../store/usePublishingStore';
+import { useAddToCart } from '../../shop/cart';
+import { formatMoney } from '../../shop/money';
 import { useToast } from '../../context/ToastContext';
 import { BookCoverSvg } from '../common/EditorialMedia';
 import { Modal } from '../common/Modal';
@@ -16,7 +17,7 @@ export interface BookCardProps {
 }
 
 export function BookCard({ book, layout = 'grid' }: BookCardProps) {
-  const addToCart = usePublishingStore((s) => s.addToCart);
+  const addToCart = useAddToCart();
   const { isSaved: isItemSaved, toggleSaved } = useLibrary();
   const isSaved = isItemSaved('book', book.slug);
   const { showToast } = useToast();
@@ -25,22 +26,8 @@ export function BookCard({ book, layout = 'grid' }: BookCardProps) {
   const isRow = layout === 'row';
   const primaryFormat = book.formats[0];
 
-  const handleAddToDemoCart = () => {
-    if (!primaryFormat) return;
-    addToCart({
-      bookSlug: book.slug,
-      title: book.title,
-      authorsLabel: book.authors.map((a) => a.name).join(', '),
-      sampleIsbn: primaryFormat.sampleIsbn,
-      format: primaryFormat.format,
-      samplePriceUsd: primaryFormat.samplePriceUsd,
-      quantity: 1,
-    });
-    showToast({
-      title: 'Added to Demo Cart',
-      message: `${book.title} (${primaryFormat.format})`,
-      variant: 'success',
-    });
+  const handleAddToCart = () => {
+    if (primaryFormat) addToCart({ book, format: primaryFormat });
   };
 
   const handleToggleSave = () => {
@@ -200,11 +187,11 @@ export function BookCard({ book, layout = 'grid' }: BookCardProps) {
           {primaryFormat && primaryFormat.samplePriceUsd > 0 && (
             <button
               type="button"
-              onClick={handleAddToDemoCart}
+              onClick={handleAddToCart}
               className="inline-flex min-h-[38px] items-center gap-1.5 rounded-full border border-ink px-4 py-2 text-xs font-bold text-ink transition-colors hover:bg-surface"
             >
               <ShoppingCart className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>Buy (${primaryFormat.samplePriceUsd.toFixed(0)} Demo)</span>
+              <span>Buy ({formatMoney(Math.round(primaryFormat.samplePriceUsd * 100))})</span>
             </button>
           )}
           <Link
@@ -244,7 +231,7 @@ export function BookCard({ book, layout = 'grid' }: BookCardProps) {
           {primaryFormat && primaryFormat.samplePriceUsd > 0 ? (
             <button
               type="button"
-              onClick={handleAddToDemoCart}
+              onClick={handleAddToCart}
               className="rounded-full bg-lime px-4 py-2 text-xs font-bold text-ink transition-colors hover:bg-lime-hover"
             >
               Add to cart

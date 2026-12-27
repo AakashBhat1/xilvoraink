@@ -105,7 +105,7 @@ export interface SavedPublicationItem {
   savedAt: string;
 }
 
-export interface DemoCartItem {
+export interface CartItem {
   bookSlug: string;
   title: string;
   authorsLabel: string;
@@ -115,37 +115,7 @@ export interface DemoCartItem {
   quantity: number;
 }
 
-export interface DemoAccount {
-  isSignedIn: boolean;
-  name: string;
-  email: string;
-  institution: string;
-  orcidDemo?: string;
-  role?: 'Researcher' | 'Author' | 'Editor' | 'Librarian';
-  signedInAt: string;
-}
-
 export interface ReadingPreferences {
   textSize: 'standard' | 'large';
   dyslexiaFriendly: boolean;
-}
-
-export interface DemoOrder {
-  id: string;
-  placedAt: string;
-  customerName: string;
-  customerEmail: string;
-  institution?: string;
-  billingAddress: string;
-  city: string;
-  country: string;
-  postalCode: string;
-  paymentMethodLabel: string;
-  promoCodeApplied?: string;
-  subtotalUsd: number;
-  discountUsd: number;
-  shippingUsd: number;
-  totalUsd: number;
-  items: DemoCartItem[];
-  isSimulated: true;
 }

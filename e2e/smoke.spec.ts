@@ -11,6 +11,7 @@ const SMOKE_ROUTES: Array<{ path: string; heading: RegExp }> = [
   { path: '/publish-with-us', heading: /Bring Your Research and Ideas to the World/i },
   { path: '/submit-proposal/book', heading: /Submit a Book Proposal/i },
   { path: '/cart', heading: /Your Cart/i },
+  { path: '/contact', heading: /Contact Xilvora Ink/i },
   { path: '/sign-in', heading: /Knowledge, published beautifully\./i },
 ];
 

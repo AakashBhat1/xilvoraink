@@ -52,6 +52,8 @@ const PRIVATE_PATHS = [
   '/cart',
   '/checkout',
   '/order-confirmation/',
+  '/staff/',
+  '/newsletter/',
 ];
 
 export interface SitemapService {

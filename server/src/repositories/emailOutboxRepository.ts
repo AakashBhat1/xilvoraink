@@ -1,4 +1,4 @@
-import type { Sql } from '../db/client';
+import type { Sql, Tx } from '../db/client';
 
 export interface OutboxEntry {
   id: string;
@@ -13,6 +13,8 @@ export interface NewOutboxEntry {
   recipient: string;
   subject: string;
   sealed: string;
+  /** Null for a message that waits as long as it takes. */
+  lifetimeSeconds: number | null;
 }
 
 export type EmailOutboxRepository = ReturnType<typeof createEmailOutboxRepository>;
@@ -23,21 +25,34 @@ export function createEmailOutboxRepository(sql: Sql) {
   const erased = sql`payload = '{}'::jsonb, updated_at = now()`;
 
   return {
-    async add(entry: NewOutboxEntry): Promise<void> {
-      await sql`
-        INSERT INTO public.email_outbox (template_key, recipient_email, subject, payload)
-        VALUES (${entry.kind}, ${entry.recipient}, ${entry.subject}, ${sql.json({ sealed: entry.sealed })})`;
+    /** Pass a transaction to save the email together with what it is about. Returns its id. */
+    async add(entry: NewOutboxEntry, db: Sql | Tx = sql): Promise<string> {
+      const [row] = await db<{ id: string }[]>`
+        INSERT INTO public.email_outbox (template_key, recipient_email, subject, payload, expires_at)
+        VALUES (${entry.kind}, ${entry.recipient}, ${entry.subject}, ${sql.json({ sealed: entry.sealed })},
+          now() + make_interval(secs => ${entry.lifetimeSeconds}))
+        RETURNING id`;
+      if (!row) throw new Error('The email was not saved.');
+      return row.id;
     },
 
-    /** Reserves due messages for `leaseSeconds`, so a crash only delays them. */
-    async claimDue(limit: number, leaseSeconds: number): Promise<OutboxEntry[]> {
+    /**
+     * Reserves due messages for `leaseSeconds`, so a crash only delays them. Links that expire go
+     * first, then orders. The rest stops at about `waitingPerHour`, so weeks of messages do not leave
+     * all at once when an email service is set up.
+     */
+    async claimDue(limit: number, leaseSeconds: number, waitingPerHour: number): Promise<OutboxEntry[]> {
       return sql<OutboxEntry[]>`
         UPDATE public.email_outbox SET attempts = attempts + 1, updated_at = now(),
           next_attempt_at = now() + make_interval(secs => ${leaseSeconds})
         WHERE id IN (
           SELECT id FROM public.email_outbox
           WHERE status = 'pending' AND next_attempt_at <= now()
-          ORDER BY next_attempt_at LIMIT ${limit} FOR UPDATE SKIP LOCKED)
+            AND (expires_at IS NOT NULL OR starts_with(template_key, 'order_') OR ${waitingPerHour} > (
+              SELECT count(*) FROM public.email_outbox
+              WHERE status = 'sent' AND sent_at > now() - interval '1 hour'))
+          ORDER BY expires_at NULLS LAST, starts_with(template_key, 'order_') DESC, next_attempt_at
+          LIMIT ${limit} FOR UPDATE SKIP LOCKED)
         RETURNING ${entryColumns}`;
     },
 
@@ -63,10 +78,23 @@ export function createEmailOutboxRepository(sql: Sql) {
         SET status = 'failed', last_error = ${error}, ${erased} WHERE id = ${id}`;
     },
 
-    /** Links in day-old messages no longer work, so those are not worth sending. */
+    /** Their links no longer work, so they are not worth sending. */
     async abandonStale(): Promise<void> {
       await sql`UPDATE public.email_outbox SET status = 'failed', last_error = 'expired', ${erased}
-        WHERE status = 'pending' AND created_at < now() - interval '1 day'`;
+        WHERE status = 'pending' AND expires_at <= now()`;
+    },
+
+    async countWaiting(kind: string, recipient: string, db: Sql | Tx = sql): Promise<number> {
+      const [row] = await db<{ count: number }[]>`
+        SELECT count(*)::int AS count FROM public.email_outbox
+        WHERE status = 'pending' AND recipient_email = ${recipient} AND template_key = ${kind}`;
+      return row?.count ?? 0;
+    },
+
+    /** Forgets who was emailed, along with newsletter requests whose link was in the email. */
+    async removeFinished(afterDays: number): Promise<void> {
+      await sql`DELETE FROM public.email_outbox
+        WHERE status IN ('sent', 'failed') AND updated_at < now() - make_interval(days => ${afterDays})`;
     },
 
     async listPending(limit: number): Promise<OutboxEntry[]> {

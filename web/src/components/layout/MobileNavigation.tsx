@@ -127,12 +127,12 @@ export function MobileNavigation({
   const location = useLocation();
   const prevPathRef = useRef(`${location.pathname}${location.search}`);
   const { savedArticles } = useLibrary();
-  const demoCart = usePublishingStore((s) => s.demoCart);
+  const cart = usePublishingStore((s) => s.cart);
   const { account } = useAccount();
   const titleId = useId();
   const baseId = useId();
 
-  const cartCount = demoCart.reduce((sum, item) => sum + item.quantity, 0);
+  const cartCount = cart.reduce((sum, item) => sum + item.quantity, 0);
 
   useEffect(() => {
     const dialog = dialogRef.current;

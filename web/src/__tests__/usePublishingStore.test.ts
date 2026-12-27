@@ -1,8 +1,8 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { usePublishingStore } from '../store/usePublishingStore';
-import type { DemoCartItem } from '../types/search';
+import type { CartItem } from '../types/search';
 
-const SAMPLE_CART_ITEM: DemoCartItem = {
+const SAMPLE_CART_ITEM: CartItem = {
   bookSlug: 'foundations-verifiable-machine-intelligence',
   title: 'Foundations of Verifiable Machine Intelligence',
   authorsLabel: 'Dr. Clara Linwood, Dr. Mei-Ling Choy',
@@ -17,9 +17,9 @@ describe('usePublishingStore', () => {
     window.localStorage.clear();
     usePublishingStore.setState({
       savedArticles: [],
-      demoCart: [],
+      cart: [],
       promoCode: '',
-      orders: [],
+      checkoutKey: null,
       searchHistory: [],
       recentlyViewed: [],
     });
@@ -65,17 +65,17 @@ describe('usePublishingStore', () => {
     const store = usePublishingStore.getState();
 
     store.addToCart(SAMPLE_CART_ITEM);
-    expect(usePublishingStore.getState().demoCart).toHaveLength(1);
-    expect(usePublishingStore.getState().demoCart[0]?.quantity).toBe(1);
+    expect(usePublishingStore.getState().cart).toHaveLength(1);
+    expect(usePublishingStore.getState().cart[0]?.quantity).toBe(1);
 
     // Adding the same bookSlug + format increments quantity
     store.addToCart({ ...SAMPLE_CART_ITEM, quantity: 2 });
-    expect(usePublishingStore.getState().demoCart).toHaveLength(1);
-    expect(usePublishingStore.getState().demoCart[0]?.quantity).toBe(3);
+    expect(usePublishingStore.getState().cart).toHaveLength(1);
+    expect(usePublishingStore.getState().cart[0]?.quantity).toBe(3);
 
     // Update quantity directly
     store.updateCartQty(SAMPLE_CART_ITEM.bookSlug, 'Hardcover', 2);
-    expect(usePublishingStore.getState().demoCart[0]?.quantity).toBe(2);
+    expect(usePublishingStore.getState().cart[0]?.quantity).toBe(2);
 
     // Change format to Paperback
     store.changeCartFormat(
@@ -85,7 +85,7 @@ describe('usePublishingStore', () => {
       48,
       '978-1-964821-02-1',
     );
-    const afterFormatChange = usePublishingStore.getState().demoCart;
+    const afterFormatChange = usePublishingStore.getState().cart;
     expect(afterFormatChange).toHaveLength(1);
     expect(afterFormatChange[0]?.format).toBe('Paperback');
     expect(afterFormatChange[0]?.samplePriceUsd).toBe(48);
@@ -100,7 +100,7 @@ describe('usePublishingStore', () => {
       sampleIsbn: '978-1-964821-03-8',
       quantity: 1,
     });
-    expect(usePublishingStore.getState().demoCart).toHaveLength(2);
+    expect(usePublishingStore.getState().cart).toHaveLength(2);
 
     store.changeCartFormat(
       SAMPLE_CART_ITEM.bookSlug,
@@ -109,38 +109,39 @@ describe('usePublishingStore', () => {
       36,
       '978-1-964821-03-8',
     );
-    const mergedCart = usePublishingStore.getState().demoCart;
+    const mergedCart = usePublishingStore.getState().cart;
     expect(mergedCart).toHaveLength(1);
     expect(mergedCart[0]?.format).toBe('eBook (PDF/ePub)');
     expect(mergedCart[0]?.quantity).toBe(3);
 
     // Quantity <= 0 removes item
     store.updateCartQty(SAMPLE_CART_ITEM.bookSlug, 'eBook (PDF/ePub)', 0);
-    expect(usePublishingStore.getState().demoCart).toHaveLength(0);
+    expect(usePublishingStore.getState().cart).toHaveLength(0);
   });
 
-  it('applies promo codes SCHOLAR15 (15%), LIBRARY20 (20%), and handles invalid or empty codes', () => {
+  it('keeps one checkout key until the order is confirmed, then removes only what was ordered', () => {
     const store = usePublishingStore.getState();
-
-    const scholarRes = store.applyPromoCode('  scholar15 ');
-    expect(scholarRes.valid).toBe(true);
-    expect(scholarRes.discountRate).toBe(0.15);
+    store.addToCart({ ...SAMPLE_CART_ITEM, quantity: 3 });
+    store.addToCart({ ...SAMPLE_CART_ITEM, format: 'Paperback' });
+    store.setPromoCode(' scholar15 ');
     expect(usePublishingStore.getState().promoCode).toBe('SCHOLAR15');
+    const key = store.beginCheckout();
+    expect(store.beginCheckout()).toBe(key);
 
-    const libraryRes = store.applyPromoCode('LIBRARY20');
-    expect(libraryRes.valid).toBe(true);
-    expect(libraryRes.discountRate).toBe(0.2);
-    expect(usePublishingStore.getState().promoCode).toBe('LIBRARY20');
+    store.completeCheckout('another key', [{ bookSlug: SAMPLE_CART_ITEM.bookSlug, format: 'Hardcover', quantity: 2 }]);
+    store.abandonCheckout('another key');
+    expect(usePublishingStore.getState()).toMatchObject({ checkoutKey: key, promoCode: 'SCHOLAR15' });
 
-    const invalidRes = store.applyPromoCode('BOGUS50');
-    expect(invalidRes.valid).toBe(false);
-    expect(invalidRes.discountRate).toBe(0);
-    // Unrecognized code returns error notice without mutating active promo to BOGUS50
-    expect(usePublishingStore.getState().promoCode).toBe('LIBRARY20');
-
-    const clearedRes = store.applyPromoCode('   ');
-    expect(clearedRes.valid).toBe(false);
-    expect(clearedRes.discountRate).toBe(0);
-    expect(usePublishingStore.getState().promoCode).toBe('');
+    store.completeCheckout(key, [
+      { bookSlug: SAMPLE_CART_ITEM.bookSlug, format: 'Hardcover', quantity: 2 },
+      { bookSlug: 'removed-meanwhile', format: 'Hardcover', quantity: 1 },
+    ]);
+    const after = usePublishingStore.getState();
+    expect(after.cart.map((item) => [item.format, item.quantity])).toEqual([
+      ['Hardcover', 1],
+      ['Paperback', 1],
+    ]);
+    expect(after).toMatchObject({ checkoutKey: null, promoCode: '' });
+    expect(after.beginCheckout()).not.toBe(key);
   });
 });

@@ -6,6 +6,7 @@ import type {
 } from '@xilvoraink/contracts';
 import type { PendingQuery, Row } from 'postgres';
 import type { Sql } from '../db/client';
+import { likePattern } from './likePattern';
 
 type Fragment = PendingQuery<Row[]>;
 
@@ -34,10 +35,6 @@ const SCOPE_ENTITY = {
   authors: 'author',
   topics: 'subject',
 } as const;
-
-function likePattern(value: string): string {
-  return `%${value.replace(/[\\%_]/g, '\\$&')}%`;
-}
 
 export function createSearchRepository(sql: Sql): SearchRepository {
   const joinWith = (parts: readonly Fragment[], separator: Fragment): Fragment =>

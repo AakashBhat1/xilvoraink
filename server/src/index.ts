@@ -12,6 +12,7 @@ import { log } from './log';
 import { createCatalogueRepository } from './repositories/catalogueRepository';
 import { createSearchRepository } from './repositories/searchRepository';
 import { createSystemRepository } from './repositories/systemRepository';
+import { createTurnstileCheck } from './services/humanCheck';
 import { createCatalogueService } from './services/catalogueService';
 import { createHealthService } from './services/healthService';
 import { createPageMetaService } from './services/pageMetaService';
@@ -39,6 +40,10 @@ export async function startServer(
 
   mkdirSync(path.resolve(env.UPLOADS_DIR), { recursive: true });
 
+  if (env.NODE_ENV === 'production' && env.TURNSTILE_MODE !== 'enforce') {
+    logger.warn('Turnstile is off: only rate limits protect the public forms from robots');
+  }
+
   const sql = createDbClient(env.DATABASE_URL, {
     max: 10,
     statementTimeoutMs: 5_000,
@@ -65,6 +70,14 @@ export async function startServer(
     logger,
     emailSender,
     registrationOpen: emailSender !== undefined || env.NODE_ENV !== 'production',
+    turnstile:
+      env.TURNSTILE_MODE === 'enforce' && env.TURNSTILE_SITE_KEY && env.TURNSTILE_SECRET_KEY
+        ? {
+            siteKey: env.TURNSTILE_SITE_KEY,
+            check: createTurnstileCheck(env.TURNSTILE_SECRET_KEY, logger),
+          }
+        : undefined,
+    staffEmail: env.STAFF_NOTIFY_EMAIL,
   });
   if (!emailSender) {
     logger.warn('email is not configured: messages stay in the outbox', {

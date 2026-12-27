@@ -1,6 +1,7 @@
 import { Cookie } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { BrandWordmark } from '../common/EditorialMedia';
+import { PersonalForm } from '../account/PersonalForm';
 import { NewsletterForm } from '../forms/NewsletterForm';
 
 export interface GlobalFooterProps {
@@ -85,14 +86,15 @@ export function GlobalFooter({ onOpenCookiePreferences }: GlobalFooterProps) {
               Knowledge, published beautifully.
             </p>
             <p className="mt-2 max-w-lg text-xs leading-relaxed text-dark-muted/85">
-              Frontend demonstration platform: DOIs (10.0000/demo.*), ISSNs, ISBNs,
-              metrics, and submission/order workflows are illustrative client-side
-              fixtures.
+              The catalogue still shows sample DOIs (10.0000/demo.*), ISSNs, ISBNs and
+              metrics. Manuscript submissions are a preview and are not sent yet.
             </p>
           </div>
 
           <div className="w-full max-w-md">
-            <NewsletterForm variant="footer" />
+            <PersonalForm>
+              <NewsletterForm variant="footer" />
+            </PersonalForm>
           </div>
         </div>
 

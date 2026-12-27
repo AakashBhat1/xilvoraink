@@ -87,21 +87,37 @@ export async function apiGet<T>(
   });
 }
 
+export interface SendOptions {
+  signal?: AbortSignal;
+  /** The account the change is meant for, when it was decided earlier than now. */
+  accountId?: string;
+}
+
 export async function apiSend<T>(
   method: 'POST' | 'PUT' | 'DELETE',
   path: string,
   body?: unknown,
+  { signal, accountId = shownAccountId ?? undefined }: SendOptions = {},
 ): Promise<T> {
   const { data } = await request<T>(path, {
     method,
+    signal,
     headers: {
       Accept: 'application/json',
       ...(body === undefined ? {} : { 'Content-Type': 'application/json' }),
-      ...(shownAccountId ? { [ACCOUNT_HEADER]: shownAccountId } : {}),
+      ...(accountId ? { [ACCOUNT_HEADER]: accountId } : {}),
     },
     ...(body === undefined ? {} : { body: JSON.stringify(body) }),
   });
   return data;
+}
+
+/**
+ * True when a change may or may not have been made: the answer was lost, or came from something
+ * between us and the server.
+ */
+export function isOutcomeUnknown(error: unknown): boolean {
+  return !(error instanceof ApiError) || error.status >= 500 || error.code === 'INVALID_RESPONSE';
 }
 
 /** A sentence for the visitor about any failed request. */

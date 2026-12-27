@@ -54,7 +54,7 @@ export const SUPPORT_PAGES: Record<SupportPageKey, SupportPageData> = {
           'Researchers can explore our Editors & Societies Portal (/editors) and Reviewers Portal (/reviewers) to inspect editorial governance and review criteria.',
       },
     ],
-    cta: { label: 'Contact Editorial Office (Demo)', to: '/contact' },
+    cta: { label: 'Contact Editorial Office', to: '/contact' },
   },
 
   press: {
@@ -71,8 +71,8 @@ export const SUPPORT_PAGES: Record<SupportPageKey, SupportPageData> = {
         id: 'media-inquiries',
         heading: 'Media & Review Copy Requests (Demonstration)',
         paragraphs: [
-          'Science journalists, policy analysts, and university press officers covering peer-reviewed findings or upcoming monographs may route demonstration inquiries through our Contact page.',
-          'Demonstration Press Desk Contact: press@demo.xilvora.ink (placeholder address — no live email routing is connected in this frontend prototype).',
+          'Science journalists, policy analysts, and university press officers covering peer-reviewed findings or upcoming monographs can write to us through our Contact page.',
+          'Choose the topic Press & Media on the Contact page. Our staff answer by email.',
         ],
         bullets: [
           'Embargoed manuscript briefings are strictly illustrative and do not reflect live press releases.',
@@ -97,7 +97,7 @@ export const SUPPORT_PAGES: Record<SupportPageKey, SupportPageData> = {
           'No. Every identifier uses the demonstration prefix 10.0000/demo.xilvora... and all journal impact factors are explicitly marked Not Assigned (Demo Dataset).',
       },
     ],
-    cta: { label: 'Open Contact Form (Demo)', to: '/contact' },
+    cta: { label: 'Open Contact Form', to: '/contact' },
   },
 
   help: {
@@ -128,9 +128,9 @@ export const SUPPORT_PAGES: Record<SupportPageKey, SupportPageData> = {
       },
       {
         id: 'demo-boundaries',
-        heading: 'Understanding Frontend Demonstration Mode',
+        heading: 'What Already Works',
         paragraphs: [
-          'Accounts and saved publications are real. Manuscript Submission, Contact, Newsletter, Institutional Trial Inquiry and Book Checkout are still previews: they check what you enter but do not send it to us yet.',
+          'Accounts, saved publications, book orders, contact messages, library inquiries and the newsletter are real. Orders take no payment on the website; we contact you about it. Manuscript submissions and publishing proposals are still previews: they check what you enter but do not send it to us yet.',
         ],
       },
     ],
@@ -143,9 +143,9 @@ export const SUPPORT_PAGES: Record<SupportPageKey, SupportPageData> = {
       },
       {
         id: 'help-faq-2',
-        title: 'Where is my Saved Reading List or Demo Cart stored?',
+        title: 'Where are my saved list, cart and orders stored?',
         content:
-          'When you are signed in, saved publications and recently viewed items are kept in your account. Your cart, searches and cookie choice stay in this browser.',
+          'When you are signed in, saved publications, recently viewed items and your orders are kept in your account. Your cart, searches and cookie choice stay in this browser.',
       },
       {
         id: 'help-faq-3',
@@ -154,7 +154,7 @@ export const SUPPORT_PAGES: Record<SupportPageKey, SupportPageData> = {
           'Visit the Librarian Hub (/librarians) to inspect COUNTER R5.1 demonstration usage previews and download client-side generated sample MARC21 (.mrc) and KBART (.tsv) holdings files.',
       },
     ],
-    cta: { label: 'Contact Support Desk (Demo)', to: '/contact' },
+    cta: { label: 'Contact Support Desk', to: '/contact' },
   },
 
   permissions: {
@@ -196,7 +196,7 @@ export const SUPPORT_PAGES: Record<SupportPageKey, SupportPageData> = {
           'Yes. Materials marked CC BY 4.0 permit reuse with attribution citing the author(s), title, Xilvora Ink, and the Sample DOI.',
       },
     ],
-    cta: { label: 'Submit Permissions Inquiry (Demo)', to: '/contact' },
+    cta: { label: 'Submit Permissions Inquiry', to: '/contact' },
   },
 
   'privacy-policy': {
@@ -223,23 +223,36 @@ export const SUPPORT_PAGES: Record<SupportPageKey, SupportPageData> = {
         ],
       },
       {
+        id: 'what-you-send',
+        heading: '2. What You Send Us',
+        paragraphs: [
+          'These are stored on our server so that our staff can answer you:',
+        ],
+        bullets: [
+          'Orders: the books, prices, your name, email address, institution, address and how you plan to pay. We never ask for card numbers.',
+          'Messages from the contact and library forms: your name, email address, institution and what you wrote.',
+          'Newsletter: your email address and discipline. You are subscribed only after you confirm by email, and every newsletter has a link that removes both. A request that is not confirmed is removed 30 days after its email was sent.',
+          'Emails we sent you: your address and the subject line, for 30 days.',
+        ],
+      },
+      {
         id: 'without-account',
-        heading: '2. What Stays in Your Browser',
+        heading: '3. What Stays in Your Browser',
         paragraphs: [
           'Without an account, saved publications, recently viewed items, searches and your cart stay in this browser. Signing in does not add them to your account unless you agree.',
-          'These always stay in your browser and are removed when you sign out: your cart, recent searches, and drafts and test submissions of manuscripts and proposals. Book orders, manuscript submissions, proposals, contact messages and newsletter sign-ups are not sent to us yet.',
+          'These always stay in your browser and are removed when you sign out: your cart, recent searches, and drafts and test submissions of manuscripts and proposals. Manuscript submissions and proposals are not sent to us yet.',
         ],
       },
       {
         id: 'services',
-        heading: '3. Services We Use',
+        heading: '4. Services We Use',
         paragraphs: [
-          'Pages reach you through Cloudflare, which sees your network address. Fonts are loaded from Google. An email delivery service receives your address and the text of the emails we send you about your account. We do not use advertising or analytics trackers.',
+          'Pages reach you through Cloudflare, which sees your network address. Fonts are loaded from Google. An email delivery service receives your address and the text of the emails we send you. If our forms ask Cloudflare to check that you are not a robot, Cloudflare also sees technical details of your browser. We do not use advertising or analytics trackers.',
         ],
       },
       {
         id: 'your-control',
-        heading: '4. Your Choices',
+        heading: '5. Your Choices',
         paragraphs: [
           'On the Account page you can change your details, sign out other devices and remove saved publications. Signing out removes your personal details from the browser you used.',
         ],
@@ -263,7 +276,7 @@ export const SUPPORT_PAGES: Record<SupportPageKey, SupportPageData> = {
         heading: '1. Frontend Demonstration Disclaimer',
         paragraphs: [
           'Xilvora Ink ("Xilvora") is a demonstration web application modeling an academic publishing platform. All journals, articles, books, conference proceedings, researcher profiles, affiliations, DOIs, ISSNs, ISBNs, ORCIDs, usage metrics, and sample prices are fictional demonstration records.',
-          'Nothing on this platform constitutes a real peer-reviewed clinical, legal, engineering, or financial directive, nor does any form submission create a binding publishing contract or financial transaction.',
+          'Nothing on this platform constitutes a real peer-reviewed clinical, legal, engineering, or financial directive, nor does submitting a manuscript or proposal create a binding publishing contract. Book orders are saved and await payment; the website itself takes no payment.',
         ],
       },
       {
@@ -323,7 +336,7 @@ export const SUPPORT_PAGES: Record<SupportPageKey, SupportPageData> = {
         ],
       },
     ],
-    cta: { label: 'Send Accessibility Feedback (Demo)', to: '/contact' },
+    cta: { label: 'Send Accessibility Feedback', to: '/contact' },
   },
 
   'cookie-policy': {

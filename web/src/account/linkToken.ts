@@ -1,4 +1,4 @@
-import { accountTokenSchema } from '@xilvoraink/contracts';
+import { linkTokenSchema } from '@xilvoraink/contracts';
 import { useEffect, useState } from 'react';
 
 /**
@@ -8,7 +8,7 @@ import { useEffect, useState } from 'react';
 export function useLinkToken(): string | null {
   const [token] = useState(() => {
     const value = new URLSearchParams(window.location.hash.slice(1)).get('token');
-    return accountTokenSchema.safeParse(value).success ? value : null;
+    return linkTokenSchema.safeParse(value).success ? value : null;
   });
   useEffect(() => {
     if (window.location.hash) {

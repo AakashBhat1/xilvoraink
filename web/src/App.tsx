@@ -56,6 +56,8 @@ const AccountPage = lazyPage(() => import('./pages/AccountPage'));
 const CartPage = lazyPage(() => import('./pages/CartPage'));
 const CheckoutPage = lazyPage(() => import('./pages/CheckoutPage'));
 const OrderConfirmationPage = lazyPage(() => import('./pages/OrderConfirmationPage'));
+const NewsletterLinkPage = lazyPage(() => import('./pages/NewsletterLinkPage'));
+const StaffInboxPage = lazyPage(() => import('./pages/staff/StaffInboxPage'));
 const AboutPage = lazyPage(() => import('./pages/AboutPage'));
 const ContactPage = lazyPage(() => import('./pages/ContactPage'));
 const NewsPage = lazyPage(() => import('./pages/NewsPage'));
@@ -237,7 +239,7 @@ export function App() {
             />
             <Route path="/editors" element={<EditorsPortalPage />} />
             <Route path="/reviewers" element={<ReviewersPortalPage />} />
-            <Route path="/librarians" element={<LibrariansHubPage />} />
+            <Route path="/librarians" element={<PersonalForm><LibrariansHubPage /></PersonalForm>} />
             <Route path="/institutions" element={<InstitutionsPage />} />
             <Route path="/sign-in" element={<SignInPage />} />
             <Route path="/login" element={<SignInPage defaultMode="signin" />} />
@@ -270,7 +272,12 @@ export function App() {
 
             {/* H. Institutional, News, Policies, FAQ & Legal Pages */}
             <Route path="/about" element={<AboutPage />} />
-            <Route path="/contact" element={<ContactPage />} />
+            <Route path="/contact" element={<PersonalForm><ContactPage /></PersonalForm>} />
+            <Route path="/newsletter/confirm" element={<NewsletterLinkPage key="confirm" action="confirm" />} />
+            <Route
+              path="/newsletter/unsubscribe"
+              element={<NewsletterLinkPage key="unsubscribe" action="unsubscribe" />}
+            />
             <Route path="/news" element={<NewsPage />} />
             <Route path="/news/:slug" element={<NewsDetailPage />} />
             <Route path="/events" element={<EventsPage />} />
@@ -346,6 +353,14 @@ export function App() {
             <Route path="/proposal-tracking" element={<ProposalTrackingPage />} />
             <Route path="/proposal-tracking/:proposalId" element={<ProposalTrackingPage />} />
             <Route path="/proposal-faq" element={<ProposalFaqPage />} />
+            <Route
+              path="/staff/inbox"
+              element={
+                <RequireAccount staff>
+                  <StaffInboxPage />
+                </RequireAccount>
+              }
+            />
             <Route
               path="/admin/proposals"
               element={

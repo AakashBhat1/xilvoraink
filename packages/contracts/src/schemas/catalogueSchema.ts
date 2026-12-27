@@ -203,8 +203,10 @@ export const journalSchema = z.object({
   coverTone: coverToneSchema,
 });
 
+export const BOOK_FORMATS = ['Hardcover', 'Paperback', 'eBook (PDF/ePub)'] as const;
+
 export const bookFormatSchema = z.object({
-  format: z.enum(['Hardcover', 'Paperback', 'eBook (PDF/ePub)']),
+  format: z.enum(BOOK_FORMATS),
   samplePriceUsd: z.number().min(0),
   samplePriceLabel: z.string(),
   sampleIsbn: z.string(),

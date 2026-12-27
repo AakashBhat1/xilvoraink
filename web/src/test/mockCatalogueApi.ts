@@ -1,12 +1,49 @@
-import type { Account, CatalogueResource, SavedItem, SearchResultItem } from '@xilvoraink/contracts';
+import type {
+  Account,
+  CatalogueResource,
+  QuoteRequest,
+  SavedItem,
+  SearchResultItem,
+  SessionState,
+} from '@xilvoraink/contracts';
+import { priceItems } from '../../../server/src/services/orderPricing';
 import { vi } from 'vitest';
 import { DEMO_CATALOGUE } from './catalogueFixtures';
 
-function json(body: unknown, status = 200): Response {
+/** Answers of the pretend server for one test, by "METHOD path". */
+const replies = new Map<string, (body: string) => Response | Promise<Response>>();
+
+export function mockReply(route: string, reply: (body: string) => Response | Promise<Response>): void {
+  replies.set(route, reply);
+}
+
+export const refusal = (status: number, code: string, message: string): Response =>
+  json({ success: false, error: { code, message } }, status);
+
+export function json(body: unknown, status = 200): Response {
   return new Response(JSON.stringify(body), {
     status,
     headers: { 'Content-Type': 'application/json' },
   });
+}
+
+/** Prices the demo catalogue with the server's own code. SCHOLAR15 is the only code it knows. */
+function quote({ items, promoCode }: QuoteRequest): Response {
+  const orderable = DEMO_CATALOGUE.books.flatMap((book) =>
+    book.formats.map((format) => ({
+      bookSlug: book.slug,
+      format: format.format,
+      title: book.title,
+      isbn: format.sampleIsbn,
+      unitPriceCents: Math.round(format.samplePriceUsd * 100),
+    })),
+  );
+  const promo =
+    promoCode.toUpperCase() === 'SCHOLAR15'
+      ? { code: 'SCHOLAR15', percentOff: 15, description: '15% academic discount' }
+      : undefined;
+  const priced = priceItems(items, orderable, promo);
+  return json({ success: true, data: { ...priced, promoRejected: promoCode !== '' && !promo } });
 }
 
 const notFound = () =>
@@ -30,12 +67,18 @@ function searchArticles(query: string): SearchResultItem[] {
 }
 
 /** What the pretend server knows about who is signed in. Tests change it through `mockAccount`. */
-interface AccountState {
+interface AccountState extends SessionState {
   account: Account | null;
-  registrationOpen: boolean;
   saved: SavedItem[];
 }
-let accountState: AccountState = { account: null, registrationOpen: true, saved: [] };
+const NOBODY: AccountState = {
+  account: null,
+  registrationOpen: true,
+  emailDelayed: false,
+  turnstileSiteKey: null,
+  saved: [],
+};
+let accountState: AccountState = NOBODY;
 
 export function mockAccount(state: Partial<AccountState>): void {
   accountState = { ...accountState, ...state };
@@ -43,8 +86,8 @@ export function mockAccount(state: Partial<AccountState>): void {
 
 function respondToAccount(route: string, method: string, body: string): Response | undefined {
   if (route === 'auth/session') {
-    const { account, registrationOpen } = accountState;
-    return json({ success: true, data: { account, registrationOpen } });
+    const { saved: _saved, ...session } = accountState;
+    return json({ success: true, data: session });
   }
   if (route === 'auth/sign-out') {
     mockAccount({ account: null });
@@ -68,8 +111,11 @@ function respondToAccount(route: string, method: string, body: string): Response
   return undefined;
 }
 
-function respond(url: URL, method: string, body: string): Response {
+function respond(url: URL, method: string, body: string): Response | Promise<Response> {
   const route = url.pathname.replace(/^\/api\/v1\//, '');
+  const reply = replies.get(`${method} /${route}`);
+  if (reply) return reply(body);
+  if (route === 'cart/quote') return quote(JSON.parse(body) as QuoteRequest);
   const accountAnswer = respondToAccount(route, method, body);
   if (accountAnswer) return accountAnswer;
   const [resource = '', slug] = route.split('/');
@@ -119,7 +165,8 @@ function respond(url: URL, method: string, body: string): Response {
 
 /** Serves the demo catalogue through `fetch`, in the same envelope as the real API. */
 export function mockCatalogueApi() {
-  accountState = { account: null, registrationOpen: true, saved: [] };
+  accountState = NOBODY;
+  replies.clear();
   const fetchMock = vi.fn((input: RequestInfo | URL, init?: RequestInit) =>
     Promise.resolve(
       respond(new URL(String(input), 'http://localhost'), init?.method ?? 'GET', String(init?.body ?? '')),

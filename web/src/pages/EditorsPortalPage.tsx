@@ -45,7 +45,7 @@ export function EditorsPortalPage() {
           to="/contact"
           className="inline-flex min-h-[44px] items-center rounded-editorial bg-primary px-4 py-2 text-sm font-semibold text-white hover:bg-secondary"
         >
-          Propose Special Issue (Demo)
+          Propose Special Issue
         </Link>
       </PageHeader>
 
@@ -183,7 +183,7 @@ export function EditorsPortalPage() {
                 to="/contact"
                 className="inline-flex min-h-[44px] w-full items-center justify-center rounded-editorial bg-primary px-4 py-2 text-sm font-semibold text-white hover:bg-secondary"
               >
-                Submit Proposal Inquiry (Demo)
+                Submit Proposal Inquiry
               </Link>
             </div>
           </div>
@@ -252,7 +252,7 @@ export function EditorsPortalPage() {
               to="/contact"
               className="inline-flex min-h-[44px] items-center rounded-editorial bg-navy px-5 py-2 text-sm font-semibold text-white hover:bg-primary"
             >
-              Contact Society Partnerships (Demo)
+              Contact Society Partnerships
             </Link>
           </div>
         </section>
