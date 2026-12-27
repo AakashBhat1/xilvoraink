@@ -76,6 +76,8 @@ export function createReaderRepository(sql: Sql) {
      */
     async importGuest(userId: string, guest: GuestImportRequest): Promise<'added' | 'used' | 'full'> {
       return sql.begin(async (tx) => {
+        // One import at a time per account, so two browsers can neither deadlock nor pass the limit.
+        await tx`SELECT id FROM public.users WHERE id = ${userId} FOR NO KEY UPDATE`;
         const [room] = await tx<{ fits: boolean }[]>`
           SELECT count(*) <= ${MAX_SAVED_ITEMS} AS fits FROM (
             SELECT entity_type, slug FROM public.saved_items WHERE user_id = ${userId}
