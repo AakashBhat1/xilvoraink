@@ -291,4 +291,15 @@ describe('PostgreSQL 18 migrations, system tables & /ready integration', () => {
       await running.close();
     }
   });
+
+  it('has an index for every foreign key, so changes to a parent row never scan whole tables', async () => {
+    await runMigrations(sql);
+    const missing = await sql<{ key: string }[]>`
+      SELECT c.conrelid::regclass || '.' || a.attname AS key
+      FROM pg_constraint c
+      JOIN pg_attribute a ON a.attrelid = c.conrelid AND a.attnum = c.conkey[1]
+      WHERE c.contype = 'f' AND NOT EXISTS (
+        SELECT 1 FROM pg_index i WHERE i.indrelid = c.conrelid AND i.indkey[0] = c.conkey[1])`;
+    expect(missing.map(({ key }) => key)).toEqual([]);
+  });
 });

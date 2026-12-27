@@ -49,12 +49,17 @@ export function createCatalogueRepository(sql: Sql): CatalogueRepository {
       { limit, offset }: { limit: number; offset: number },
     ) {
       const view = sql(RESOURCE_VIEWS[resource]);
+      // Finds the page first, so that full records are built only for the rows that are returned.
       const [rows, [count]] = await Promise.all([
         sql<{ doc: CatalogueRecord<R> }[]>`
-          SELECT doc FROM ${view}
-          WHERE status = 'published'
-          ORDER BY position, slug
-          LIMIT ${limit} OFFSET ${offset}
+          SELECT v.doc FROM (
+            SELECT slug FROM ${view}
+            WHERE status = 'published'
+            ORDER BY position, slug
+            LIMIT ${limit} OFFSET ${offset}
+          ) AS page
+          JOIN ${view} AS v USING (slug)
+          ORDER BY v.position, v.slug
         `,
         sql<{ total: number }[]>`
           SELECT count(*)::int AS total FROM ${view} WHERE status = 'published'

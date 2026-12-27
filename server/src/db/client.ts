@@ -3,6 +3,8 @@ import postgres from 'postgres';
 export type Sql = postgres.Sql;
 export type Tx = postgres.TransactionSql;
 
+const IDLE_IN_TRANSACTION_TIMEOUT_MS = 30_000;
+
 export interface DbClientOptions {
   max?: number;
   statementTimeoutMs?: number;
@@ -26,7 +28,10 @@ export function createDbClient(
     idle_timeout: idleTimeoutSeconds,
     connect_timeout: connectTimeoutSeconds,
     onnotice: () => {},
-    connection:
-      statementTimeoutMs > 0 ? { statement_timeout: statementTimeoutMs } : {},
+    connection: {
+      ...(statementTimeoutMs > 0 ? { statement_timeout: statementTimeoutMs } : {}),
+      // A transaction that stops halfway must not keep its locks and connection.
+      idle_in_transaction_session_timeout: IDLE_IN_TRANSACTION_TIMEOUT_MS,
+    },
   });
 }

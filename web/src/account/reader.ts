@@ -64,9 +64,13 @@ export function useReaderLibraryState(): ReaderLibrary {
       send(),
     onMutate: async ({ next }) => {
       await queryClient.cancelQueries({ queryKey: savedKey });
-      queryClient.setQueryData<SavedItem[]>(savedKey, (items) => next(items ?? NO_SAVED));
+      const before = queryClient.getQueryData<SavedItem[]>(savedKey);
+      // A list that is not loaded yet stays unknown, so it never looks like the whole library.
+      if (before) queryClient.setQueryData<SavedItem[]>(savedKey, next(before));
+      return { before };
     },
-    onError: (error) => {
+    onError: (error, _change, context) => {
+      if (context?.before) queryClient.setQueryData(savedKey, context.before);
       recheckSessionAfter(queryClient, error);
       showToast({ title: 'Your library was not changed', message: describeError(error), variant: 'error' });
     },
