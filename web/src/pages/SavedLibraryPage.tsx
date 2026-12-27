@@ -17,6 +17,10 @@ import { EmptyState } from '../components/common/EmptyState';
 import { Modal } from '../components/common/Modal';
 import { CitationBlock } from '../components/scholarly/CitationBlock';
 import { DownloadButton } from '../components/scholarly/DownloadButton';
+import { useAccount } from '../account/session';
+import { usePublishingStore } from '../store/usePublishingStore';
+import { LibraryStatus } from '../components/account/LibraryStatus';
+import { GuestItemsPrompt } from '../components/account/GuestItemsPrompt';
 
 function toCitationInput(item: SavedPublicationItem): CitationInput {
   return {
@@ -39,16 +43,19 @@ export function SavedLibraryPage() {
     savedArticles,
     toggleSaved,
     recentlyViewed,
-    searchHistory,
-    clearSearchHistory,
+    clearSaved,
+    status,
   } = useLibrary();
+  const { account } = useAccount();
+  const searchHistory = usePublishingStore((s) => s.searchHistory);
+  const clearSearchHistory = usePublishingStore((s) => s.clearSearchHistory);
   const { showToast } = useToast();
   const [citeItem, setCiteItem] = useState<SavedPublicationItem | null>(null);
 
   usePageSeo({
     title: 'Saved Reading List & Research History',
     description:
-      'Manage your locally saved articles, monographs, chapters, and recently viewed publications on Xilvora Ink.',
+      'Your saved articles, books, chapters and recently viewed publications on Xilvora Ink.',
     canonicalPath: '/saved',
     ogType: 'website',
   });
@@ -71,28 +78,18 @@ export function SavedLibraryPage() {
   };
 
   const handleClearAllSaved = () => {
-    const snapshot = [...savedArticles];
-    for (const item of snapshot) {
-      toggleSaved({
-        entityType: item.entityType,
-        slug: item.slug,
-        title: item.title,
-        url: item.url,
-        authorsLabel: item.authorsLabel,
-        year: item.year,
-        sampleDoi: item.sampleDoi,
-      });
-    }
+    const count = savedArticles.length;
+    clearSaved();
     showToast({
       title: 'Reading List Cleared',
-      message: `Removed ${snapshot.length} saved items from browser storage.`,
+      message: `Removed ${count} saved ${count === 1 ? 'item' : 'items'}.`,
       variant: 'info',
     });
   };
 
   const buildReadingListSummary = () => {
     const lines = [
-      'Xilvora Ink — Saved Reading List (Frontend Demonstration Export)',
+      'Xilvora Ink — Saved Reading List',
       `Exported: ${new Date().toISOString()}`,
       `Total Saved Items: ${savedArticles.length}`,
       '====================================================================',
@@ -102,7 +99,7 @@ export function SavedLibraryPage() {
       lines.push(
         `${index + 1}. [${item.entityType.toUpperCase()}] ${item.title}`,
         `   Authors: ${item.authorsLabel}`,
-        `   Year: ${item.year} | Sample DOI (Demo): ${item.sampleDoi}`,
+        `   Year: ${item.year} | DOI: ${item.sampleDoi}`,
         `   Route: ${window.location.origin}${item.url}`,
         '',
       );
@@ -113,9 +110,13 @@ export function SavedLibraryPage() {
   return (
     <div>
       <PageHeader
-        eyebrow="Personal Workspace (Local Browser Storage)"
+        eyebrow={account ? 'Saved to your account' : 'Saved in this browser'}
         title="Saved Reading List & History"
-        subtitle="Bookmark articles, books, chapters, and proceedings locally in your browser, export reading list summaries, and revisit recently viewed records."
+        subtitle={
+          account
+            ? 'Your saved articles, books, chapters and proceedings, on every device where you sign in.'
+            : 'Items are kept in this browser only. Sign in to keep them in your account and see them on every device.'
+        }
         breadcrumbs={[
           { label: 'Home', to: '/' },
           { label: 'Saved Library' },
@@ -133,9 +134,7 @@ export function SavedLibraryPage() {
       </PageHeader>
 
       <div className="mx-auto max-w-container space-y-12 px-4 py-8 sm:px-6 lg:px-8">
-        <p className="rounded-editorial border border-border bg-lightBlue/60 px-4 py-3 text-xs text-ink">
-          Frontend Persistence Notice: Your reading list, recently viewed items, and recent search history are persisted solely in your browser’s <code className="rounded bg-white px-1 py-0.5">localStorage</code> without any server account sync.
-        </p>
+        <GuestItemsPrompt />
 
         {/* Saved Publications Section */}
         <section aria-labelledby="saved-list-heading" className="space-y-5">
@@ -164,7 +163,9 @@ export function SavedLibraryPage() {
             )}
           </div>
 
-          {savedArticles.length === 0 ? (
+          {status !== 'ready' ? (
+            <LibraryStatus />
+          ) : savedArticles.length === 0 ? (
             <EmptyState
               icon={<Bookmark className="h-6 w-6" aria-hidden="true" />}
               title="Your saved reading list is currently empty"
@@ -186,7 +187,7 @@ export function SavedLibraryPage() {
                       </span>
                       <span className="text-muted">Year: {item.year}</span>
                       <span className="font-mono text-[11px] text-muted">
-                        Sample DOI: {item.sampleDoi}
+                        DOI: {item.sampleDoi}
                       </span>
                     </div>
 
@@ -237,7 +238,9 @@ export function SavedLibraryPage() {
             actionTo="/search"
           />
 
-          {recentlyViewed.length === 0 ? (
+          {status !== 'ready' ? (
+            <LibraryStatus />
+          ) : recentlyViewed.length === 0 ? (
             <EmptyState
               icon={<Clock className="h-6 w-6" aria-hidden="true" />}
               title="No recently viewed publications yet"

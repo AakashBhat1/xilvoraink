@@ -5,6 +5,7 @@ import { usePageSeo } from '../../utils/seo';
 import { PageHeader } from '../../components/common/PageHeader';
 import { PageTransition } from '../../components/common/MotionPrimitives';
 import { ProposalTypeSelector } from '../../components/proposals/ProposalTypeSelector';
+import { formatMoment } from '../../utils/dates';
 
 export function SubmitProposalHubPage() {
   const bookDraft = useProposalStore((s) => s.bookDraft);
@@ -93,7 +94,7 @@ export function SubmitProposalHubPage() {
                       {d.title}
                     </p>
                     <p className="mt-1 text-[11px] text-muted">
-                      Saved {new Date(d.updatedAt).toLocaleString()}
+                      Saved {formatMoment(d.updatedAt)}
                     </p>
                   </div>
                   <Link

@@ -32,7 +32,7 @@ export const PUBLICATION_TYPES = [
   'Letters & Rapid Communications',
 ] as const;
 export const JOURNAL_FREQUENCIES = ['Monthly', 'Bimonthly', 'Quarterly', 'Continuous'] as const;
-export const CALL_URGENCIES = ['Closing Soon', 'Open', 'Upcoming'] as const;
+export const CALL_URGENCIES = ['Closing Soon', 'Open', 'Upcoming', 'Closed'] as const;
 export const SUBJECT_SLUGS = [
   'computer-science',
   'medicine',
@@ -389,6 +389,8 @@ export const academicEventSchema = z.object({
   title: z.string(),
   eventType: z.enum(['Symposium', 'Webinar', 'Author Workshop', 'Editorial Forum']),
   dateLabel: z.string(),
+  startsAt: z.iso.datetime().optional(),
+  hasEnded: z.boolean(),
   location: z.string(),
   format: z.enum(['Virtual', 'Hybrid', 'In-Person (Demo)']),
   subjectSlugs: subjectSlugsSchema,

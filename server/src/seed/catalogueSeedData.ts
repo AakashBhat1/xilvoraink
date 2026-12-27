@@ -1,7 +1,7 @@
 import { ARTICLES } from './data/articles';
 import { BOOK_CHAPTERS, BOOK_SERIES, BOOKS } from './data/books';
 import { COLLECTIONS } from './data/collections';
-import { ACADEMIC_EVENTS } from './data/events';
+import { ACADEMIC_EVENTS, type AcademicEventSeed } from './data/events';
 import { JOURNALS } from './data/journals';
 import { NEWS_ITEMS } from './data/news';
 import { PLATFORM_FAQS, POLICY_DOCUMENTS } from './data/policies';
@@ -12,7 +12,9 @@ import { SUBJECTS } from './data/subjects';
 import type { CatalogueRecord, CatalogueResource } from '@xilvoraink/contracts';
 
 export type CatalogueSeedData = {
-  readonly [R in CatalogueResource]: readonly CatalogueRecord<R>[];
+  readonly [R in CatalogueResource]: readonly (R extends 'events'
+    ? AcademicEventSeed
+    : CatalogueRecord<R>)[];
 };
 
 /** The demonstration catalogue. Every record is stored with `is_demo = true`. */

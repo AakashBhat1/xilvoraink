@@ -29,6 +29,32 @@ export function createSecureHeadersMiddleware(): MiddlewareHandler {
   });
 }
 
+/**
+ * Sends visitors who arrive over plain http to the https address. Cloudflare reports the
+ * visitor's scheme; requests without that header come from inside the server, such as health checks.
+ */
+export function createHttpsRedirectMiddleware(publicOrigin: string): MiddlewareHandler {
+  const enabled = publicOrigin.startsWith('https://');
+  return async (c, next) => {
+    if (enabled && c.req.header('x-forwarded-proto')?.trim().toLowerCase() === 'http') {
+      const { pathname, search } = new URL(c.req.url);
+      return c.redirect(`${publicOrigin}${pathname}${search}`, 308);
+    }
+    await next();
+    return undefined;
+  };
+}
+
+/** API answers may be personal, so only routes that say otherwise can be cached. */
+export function createPrivateByDefaultMiddleware(): MiddlewareHandler {
+  return async (c, next) => {
+    await next();
+    if (!c.res.headers.has('Cache-Control')) {
+      c.header('Cache-Control', 'private, no-store');
+    }
+  };
+}
+
 export function createRequestIdMiddleware(): MiddlewareHandler {
   const honoRequestId = requestId({
     headerName: 'X-Request-Id',

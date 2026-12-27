@@ -1,3 +1,4 @@
+export * from './schemas/accountSchema';
 export * from './schemas/apiEnvelopeSchema';
 export * from './schemas/bookProposalSchema';
 export * from './schemas/catalogueSchema';

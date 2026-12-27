@@ -78,7 +78,7 @@ export function LibrariansHubPage() {
       });
       return;
     }
-    const receipt = `XLV-LIB-2026-${Math.floor(1000 + Math.random() * 8999)}`;
+    const receipt = `XLV-LIB-${new Date().getUTCFullYear()}-${Math.floor(1000 + Math.random() * 8999)}`;
     setSubmittedReceipt(receipt);
     showToast({
       title: 'Licensing Inquiry Recorded (Demo)',

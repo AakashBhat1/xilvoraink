@@ -1,79 +1,74 @@
-import { useState } from 'react';
+import { useQueryClient } from '@tanstack/react-query';
+import { Bookmark, Clock, LogOut, Package, ShieldCheck, Trash2, User } from 'lucide-react';
 import { Link, useNavigate } from 'react-router-dom';
-import {
-  Bookmark,
-  Clock,
-  LogOut,
-  Package,
-  Settings,
-  Trash2,
-  User,
-} from 'lucide-react';
-import { usePublishingStore } from '../store/usePublishingStore';
-import { useToast } from '../context/ToastContext';
-import { usePageSeo } from '../utils/seo';
+import { signOut, useAccount } from '../account/session';
+import { describeError } from '../api/client';
+import { DeviceList } from '../components/account/DeviceList';
+import { GuestItemsPrompt } from '../components/account/GuestItemsPrompt';
+import { LibraryStatus } from '../components/account/LibraryStatus';
+import { PasswordForm } from '../components/account/PasswordForm';
+import { ProfileForm } from '../components/account/ProfileForm';
+import { ReadingSettings } from '../components/account/ReadingSettings';
+import { TwoFactorSettings } from '../components/account/TwoFactorSettings';
+import { PRIMARY_BUTTON } from '../components/account/fields';
+import { ErrorState } from '../components/common/ErrorState';
+import { LoadingSkeleton } from '../components/common/LoadingSkeleton';
 import { PageHeader } from '../components/common/PageHeader';
+import { useLibrary } from '../context/LibraryContext';
+import { useToast } from '../context/ToastContext';
+import { usePublishingStore } from '../store/usePublishingStore';
+import { formatMoment } from '../utils/dates';
+import { usePageSeo } from '../utils/seo';
 
 export function AccountPage() {
   const navigate = useNavigate();
   const { showToast } = useToast();
 
-  const demoAccount = usePublishingStore((s) => s.demoAccount);
-  const updateAccountProfile = usePublishingStore((s) => s.updateAccountProfile);
-  const signOutDemo = usePublishingStore((s) => s.signOutDemo);
-
-  const savedArticles = usePublishingStore((s) => s.savedArticles);
-  const toggleSaved = usePublishingStore((s) => s.toggleSaved);
-  const recentlyViewed = usePublishingStore((s) => s.recentlyViewed);
+  const queryClient = useQueryClient();
+  const { account, status } = useAccount();
+  const { savedArticles, toggleSaved, recentlyViewed, status: libraryStatus, retry } = useLibrary();
   const orders = usePublishingStore((s) => s.orders);
 
-  const readingPrefs = usePublishingStore((s) => s.readingPrefs);
-  const setTextSize = usePublishingStore((s) => s.setTextSize);
-  const toggleDyslexiaFriendly = usePublishingStore((s) => s.toggleDyslexiaFriendly);
-
-  const [name, setName] = useState(demoAccount?.name ?? '');
-  const [institution, setInstitution] = useState(demoAccount?.institution ?? '');
-  const [orcidDemo, setOrcidDemo] = useState(demoAccount?.orcidDemo ?? '');
-  const [role, setRole] = useState<NonNullable<typeof demoAccount>['role']>(
-    demoAccount?.role ?? 'Researcher',
-  );
-
   usePageSeo({
-    title: 'Account & Saved Library (Demo)',
+    title: 'Account & Saved Library',
     description:
-      'Manage your client-side Xilvora Ink researcher profile, saved articles & books, reading preferences, and simulated order receipts.',
+      'Your Xilvora Ink profile, sign-in settings, saved publications and orders.',
     canonicalPath: '/account',
     ogType: 'website',
   });
 
-  const handleSaveProfile = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!demoAccount) return;
-    updateAccountProfile({ name, institution, orcidDemo, role });
-    showToast({
-      variant: 'success',
-      title: 'Profile Updated (Local Demo)',
-      message: 'Changes are saved in your browser localStorage.',
-    });
+  const handleSignOut = async () => {
+    try {
+      await signOut(queryClient);
+      showToast({
+        variant: 'info',
+        title: 'Signed out',
+        message: 'Your details were removed from this browser.',
+      });
+      navigate('/login');
+    } catch (error: unknown) {
+      showToast({ variant: 'error', title: 'You are still signed in', message: describeError(error) });
+    }
   };
 
-  const handleSignOut = () => {
-    signOutDemo();
-    showToast({
-      variant: 'info',
-      title: 'Signed Out (Demo)',
-      message: 'Demo session ended cleanly.',
-    });
-    navigate('/login');
-  };
+  if (status === 'loading') return <LoadingSkeleton variant="page" />;
+  if (status === 'unavailable') {
+    return (
+      <ErrorState
+        title="We could not check your sign-in"
+        message="Check your connection and try again."
+        onRetry={retry}
+      />
+    );
+  }
 
   return (
     <div>
       <PageHeader
         eyebrow="Researcher Workspace"
-        badge={demoAccount ? 'Signed In (Demo)' : 'Guest Session'}
+        badge={account ? 'Signed in' : 'Not signed in'}
         title="My Account & Saved Library"
-        subtitle="Manage your demonstration profile, bookmarked scholarship, accessibility reading settings, and simulated book order history."
+        subtitle="Your profile, sign-in settings, saved publications and reading settings."
         breadcrumbs={[
           { label: 'Home', to: '/' },
           { label: 'Account' },
@@ -85,14 +80,14 @@ export function AccountPage() {
         >
           My Submissions
         </Link>
-        {demoAccount ? (
+        {account ? (
           <button
             type="button"
-            onClick={handleSignOut}
+            onClick={() => void handleSignOut()}
             className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full bg-ink px-5 py-2 text-sm font-medium text-page hover:bg-charcoal"
           >
             <LogOut className="h-4 w-4" aria-hidden="true" />
-            <span>Sign Out (Demo)</span>
+            <span>Sign out</span>
           </button>
         ) : (
           <Link
@@ -105,6 +100,7 @@ export function AccountPage() {
       </PageHeader>
 
       <div className="mx-auto max-w-container space-y-10 px-4 py-10 sm:px-6 lg:px-8">
+        <GuestItemsPrompt />
         <div className="grid gap-8 lg:grid-cols-[1fr_1.35fr]">
           {/* Left Column: Profile & Accessibility Preferences */}
           <div className="space-y-6">
@@ -117,165 +113,43 @@ export function AccountPage() {
                 className="flex items-center gap-2 text-lg font-bold text-ink"
               >
                 <User className="h-5 w-5" aria-hidden="true" />
-                <span>Researcher Profile (Demo)</span>
+                <span>Profile</span>
               </h2>
 
-              {demoAccount ? (
-                <form onSubmit={handleSaveProfile} className="mt-4 space-y-4">
-                  <div>
-                    <label
-                      htmlFor="acc-name"
-                      className="mb-1 block text-xs font-semibold uppercase tracking-wide text-muted"
-                    >
-                      Full Name
-                    </label>
-                    <input
-                      id="acc-name"
-                      type="text"
-                      required
-                      value={name}
-                      onChange={(e) => setName(e.target.value)}
-                      className="min-h-[44px] w-full rounded-full border border-border bg-page px-4 text-sm text-ink focus:border-ink focus:outline-none"
-                    />
-                  </div>
-                  <div>
-                    <label
-                      htmlFor="acc-inst"
-                      className="mb-1 block text-xs font-semibold uppercase tracking-wide text-muted"
-                    >
-                      Institution / Affiliation
-                    </label>
-                    <input
-                      id="acc-inst"
-                      type="text"
-                      value={institution}
-                      onChange={(e) => setInstitution(e.target.value)}
-                      className="min-h-[44px] w-full rounded-full border border-border bg-page px-4 text-sm text-ink focus:border-ink focus:outline-none"
-                    />
-                  </div>
-                  <div className="grid gap-3 sm:grid-cols-2">
-                    <div>
-                      <label
-                        htmlFor="acc-orcid"
-                        className="mb-1 block text-xs font-semibold uppercase tracking-wide text-muted"
-                      >
-                        ORCID iD (Demo)
-                      </label>
-                      <input
-                        id="acc-orcid"
-                        type="text"
-                        placeholder="0000-0000-0000-0001"
-                        value={orcidDemo}
-                        onChange={(e) => setOrcidDemo(e.target.value)}
-                        className="min-h-[44px] w-full rounded-full border border-border bg-page px-4 text-sm text-ink focus:border-ink focus:outline-none"
-                      />
-                    </div>
-                    <div>
-                      <label
-                        htmlFor="acc-role"
-                        className="mb-1 block text-xs font-semibold uppercase tracking-wide text-muted"
-                      >
-                        Primary Role
-                      </label>
-                      <select
-                        id="acc-role"
-                        value={role}
-                        onChange={(e) =>
-                          setRole(e.target.value as NonNullable<typeof role>)
-                        }
-                        className="min-h-[44px] w-full rounded-full border border-border bg-page px-4 text-sm text-ink focus:border-ink focus:outline-none"
-                      >
-                        <option value="Researcher">Researcher</option>
-                        <option value="Author">Author</option>
-                        <option value="Editor">Editor</option>
-                        <option value="Librarian">Librarian</option>
-                      </select>
-                    </div>
-                  </div>
-                  <button
-                    type="submit"
-                    className="inline-flex min-h-[44px] items-center rounded-full bg-lime px-5 py-2 text-sm font-semibold text-ink hover:bg-lime-hover"
-                  >
-                    Save Profile (Local)
-                  </button>
-                </form>
+              {account ? (
+                <ProfileForm key={account.id} account={account} />
               ) : (
                 <div className="mt-4 rounded-card bg-surface p-5 text-sm text-charcoal">
                   <p>
-                    You are currently browsing as a guest. Sign in using our client-side demo credentials or ORCID mock button to customize your researcher profile.
+                    You are browsing without an account. Sign in to keep your library on every
+                    device and to order books.
                   </p>
-                  <Link
-                    to="/login"
-                    className="mt-4 inline-flex min-h-[40px] items-center rounded-full bg-lime px-4 py-1.5 text-xs font-semibold text-ink hover:bg-lime-hover"
-                  >
-                    Sign In with Demo Account →
+                  <Link to="/login" className={`${PRIMARY_BUTTON} mt-4`}>
+                    Sign in or create an account
                   </Link>
                 </div>
               )}
             </section>
 
-            {/* Reading Preferences */}
-            <section
-              aria-labelledby="account-prefs-heading"
-              className="rounded-card border border-border bg-surface p-6"
-            >
-              <h2
-                id="account-prefs-heading"
-                className="flex items-center gap-2 text-lg font-bold text-ink"
+            {account && (
+              <section
+                aria-labelledby="account-security-heading"
+                className="space-y-6 rounded-card border border-border bg-page p-6"
               >
-                <Settings className="h-5 w-5" aria-hidden="true" />
-                <span>Reading Accessibility Settings</span>
-              </h2>
+                <h2
+                  id="account-security-heading"
+                  className="flex items-center gap-2 text-lg font-bold text-ink"
+                >
+                  <ShieldCheck className="h-5 w-5" aria-hidden="true" />
+                  <span>Sign-in &amp; Security</span>
+                </h2>
+                <TwoFactorSettings account={account} />
+                <PasswordForm account={account} />
+                <DeviceList account={account} />
+              </section>
+            )}
 
-              <div className="mt-4 space-y-4">
-                <div>
-                  <p className="text-xs font-semibold uppercase tracking-wide text-muted">
-                    Article Text Size
-                  </p>
-                  <div className="mt-2 flex gap-2">
-                    <button
-                      type="button"
-                      onClick={() => setTextSize('standard')}
-                      className={`min-h-[40px] flex-1 rounded-full px-4 text-xs font-semibold transition-colors ${
-                        readingPrefs.textSize === 'standard'
-                          ? 'bg-lime text-ink'
-                          : 'border border-border bg-page text-charcoal'
-                      }`}
-                    >
-                      A Standard
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setTextSize('large')}
-                      className={`min-h-[40px] flex-1 rounded-full px-4 text-xs font-semibold transition-colors ${
-                        readingPrefs.textSize === 'large'
-                          ? 'bg-lime text-ink'
-                          : 'border border-border bg-page text-charcoal'
-                      }`}
-                    >
-                      A+ Large Serif
-                    </button>
-                  </div>
-                </div>
-
-                <label className="flex cursor-pointer items-center justify-between gap-3 rounded-card border border-border bg-page p-4">
-                  <div>
-                    <span className="block text-sm font-semibold text-ink">
-                      Dyslexia-Friendly Typography
-                    </span>
-                    <span className="block text-xs text-muted">
-                      Switches reading prose to open sans-serif letter spacing.
-                    </span>
-                  </div>
-                  <input
-                    type="checkbox"
-                    checked={readingPrefs.dyslexiaFriendly}
-                    onChange={toggleDyslexiaFriendly}
-                    className="h-5 w-5 accent-[#050505]"
-                  />
-                </label>
-              </div>
-            </section>
+            <ReadingSettings />
           </div>
 
           {/* Right Column: Saved Library, Orders & History */}
@@ -301,7 +175,9 @@ export function AccountPage() {
                 </Link>
               </div>
 
-              {savedArticles.length > 0 ? (
+              {libraryStatus !== 'ready' ? (
+                <LibraryStatus />
+              ) : savedArticles.length > 0 ? (
                 <ul className="mt-4 space-y-3">
                   {savedArticles.map((item) => (
                     <li
@@ -335,58 +211,59 @@ export function AccountPage() {
                 </ul>
               ) : (
                 <p className="mt-4 rounded-card bg-surface p-4 text-sm text-muted">
-                  Your saved library is empty. Click &ldquo;Save&rdquo; on any article, book, or chapter to bookmark it locally.
+                  Your saved library is empty. Click &ldquo;Save&rdquo; on any article, book, or chapter to keep it here.
                 </p>
               )}
             </section>
 
-            {/* Demo Order Receipts */}
-            <section
-              aria-labelledby="demo-orders-heading"
-              className="rounded-card border border-border bg-page p-6"
-            >
-              <h2
-                id="demo-orders-heading"
-                className="flex items-center gap-2 text-lg font-bold text-ink"
+            {account && (
+              <section
+                aria-labelledby="demo-orders-heading"
+                className="rounded-card border border-border bg-page p-6"
               >
-                <Package className="h-5 w-5" aria-hidden="true" />
-                <span>Simulated Order Receipts ({orders.length})</span>
-              </h2>
-              {orders.length > 0 ? (
-                <ul className="mt-4 space-y-3">
-                  {orders.map((ord) => (
-                    <li
-                      key={ord.id}
-                      className="flex flex-wrap items-center justify-between gap-3 rounded-card border border-border bg-surface p-4"
-                    >
-                      <div>
-                        <p className="font-mono text-sm font-bold text-ink">
-                          {ord.id}
-                        </p>
-                        <p className="text-xs text-muted">
-                          {new Date(ord.placedAt).toLocaleDateString()} ·{' '}
-                          {ord.items.length} title(s) · Total ${ord.totalUsd.toFixed(2)} (Demo)
-                        </p>
-                      </div>
-                      <Link
-                        to={`/order-confirmation/${ord.id}`}
-                        className="inline-flex min-h-[38px] items-center rounded-full bg-lime px-4 py-1 text-xs font-semibold text-ink hover:bg-lime-hover"
+                <h2
+                  id="demo-orders-heading"
+                  className="flex items-center gap-2 text-lg font-bold text-ink"
+                >
+                  <Package className="h-5 w-5" aria-hidden="true" />
+                  <span>Simulated Order Receipts ({orders.length})</span>
+                </h2>
+                {orders.length > 0 ? (
+                  <ul className="mt-4 space-y-3">
+                    {orders.map((ord) => (
+                      <li
+                        key={ord.id}
+                        className="flex flex-wrap items-center justify-between gap-3 rounded-card border border-border bg-surface p-4"
                       >
-                        View Receipt →
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
-              ) : (
-                <p className="mt-4 rounded-card bg-surface p-4 text-sm text-muted">
-                  No simulated orders placed yet. Browse our{' '}
-                  <Link to="/books" className="font-semibold text-ink underline">
-                    Books Catalog
-                  </Link>{' '}
-                  to test cart &amp; checkout.
-                </p>
-              )}
-            </section>
+                        <div>
+                          <p className="font-mono text-sm font-bold text-ink">
+                            {ord.id}
+                          </p>
+                          <p className="text-xs text-muted">
+                            {formatMoment(ord.placedAt)} ·{' '}
+                            {ord.items.length} title(s) · Total ${ord.totalUsd.toFixed(2)} (Demo)
+                          </p>
+                        </div>
+                        <Link
+                          to={`/order-confirmation/${ord.id}`}
+                          className="inline-flex min-h-[38px] items-center rounded-full bg-lime px-4 py-1 text-xs font-semibold text-ink hover:bg-lime-hover"
+                        >
+                          View Receipt →
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                ) : (
+                  <p className="mt-4 rounded-card bg-surface p-4 text-sm text-muted">
+                    No simulated orders placed yet. Browse our{' '}
+                    <Link to="/books" className="font-semibold text-ink underline">
+                      Books Catalog
+                    </Link>{' '}
+                    to test cart &amp; checkout.
+                  </p>
+                )}
+              </section>
+            )}
 
             {/* Reading History */}
             <section
@@ -400,7 +277,9 @@ export function AccountPage() {
                 <Clock className="h-5 w-5" aria-hidden="true" />
                 <span>Recently Viewed ({recentlyViewed.length})</span>
               </h2>
-              {recentlyViewed.length > 0 ? (
+              {libraryStatus !== 'ready' ? (
+                <LibraryStatus />
+              ) : recentlyViewed.length > 0 ? (
                 <ul className="mt-4 divide-y divide-border">
                   {recentlyViewed.slice(0, 6).map((item) => (
                     <li

@@ -5,6 +5,7 @@ import { usePublishingStore } from '../store/usePublishingStore';
 import { usePageSeo } from '../utils/seo';
 import { PageHeader } from '../components/common/PageHeader';
 import type { DemoSubmissionRecord } from '../types/publishing';
+import { formatMoment } from '../utils/dates';
 
 const STATUS_BADGE: Record<DemoSubmissionRecord['status'], string> = {
   'Initial Technical Check (Demo)': 'bg-surface-soft text-ink',
@@ -83,7 +84,7 @@ export function AuthorSubmissionsPage() {
                 {submissionDraft.title || 'Untitled Manuscript Draft'}
               </h2>
               <p className="text-xs text-muted">
-                Last auto-saved {new Date(submissionDraft.updatedAt).toLocaleString()}
+                Last auto-saved {formatMoment(submissionDraft.updatedAt)}
               </p>
             </div>
             <Link

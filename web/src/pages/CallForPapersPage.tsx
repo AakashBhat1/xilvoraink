@@ -12,6 +12,7 @@ import { findBySlug, useCatalogues } from '../api/catalogue';
 import type { CallForPapers, SubjectSlug } from '../types/publishing';
 import type { FilterGroup } from '../types/search';
 import { usePageSeo } from '../utils/seo';
+import { formatDeadline } from '../utils/dates';
 import { PageHeader } from '../components/common/PageHeader';
 import { FilterSidebar } from '../components/search/FilterSidebar';
 import { EmptyState } from '../components/common/EmptyState';
@@ -20,6 +21,7 @@ const URGENCIES: CallForPapers['urgency'][] = [
   'Closing Soon',
   'Open',
   'Upcoming',
+  'Closed',
 ];
 
 function getUrgencyClasses(urgency: CallForPapers['urgency']): string {
@@ -30,6 +32,8 @@ function getUrgencyClasses(urgency: CallForPapers['urgency']): string {
       return 'border-success/40 bg-success/10 text-success';
     case 'Upcoming':
       return 'border-primary/35 bg-lightBlue text-primary';
+    case 'Closed':
+      return 'border-border bg-surface text-muted';
   }
 }
 
@@ -142,7 +146,7 @@ export function CallForPapersPage() {
           { label: 'Home', to: '/' },
           { label: 'Calls for Papers' },
         ]}
-        badge={`${allCalls.length} Active & Upcoming Calls`}
+        badge={`${allCalls.filter((call) => call.urgency !== 'Closed').length} Active & Upcoming Calls`}
       >
         <Link
           to="/submit"
@@ -258,7 +262,7 @@ export function CallForPapersPage() {
                         </span>
                         <span className="inline-flex items-center gap-1 text-xs font-medium text-muted">
                           <Calendar className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
-                          <span>Deadline: {cfp.deadline}</span>
+                          <span>Deadline: {formatDeadline(cfp.deadline)}</span>
                         </span>
                       </div>
                     </div>
@@ -350,17 +354,19 @@ export function CallForPapersPage() {
                             View Special Issue
                           </Link>
                         )}
-                        <Link
-                          to={`/submit?journal=${cfp.journalSlug}${
-                            cfp.specialIssueSlug
-                              ? `&specialIssue=${cfp.specialIssueSlug}`
-                              : ''
-                          }`}
-                          className="inline-flex min-h-[44px] items-center gap-1.5 rounded-editorial bg-primary px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-secondary"
-                        >
-                          <FileUp className="h-4 w-4" aria-hidden="true" />
-                          <span>Submit Manuscript</span>
-                        </Link>
+                        {cfp.urgency !== 'Closed' && (
+                          <Link
+                            to={`/submit?journal=${cfp.journalSlug}${
+                              cfp.specialIssueSlug
+                                ? `&specialIssue=${cfp.specialIssueSlug}`
+                                : ''
+                            }`}
+                            className="inline-flex min-h-[44px] items-center gap-1.5 rounded-editorial bg-primary px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-secondary"
+                          >
+                            <FileUp className="h-4 w-4" aria-hidden="true" />
+                            <span>Submit Manuscript</span>
+                          </Link>
+                        )}
                       </div>
                     </div>
                   </article>

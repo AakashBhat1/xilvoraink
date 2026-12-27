@@ -20,7 +20,6 @@ describe('usePublishingStore', () => {
       demoCart: [],
       promoCode: '',
       orders: [],
-      demoAccount: null,
       searchHistory: [],
       recentlyViewed: [],
     });

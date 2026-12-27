@@ -18,6 +18,8 @@ await build({
     index: 'src/index.ts',
     migrate: 'src/cli/migrate.ts',
     seed: 'src/cli/seed.ts',
+    staff: 'src/cli/staff.ts',
+    mail: 'src/cli/mail.ts',
   },
   outdir: distDir,
   bundle: true,

@@ -4,7 +4,6 @@ import {
   CheckCircle2,
   ClipboardCheck,
   Download,
-  Lock,
   MessageSquarePlus,
   Search,
   ShieldAlert,
@@ -34,8 +33,6 @@ import {
 export function AdminProposalsPage() {
   const { showToast } = useToast();
   const proposals = useProposalStore((s) => s.proposals);
-  const demoAdminSignedIn = useProposalStore((s) => s.demoAdminSignedIn);
-  const toggleDemoAdminSession = useProposalStore((s) => s.toggleDemoAdminSession);
   const updateProposalStatus = useProposalStore((s) => s.updateProposalStatus);
   const addEditorialComment = useProposalStore((s) => s.addEditorialComment);
   const assignProposalReviewers = useProposalStore((s) => s.assignProposalReviewers);
@@ -98,47 +95,11 @@ export function AdminProposalsPage() {
     ? WORKFLOW_STATUS_BY_CATEGORY[activeProposal.category]
     : [];
 
-  if (!demoAdminSignedIn) {
-    return (
-      <PageTransition>
-        <PageHeader
-          eyebrow="Restricted Administration Preview"
-          badge="Demo Role Signed Out"
-          title="Editorial Administration Locked (Demo)"
-          subtitle="Enable the simulated Editorial Admin role below to inspect demonstration review workspaces. Real production systems require server-enforced RBAC authentication."
-          breadcrumbs={[
-            { label: 'Home', to: '/' },
-            { label: 'Proposal Tracking', to: '/proposal-tracking' },
-            { label: 'Admin Workspace' },
-          ]}
-        />
-        <div className="mx-auto max-w-xl px-4 py-12 text-center">
-          <div className="rounded-card border border-border bg-page p-8 shadow-ambient">
-            <Lock className="mx-auto h-10 w-10 text-ink" aria-hidden="true" />
-            <h2 className="mt-4 text-xl font-bold text-ink">
-              Activate Demo Editorial Admin Role
-            </h2>
-            <p className="mt-2 text-xs text-muted">
-              Note: Frontend role switching is strictly for UI demonstration and does not represent backend security.
-            </p>
-            <button
-              type="button"
-              onClick={() => toggleDemoAdminSession(true)}
-              className="mt-6 inline-flex min-h-[44px] items-center rounded-full bg-lime px-6 py-2.5 text-sm font-bold text-ink hover:bg-lime-hover"
-            >
-              Sign In as Demo Editorial Admin
-            </button>
-          </div>
-        </div>
-      </PageTransition>
-    );
-  }
-
   return (
     <PageTransition>
       <PageHeader
         eyebrow="Editorial Commissioning & Evaluation Workspace"
-        badge="Demo Admin Role Active"
+        badge="Staff"
         title="Proposals Administration Dashboard"
         subtitle="Review incoming Book, Journal, and Conference proposals, assign reviewers, score category rubrics, log internal notes, and record editorial decisions."
         breadcrumbs={[
@@ -153,13 +114,6 @@ export function AdminProposalsPage() {
         >
           Public Tracker View
         </Link>
-        <button
-          type="button"
-          onClick={() => toggleDemoAdminSession(false)}
-          className="inline-flex min-h-[44px] items-center rounded-full bg-ink px-5 py-2 text-sm font-semibold text-page hover:bg-charcoal"
-        >
-          Lock Demo Admin View
-        </button>
       </PageHeader>
 
       <div className="mx-auto max-w-container space-y-6 px-4 py-8 sm:px-6 lg:px-8">

@@ -153,7 +153,7 @@ export function useCatalogueSearch(
   pageSize: number,
 ) {
   const params = toSearchParams(filters, sort, page, pageSize);
-  const { data, isPending, isPlaceholderData, error, refetch } = useQuery({
+  const { data, isPending, isPlaceholderData, fetchStatus, error, refetch } = useQuery({
     queryKey: ['search', params.toString()] as const,
     queryFn: ({ signal }) => apiGet<SearchResultItem[]>('/search', params, signal),
     placeholderData: keepPreviousData,
@@ -162,7 +162,9 @@ export function useCatalogueSearch(
     items: data?.data ?? [],
     total: data?.meta?.total ?? 0,
     isPending,
+    /** The items belong to the previous search while this one loads. */
     isUpdating: isPlaceholderData,
+    isWaitingForConnection: fetchStatus === 'paused',
     error,
     refetch,
   };

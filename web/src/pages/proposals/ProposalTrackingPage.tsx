@@ -17,6 +17,7 @@ import {
   ProposalStatusBadge,
 } from '../../components/proposals/ProposalStatusBadge';
 import { ProposalStatusTimeline } from '../../components/proposals/ProposalStatusTimeline';
+import { formatMoment } from '../../utils/dates';
 
 export function ProposalTrackingPage() {
   const { proposalId } = useParams<{ proposalId?: string }>();
@@ -202,7 +203,7 @@ export function ProposalTrackingPage() {
                       {activeRecord.title}
                     </h2>
                     <p className="mt-1 text-xs text-muted">
-                      Submitted {new Date(activeRecord.submittedAt).toLocaleDateString()} · Last Updated {new Date(activeRecord.lastUpdatedAt).toLocaleDateString()}
+                      Submitted {formatMoment(activeRecord.submittedAt)} · Last Updated {formatMoment(activeRecord.lastUpdatedAt)}
                     </p>
                   </div>
 
@@ -276,7 +277,7 @@ export function ProposalTrackingPage() {
                             <span className="font-bold text-ink">
                               {c.authorName} · {c.authorRole}
                             </span>
-                            <span>{new Date(c.timestamp).toLocaleDateString()}</span>
+                            <span>{formatMoment(c.timestamp)}</span>
                           </div>
                           <p className="mt-1.5 text-charcoal">{c.text}</p>
                         </div>
@@ -301,7 +302,7 @@ export function ProposalTrackingPage() {
                           </span>
                           <span className="text-xs text-muted">
                             {dec.decidedBy} ·{' '}
-                            {new Date(dec.timestamp).toLocaleDateString()}
+                            {formatMoment(dec.timestamp)}
                           </span>
                         </div>
                         <p className="mt-2 text-charcoal">{dec.rationale}</p>

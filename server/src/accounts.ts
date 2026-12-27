@@ -1,0 +1,133 @@
+import { Hono } from 'hono';
+import { createSecretBox } from './auth/crypto';
+import type { Sql } from './db/client';
+import type { Logger } from './log';
+import { createResendSender } from './mail/resendSender';
+import { createAuthCookies, createSessionLoader, type SessionVariables } from './middleware/session';
+import { createAccountRepository } from './repositories/accountRepository';
+import { createEmailOutboxRepository } from './repositories/emailOutboxRepository';
+import { createReaderRepository } from './repositories/readerRepository';
+import { createSessionRepository } from './repositories/sessionRepository';
+import { createAuthRoutes } from './routes/authRoutes';
+import { createMeRoutes } from './routes/meRoutes';
+import { createStaffRoutes } from './routes/staffRoutes';
+import { createAccountService } from './services/accountService';
+import { createEmailService, type EmailSender, type EmailService } from './services/emailService';
+import { createSessionService } from './services/sessionService';
+import { createTwoFactorService } from './services/twoFactorService';
+
+const EMAIL_INTERVAL_MS = 15_000;
+const CLEANUP_INTERVAL_MS = 60 * 60_000;
+
+export interface AccountsConfig {
+  sessionSecret: string;
+  publicOrigin: string;
+  logger: Logger;
+  emailSender?: EmailSender;
+  /** Sign-up and password reset need working email. */
+  registrationOpen: boolean;
+  now?: () => number;
+}
+
+export interface AccountsModule {
+  routes: Hono<{ Variables: SessionVariables }>;
+  email: EmailService;
+  /** Starts email delivery and hourly cleanup. Returns a function that stops both. */
+  startJobs(): () => Promise<void>;
+  settle(): Promise<void>;
+}
+
+export function createEmailServiceFor(
+  sql: Sql,
+  config: Pick<AccountsConfig, 'sessionSecret' | 'logger' | 'emailSender'>,
+): EmailService {
+  return createEmailService({
+    outbox: createEmailOutboxRepository(sql),
+    box: createSecretBox(config.sessionSecret, 'email'),
+    logger: config.logger,
+    sender: config.emailSender,
+  });
+}
+
+export function createEmailSender(env: {
+  EMAIL_MODE: string;
+  RESEND_API_KEY?: string;
+  EMAIL_FROM: string;
+}): EmailSender | undefined {
+  return env.EMAIL_MODE === 'resend' && env.RESEND_API_KEY
+    ? createResendSender(env.RESEND_API_KEY, env.EMAIL_FROM)
+    : undefined;
+}
+
+/** Wires accounts, sessions, two-factor sign-in and per-reader data. */
+export function createAccounts(sql: Sql, config: AccountsConfig): AccountsModule {
+  const { logger, publicOrigin, registrationOpen } = config;
+  const accounts = createAccountRepository(sql);
+  const sessions = createSessionRepository(sql);
+  const email = createEmailServiceFor(sql, config);
+  const sessionService = createSessionService({ accounts, sessions });
+  const accountService = createAccountService({
+    accounts,
+    sessions,
+    sessionService,
+    email,
+    origin: publicOrigin,
+    throttleSecret: config.sessionSecret,
+    registrationOpen,
+    logger,
+  });
+  const twoFactorService = createTwoFactorService({
+    accounts,
+    sessions,
+    sessionService,
+    accountService,
+    box: createSecretBox(config.sessionSecret, 'two-factor'),
+    origin: publicOrigin,
+    now: config.now,
+  });
+  const cookies = createAuthCookies(publicOrigin.startsWith('https://'));
+
+  const routes = new Hono<{ Variables: SessionVariables }>();
+  for (const area of ['/auth/*', '/me/*', '/staff/*']) {
+    routes.use(area, createSessionLoader(sessionService, cookies));
+  }
+  routes.route(
+    '/auth',
+    createAuthRoutes({ accountService, sessionService, twoFactorService, cookies, registrationOpen }),
+  );
+  routes.route(
+    '/me',
+    createMeRoutes({
+      accountService,
+      sessionService,
+      twoFactorService,
+      reader: createReaderRepository(sql),
+      cookies,
+    }),
+  );
+  routes.route('/staff', createStaffRoutes());
+
+  return {
+    routes,
+    email,
+    settle: () => accountService.settle(),
+    startJobs() {
+      const every = (name: string, intervalMs: number, job: () => Promise<void>): NodeJS.Timeout => {
+        const run = (): void => {
+          void job().catch((error: unknown) => logger.error('scheduled job failed', { job: name, error }));
+        };
+        run();
+        return setInterval(run, intervalMs);
+      };
+      const timers = [
+        every('email', EMAIL_INTERVAL_MS, () => email.run()),
+        every('cleanup', CLEANUP_INTERVAL_MS, () => accounts.removeExpired()),
+      ];
+      return async () => {
+        timers.forEach((timer) => clearInterval(timer));
+        await accountService.settle();
+        await email.run().catch((error: unknown) => logger.error('final email run failed', { error }));
+      };
+    },
+  };
+}

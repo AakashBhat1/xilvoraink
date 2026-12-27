@@ -1,102 +1,109 @@
-import { lazy, useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Route, Routes, useLocation } from 'react-router-dom';
 import { useToast } from './context/ToastContext';
 import { GlobalHeader } from './components/layout/GlobalHeader';
 import { GlobalFooter } from './components/layout/GlobalFooter';
 import { CookieConsent } from './components/layout/CookieConsent';
 import { ScrollProgress } from './components/common/ScrollProgress';
+import { ConnectionStatus } from './components/common/ConnectionStatus';
+import { useSessionSync } from './account/session';
+import { PersonalForm } from './components/account/PersonalForm';
+import { RequireAccount } from './components/account/RequireAccount';
+import { lazyPage } from './utils/lazyPage';
 import { BackToTop } from './components/common/BackToTop';
 import { CatalogueBoundary } from './components/common/CatalogueBoundary';
 import { ToastNotification } from './components/common/ToastNotification';
 
 // Milestone 4 — Core Discovery & Publication Detail Pages
-const HomePage = lazy(() => import('./pages/HomePage'));
-const SearchResultsPage = lazy(() => import('./pages/SearchResultsPage'));
-const SavedLibraryPage = lazy(() => import('./pages/SavedLibraryPage'));
-const JournalsDirectoryPage = lazy(() => import('./pages/JournalsDirectoryPage'));
-const JournalDetailPage = lazy(() => import('./pages/JournalDetailPage'));
-const ArticlesDiscoveryPage = lazy(() => import('./pages/ArticlesDiscoveryPage'));
-const ArticleDetailPage = lazy(() => import('./pages/ArticleDetailPage'));
-const BooksCatalogPage = lazy(() => import('./pages/BooksCatalogPage'));
-const BookDetailPage = lazy(() => import('./pages/BookDetailPage'));
-const ChaptersDirectoryPage = lazy(() => import('./pages/ChaptersDirectoryPage'));
-const ChapterDetailPage = lazy(() => import('./pages/ChapterDetailPage'));
-const SeriesDirectoryPage = lazy(() => import('./pages/SeriesDirectoryPage'));
-const ProceedingsDirectoryPage = lazy(() => import('./pages/ProceedingsDirectoryPage'));
-const ProceedingsDetailPage = lazy(() => import('./pages/ProceedingsDetailPage'));
-const SpecialIssuesPage = lazy(() => import('./pages/SpecialIssuesPage'));
-const SpecialIssueDetailPage = lazy(() => import('./pages/SpecialIssueDetailPage'));
-const CallForPapersPage = lazy(() => import('./pages/CallForPapersPage'));
+const HomePage = lazyPage(() => import('./pages/HomePage'));
+const SearchResultsPage = lazyPage(() => import('./pages/SearchResultsPage'));
+const SavedLibraryPage = lazyPage(() => import('./pages/SavedLibraryPage'));
+const JournalsDirectoryPage = lazyPage(() => import('./pages/JournalsDirectoryPage'));
+const JournalDetailPage = lazyPage(() => import('./pages/JournalDetailPage'));
+const ArticlesDiscoveryPage = lazyPage(() => import('./pages/ArticlesDiscoveryPage'));
+const ArticleDetailPage = lazyPage(() => import('./pages/ArticleDetailPage'));
+const BooksCatalogPage = lazyPage(() => import('./pages/BooksCatalogPage'));
+const BookDetailPage = lazyPage(() => import('./pages/BookDetailPage'));
+const ChaptersDirectoryPage = lazyPage(() => import('./pages/ChaptersDirectoryPage'));
+const ChapterDetailPage = lazyPage(() => import('./pages/ChapterDetailPage'));
+const SeriesDirectoryPage = lazyPage(() => import('./pages/SeriesDirectoryPage'));
+const ProceedingsDirectoryPage = lazyPage(() => import('./pages/ProceedingsDirectoryPage'));
+const ProceedingsDetailPage = lazyPage(() => import('./pages/ProceedingsDetailPage'));
+const SpecialIssuesPage = lazyPage(() => import('./pages/SpecialIssuesPage'));
+const SpecialIssueDetailPage = lazyPage(() => import('./pages/SpecialIssueDetailPage'));
+const CallForPapersPage = lazyPage(() => import('./pages/CallForPapersPage'));
 
 // Milestone 5 — Subject, Author, Editorial, Institutional & Support Pages
-const SubjectsDirectoryPage = lazy(() => import('./pages/SubjectsDirectoryPage'));
-const SubjectDetailPage = lazy(() => import('./pages/SubjectDetailPage'));
-const AuthorsHubPage = lazy(() => import('./pages/AuthorsHubPage'));
-const SubmitManuscriptPage = lazy(() => import('./pages/SubmitManuscriptPage'));
-const AuthorGuidelinesPage = lazy(() => import('./pages/AuthorGuidelinesPage'));
-const OpenAccessPage = lazy(() => import('./pages/OpenAccessPage'));
-const PublicationEthicsPage = lazy(() => import('./pages/PublicationEthicsPage'));
-const PeerReviewPage = lazy(() => import('./pages/PeerReviewPage'));
-const ApcPage = lazy(() => import('./pages/ApcPage'));
-const EditorialBoardPage = lazy(() => import('./pages/EditorialBoardPage'));
-const AuthorProfilePage = lazy(() => import('./pages/AuthorProfilePage'));
-const EditorsPortalPage = lazy(() => import('./pages/EditorsPortalPage'));
-const ReviewersPortalPage = lazy(() => import('./pages/ReviewersPortalPage'));
-const LibrariansHubPage = lazy(() => import('./pages/LibrariansHubPage'));
-const InstitutionsPage = lazy(() => import('./pages/InstitutionsPage'));
-const SignInPage = lazy(() => import('./pages/SignInPage'));
-const AccountPage = lazy(() => import('./pages/AccountPage'));
-const CartPage = lazy(() => import('./pages/CartPage'));
-const CheckoutPage = lazy(() => import('./pages/CheckoutPage'));
-const OrderConfirmationPage = lazy(() => import('./pages/OrderConfirmationPage'));
-const AboutPage = lazy(() => import('./pages/AboutPage'));
-const ContactPage = lazy(() => import('./pages/ContactPage'));
-const NewsPage = lazy(() => import('./pages/NewsPage'));
-const NewsDetailPage = lazy(() => import('./pages/NewsDetailPage'));
-const EventsPage = lazy(() => import('./pages/EventsPage'));
-const SupportPolicyPage = lazy(() => import('./pages/SupportPolicyPage'));
-const PolicyDocumentPage = lazy(() => import('./pages/PolicyDocumentPage'));
-const FaqPage = lazy(() => import('./pages/FaqPage'));
-const SitemapPage = lazy(() => import('./pages/SitemapPage'));
-const JournalIssuesPage = lazy(() => import('./pages/JournalIssuesPage'));
-const JournalEditorialBoardPage = lazy(() => import('./pages/JournalEditorialBoardPage'));
-const ArticlePdfPage = lazy(() => import('./pages/ArticlePdfPage'));
-const CollectionsPage = lazy(() => import('./pages/CollectionsPage'));
-const AuthorSubmissionsPage = lazy(() => import('./pages/AuthorSubmissionsPage'));
-const PublishWithUsPage = lazy(() => import('./pages/proposals/PublishWithUsPage'));
-const BookPublishingLandingPage = lazy(() =>
+const SubjectsDirectoryPage = lazyPage(() => import('./pages/SubjectsDirectoryPage'));
+const SubjectDetailPage = lazyPage(() => import('./pages/SubjectDetailPage'));
+const AuthorsHubPage = lazyPage(() => import('./pages/AuthorsHubPage'));
+const SubmitManuscriptPage = lazyPage(() => import('./pages/SubmitManuscriptPage'));
+const AuthorGuidelinesPage = lazyPage(() => import('./pages/AuthorGuidelinesPage'));
+const OpenAccessPage = lazyPage(() => import('./pages/OpenAccessPage'));
+const PublicationEthicsPage = lazyPage(() => import('./pages/PublicationEthicsPage'));
+const PeerReviewPage = lazyPage(() => import('./pages/PeerReviewPage'));
+const ApcPage = lazyPage(() => import('./pages/ApcPage'));
+const EditorialBoardPage = lazyPage(() => import('./pages/EditorialBoardPage'));
+const AuthorProfilePage = lazyPage(() => import('./pages/AuthorProfilePage'));
+const EditorsPortalPage = lazyPage(() => import('./pages/EditorsPortalPage'));
+const ReviewersPortalPage = lazyPage(() => import('./pages/ReviewersPortalPage'));
+const LibrariansHubPage = lazyPage(() => import('./pages/LibrariansHubPage'));
+const InstitutionsPage = lazyPage(() => import('./pages/InstitutionsPage'));
+const SignInPage = lazyPage(() => import('./pages/SignInPage'));
+const VerifyEmailPage = lazyPage(() => import('./pages/VerifyEmailPage'));
+const ResetPasswordPage = lazyPage(() => import('./pages/ResetPasswordPage'));
+const AccountPage = lazyPage(() => import('./pages/AccountPage'));
+const CartPage = lazyPage(() => import('./pages/CartPage'));
+const CheckoutPage = lazyPage(() => import('./pages/CheckoutPage'));
+const OrderConfirmationPage = lazyPage(() => import('./pages/OrderConfirmationPage'));
+const AboutPage = lazyPage(() => import('./pages/AboutPage'));
+const ContactPage = lazyPage(() => import('./pages/ContactPage'));
+const NewsPage = lazyPage(() => import('./pages/NewsPage'));
+const NewsDetailPage = lazyPage(() => import('./pages/NewsDetailPage'));
+const EventsPage = lazyPage(() => import('./pages/EventsPage'));
+const SupportPolicyPage = lazyPage(() => import('./pages/SupportPolicyPage'));
+const PolicyDocumentPage = lazyPage(() => import('./pages/PolicyDocumentPage'));
+const FaqPage = lazyPage(() => import('./pages/FaqPage'));
+const SitemapPage = lazyPage(() => import('./pages/SitemapPage'));
+const JournalIssuesPage = lazyPage(() => import('./pages/JournalIssuesPage'));
+const JournalEditorialBoardPage = lazyPage(() => import('./pages/JournalEditorialBoardPage'));
+const ArticlePdfPage = lazyPage(() => import('./pages/ArticlePdfPage'));
+const CollectionsPage = lazyPage(() => import('./pages/CollectionsPage'));
+const AuthorSubmissionsPage = lazyPage(() => import('./pages/AuthorSubmissionsPage'));
+const PublishWithUsPage = lazyPage(() => import('./pages/proposals/PublishWithUsPage'));
+const BookPublishingLandingPage = lazyPage(() =>
   import('./pages/proposals/CategoryPublishingLandingPage').then((m) => ({
     default: m.BookPublishingLandingPage,
   })),
 );
-const JournalPublishingLandingPage = lazy(() =>
+const JournalPublishingLandingPage = lazyPage(() =>
   import('./pages/proposals/CategoryPublishingLandingPage').then((m) => ({
     default: m.JournalPublishingLandingPage,
   })),
 );
-const ConferencePublishingLandingPage = lazy(() =>
+const ConferencePublishingLandingPage = lazyPage(() =>
   import('./pages/proposals/CategoryPublishingLandingPage').then((m) => ({
     default: m.ConferencePublishingLandingPage,
   })),
 );
-const ProposalGuidelinesHubPage = lazy(() => import('./pages/proposals/ProposalGuidelinesHubPage'));
-const CategoryGuidelineCenterPage = lazy(() => import('./pages/proposals/CategoryGuidelineCenterPage'));
-const SubmitProposalHubPage = lazy(() => import('./pages/proposals/SubmitProposalHubPage'));
-const BookProposalPage = lazy(() =>
+const ProposalGuidelinesHubPage = lazyPage(() => import('./pages/proposals/ProposalGuidelinesHubPage'));
+const CategoryGuidelineCenterPage = lazyPage(() => import('./pages/proposals/CategoryGuidelineCenterPage'));
+const SubmitProposalHubPage = lazyPage(() => import('./pages/proposals/SubmitProposalHubPage'));
+const BookProposalPage = lazyPage(() =>
   import('./pages/proposals/ProposalWizardPages').then((m) => ({ default: m.BookProposalPage })),
 );
-const JournalProposalPage = lazy(() =>
+const JournalProposalPage = lazyPage(() =>
   import('./pages/proposals/ProposalWizardPages').then((m) => ({ default: m.JournalProposalPage })),
 );
-const ConferenceProposalPage = lazy(() =>
+const ConferenceProposalPage = lazyPage(() =>
   import('./pages/proposals/ProposalWizardPages').then((m) => ({
     default: m.ConferenceProposalPage,
   })),
 );
-const ProposalTrackingPage = lazy(() => import('./pages/proposals/ProposalTrackingPage'));
-const ProposalFaqPage = lazy(() => import('./pages/proposals/ProposalFaqPage'));
-const AdminProposalsPage = lazy(() => import('./pages/proposals/AdminProposalsPage'));
-const NotFoundPage = lazy(() => import('./pages/NotFoundPage'));
+const ProposalTrackingPage = lazyPage(() => import('./pages/proposals/ProposalTrackingPage'));
+const ProposalFaqPage = lazyPage(() => import('./pages/proposals/ProposalFaqPage'));
+const AdminProposalsPage = lazyPage(() => import('./pages/proposals/AdminProposalsPage'));
+const NotFoundPage = lazyPage(() => import('./pages/NotFoundPage'));
 
 function ScrollToTop() {
   const { pathname, hash } = useLocation();
@@ -144,10 +151,12 @@ function ScrollToTop() {
 export function App() {
   const { toasts, dismissToast } = useToast();
   const [cookieModalOpen, setCookieModalOpen] = useState(false);
+  useSessionSync();
 
   return (
     <div className="flex min-h-screen flex-col bg-page text-ink">
       <ScrollToTop />
+      <ConnectionStatus />
       <ScrollProgress />
       <GlobalHeader />
 
@@ -210,7 +219,7 @@ export function App() {
               path="/authors/guidelines"
               element={<AuthorGuidelinesPage />}
             />
-            <Route path="/submit" element={<SubmitManuscriptPage />} />
+            <Route path="/submit" element={<PersonalForm><SubmitManuscriptPage /></PersonalForm>} />
             <Route path="/open-access" element={<OpenAccessPage />} />
             <Route
               path="/publication-ethics"
@@ -236,12 +245,27 @@ export function App() {
               path="/register"
               element={<SignInPage defaultMode="register" />}
             />
+            <Route path="/verify-email" element={<VerifyEmailPage />} />
+            <Route path="/reset-password" element={<ResetPasswordPage />} />
             <Route path="/account" element={<AccountPage />} />
             <Route path="/cart" element={<CartPage />} />
-            <Route path="/checkout" element={<CheckoutPage />} />
+            <Route
+              path="/checkout"
+              element={
+                <RequireAccount>
+                  <PersonalForm>
+                    <CheckoutPage />
+                  </PersonalForm>
+                </RequireAccount>
+              }
+            />
             <Route
               path="/order-confirmation/:id"
-              element={<OrderConfirmationPage />}
+              element={
+                <RequireAccount>
+                  <OrderConfirmationPage />
+                </RequireAccount>
+              }
             />
 
             {/* H. Institutional, News, Policies, FAQ & Legal Pages */}
@@ -316,13 +340,20 @@ export function App() {
               element={<CategoryGuidelineCenterPage guidelineKey="conference-proceedings" />}
             />
             <Route path="/submit-proposal" element={<SubmitProposalHubPage />} />
-            <Route path="/submit-proposal/book" element={<BookProposalPage />} />
-            <Route path="/submit-proposal/journal" element={<JournalProposalPage />} />
-            <Route path="/submit-proposal/conference" element={<ConferenceProposalPage />} />
+            <Route path="/submit-proposal/book" element={<PersonalForm><BookProposalPage /></PersonalForm>} />
+            <Route path="/submit-proposal/journal" element={<PersonalForm><JournalProposalPage /></PersonalForm>} />
+            <Route path="/submit-proposal/conference" element={<PersonalForm><ConferenceProposalPage /></PersonalForm>} />
             <Route path="/proposal-tracking" element={<ProposalTrackingPage />} />
             <Route path="/proposal-tracking/:proposalId" element={<ProposalTrackingPage />} />
             <Route path="/proposal-faq" element={<ProposalFaqPage />} />
-            <Route path="/admin/proposals" element={<AdminProposalsPage />} />
+            <Route
+              path="/admin/proposals"
+              element={
+                <RequireAccount staff>
+                  <AdminProposalsPage />
+                </RequireAccount>
+              }
+            />
 
             {/* Explicit 404 & Catch-all */}
             <Route path="/404" element={<NotFoundPage />} />

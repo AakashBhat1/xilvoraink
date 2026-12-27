@@ -10,6 +10,7 @@ import {
   ShoppingCart,
 } from 'lucide-react';
 import { useCatalogueRecord, useCatalogues } from '../api/catalogue';
+import { useLibrary } from '../context/LibraryContext';
 import { usePublishingStore } from '../store/usePublishingStore';
 import { useToast } from '../context/ToastContext';
 import { usePageSeo } from '../utils/seo';
@@ -32,7 +33,7 @@ export function BookDetailPage() {
 
   const { showToast } = useToast();
   const addToCart = usePublishingStore((s) => s.addToCart);
-  const recordView = usePublishingStore((s) => s.recordView);
+  const { recordView } = useLibrary();
 
   const [selectedFormatIdx, setSelectedFormatIdx] = useState(0);
   const [lookInsideOpen, setLookInsideOpen] = useState(false);

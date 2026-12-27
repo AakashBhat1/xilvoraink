@@ -6,6 +6,7 @@ import { MotionConfig } from 'framer-motion';
 import { createQueryClient } from './api/queryClient';
 import { ToastProvider } from './context/ToastContext';
 import { LibraryProvider } from './context/LibraryContext';
+import { RootErrorBoundary } from './components/common/RootErrorBoundary';
 import { App } from './App';
 import './index.css';
 
@@ -19,6 +20,7 @@ const queryClient = createQueryClient();
 
 createRoot(rootElement).render(
   <StrictMode>
+    <RootErrorBoundary>
     <QueryClientProvider client={queryClient}>
       <MotionConfig reducedMotion="user">
         <BrowserRouter basename={import.meta.env.BASE_URL}>
@@ -30,5 +32,6 @@ createRoot(rootElement).render(
         </BrowserRouter>
       </MotionConfig>
     </QueryClientProvider>
+    </RootErrorBoundary>
   </StrictMode>,
 );

@@ -111,6 +111,7 @@ export function ProceedingsDetailPage() {
       year: proceedings.year,
       sampleDoi: proceedings.sampleDoi,
     });
+    if (nextState === undefined) return;
     showToast({
       title: nextState ? 'Saved to Reading List' : 'Removed from Reading List',
       message: proceedings.title,

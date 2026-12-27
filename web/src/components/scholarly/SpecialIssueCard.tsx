@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import { Calendar, FileUp } from 'lucide-react';
 import type { SpecialIssue } from '../../types/publishing';
+import { formatDeadline } from '../../utils/dates';
 
 export interface SpecialIssueCardProps {
   specialIssue: SpecialIssue;
@@ -34,7 +35,7 @@ export function SpecialIssueCard({ specialIssue }: SpecialIssueCardProps) {
 
           <span className="inline-flex items-center gap-1 text-xs font-medium text-muted">
             <Calendar className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
-            <span>Deadline: {specialIssue.submissionDeadline}</span>
+            <span>Deadline: {formatDeadline(specialIssue.submissionDeadline)}</span>
           </span>
         </div>
 

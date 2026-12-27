@@ -3,6 +3,7 @@ import type { AddressInfo } from 'node:net';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { serve, type ServerType } from '@hono/node-server';
+import { createAccounts, createEmailSender } from './accounts';
 import { createApp } from './app';
 import { createDbClient, type Sql } from './db/client';
 import { loadEnv, resolveWebDistDir, type Env } from './env';
@@ -57,6 +58,20 @@ export async function startServer(
   });
   const pageMetaService = createPageMetaService({ catalogue: catalogueService, logger });
 
+  const emailSender = createEmailSender(env);
+  const accounts = createAccounts(sql, {
+    sessionSecret: env.SESSION_SECRET,
+    publicOrigin: env.PUBLIC_ORIGIN,
+    logger,
+    emailSender,
+    registrationOpen: emailSender !== undefined || env.NODE_ENV !== 'production',
+  });
+  if (!emailSender) {
+    logger.warn('email is not configured: messages stay in the outbox', {
+      registrationOpen: env.NODE_ENV !== 'production',
+    });
+  }
+
   const listenPort = options.portOverride ?? env.PORT;
   const app = createApp({
     healthService,
@@ -65,6 +80,7 @@ export async function startServer(
       catalogueRepository,
       publicOrigin: env.PUBLIC_ORIGIN,
     }),
+    accountRoutes: accounts.routes,
     headMetaResolver: (requestPath) => pageMetaService.resolve(requestPath),
     publicOrigin: env.PUBLIC_ORIGIN,
     nodeEnv: env.NODE_ENV,
@@ -89,6 +105,7 @@ export async function startServer(
           webDistDir: webDistDir ?? null,
         });
 
+        const stopJobs = accounts.startJobs();
         const close = async (): Promise<void> => {
           await new Promise<void>((closeResolve, closeReject) => {
             server.close((closeErr) => {
@@ -99,6 +116,7 @@ export async function startServer(
               closeResolve();
             });
           });
+          await stopJobs();
           await sql.end({ timeout: 5 });
         };
 

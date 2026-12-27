@@ -1,6 +1,7 @@
 import { Link, useParams } from 'react-router-dom';
 import { Calendar, FileUp, FolderOpen, Layers, Sparkles } from 'lucide-react';
 import { findBySlug, useCatalogues } from '../api/catalogue';
+import { formatDeadline } from '../utils/dates';
 import { usePageSeo } from '../utils/seo';
 import { PageHeader } from '../components/common/PageHeader';
 import { SectionHeading } from '../components/common/SectionHeading';
@@ -320,7 +321,7 @@ export function SubjectDetailPage() {
                           {cfp.urgency}
                         </span>
                         <span className="text-xs font-medium text-muted">
-                          Deadline: {cfp.deadline}
+                          Deadline: {formatDeadline(cfp.deadline)}
                         </span>
                       </div>
                       <h4 className="mt-2 font-editorial text-base font-medium text-ink">
@@ -337,16 +338,18 @@ export function SubjectDetailPage() {
                       </p>
                       <p className="mt-2 text-sm text-charcoal">{cfp.summary}</p>
                       <div className="mt-4 flex flex-wrap gap-2">
-                        <Link
-                          to={
-                            cfp.specialIssueSlug
-                              ? `/submit?journal=${cfp.journalSlug}&specialIssue=${cfp.specialIssueSlug}`
-                              : `/submit?journal=${cfp.journalSlug}`
-                          }
-                          className="inline-flex min-h-[44px] items-center rounded-full bg-lime px-4 py-2 text-xs font-medium text-ink hover:bg-lime-hover"
-                        >
-                          Submit Manuscript (Demo)
-                        </Link>
+                        {cfp.urgency !== 'Closed' && (
+                          <Link
+                            to={
+                              cfp.specialIssueSlug
+                                ? `/submit?journal=${cfp.journalSlug}&specialIssue=${cfp.specialIssueSlug}`
+                                : `/submit?journal=${cfp.journalSlug}`
+                            }
+                            className="inline-flex min-h-[44px] items-center rounded-full bg-lime px-4 py-2 text-xs font-medium text-ink hover:bg-lime-hover"
+                          >
+                            Submit Manuscript (Demo)
+                          </Link>
+                        )}
                         <Link
                           to="/call-for-papers"
                           className="inline-flex min-h-[44px] items-center rounded-full border border-border px-4 py-2 text-xs font-medium text-ink hover:border-ink hover:bg-surface"

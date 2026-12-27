@@ -1,6 +1,8 @@
 import { QueryErrorResetBoundary } from '@tanstack/react-query';
 import { Component, Suspense, type ErrorInfo, type ReactNode } from 'react';
 import { useLocation } from 'react-router-dom';
+import { ApiError, ApiTimeoutError } from '../../api/client';
+import { PageLoadError, retryFailedPages } from '../../utils/lazyPage';
 import { ErrorState } from './ErrorState';
 import { LoadingSkeleton } from './LoadingSkeleton';
 
@@ -15,6 +17,28 @@ interface PageErrorBoundaryState {
   error: Error | null;
 }
 
+function describePageError(error: Error): { title: string; message: string } {
+  if (!navigator.onLine) {
+    return {
+      title: 'You are offline',
+      message: 'This page will open by itself when you are connected again.',
+    };
+  }
+  if (error instanceof PageLoadError) {
+    return {
+      title: 'This page could not be downloaded',
+      message: 'Check your connection and try again. If it keeps failing, reload the page.',
+    };
+  }
+  if (error instanceof ApiError || error instanceof ApiTimeoutError || error instanceof TypeError) {
+    return {
+      title: 'This page could not be loaded',
+      message: 'The publishing catalogue is not responding right now. Please try again.',
+    };
+  }
+  return { title: 'Something went wrong on this page', message: 'Please try again.' };
+}
+
 class PageErrorBoundary extends Component<PageErrorBoundaryProps, PageErrorBoundaryState> {
   state: PageErrorBoundaryState = { error: null };
 
@@ -26,6 +50,18 @@ class PageErrorBoundary extends Component<PageErrorBoundaryProps, PageErrorBound
     console.error('Page failed to render', error, info.componentStack);
   }
 
+  componentDidMount() {
+    window.addEventListener('online', this.resetAfterError);
+  }
+
+  componentWillUnmount() {
+    window.removeEventListener('online', this.resetAfterError);
+  }
+
+  resetAfterError = () => {
+    if (this.state.error) this.reset();
+  };
+
   componentDidUpdate(previous: PageErrorBoundaryProps) {
     if (this.state.error && previous.resetKey !== this.props.resetKey) {
       this.reset();
@@ -33,6 +69,7 @@ class PageErrorBoundary extends Component<PageErrorBoundaryProps, PageErrorBound
   }
 
   reset = () => {
+    retryFailedPages();
     this.props.onReset();
     this.setState({ error: null });
   };
@@ -41,11 +78,7 @@ class PageErrorBoundary extends Component<PageErrorBoundaryProps, PageErrorBound
     if (this.state.error) {
       return (
         <div className="px-4">
-          <ErrorState
-            title="This page could not be loaded"
-            message="The publishing catalogue is not responding right now. Check your connection and try again."
-            onRetry={this.reset}
-          />
+          <ErrorState {...describePageError(this.state.error)} onRetry={this.reset} />
         </div>
       );
     }

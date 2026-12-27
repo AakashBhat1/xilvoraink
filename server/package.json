@@ -9,6 +9,8 @@
     "start": "node dist/index.js",
     "migrate": "tsx src/cli/migrate.ts",
     "seed": "tsx src/cli/seed.ts",
+    "staff": "tsx src/cli/staff.ts",
+    "mail": "tsx src/cli/mail.ts",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:coverage": "vitest run --coverage"
@@ -18,6 +20,7 @@
     "@hono/zod-validator": "^0.9.1",
     "@xilvoraink/contracts": "workspace:*",
     "hono": "^5.0.2",
+    "otpauth": "^9.6.0",
     "postgres": "^4.3.0",
     "zod": "^4.6.7"
   },

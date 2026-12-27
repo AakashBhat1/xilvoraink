@@ -44,9 +44,11 @@ export function registerSpaHandler(
     );
   }
 
-  app.all('/assets/*', (c) =>
-    fail(c, 404, 'NOT_FOUND', 'Static asset not found.'),
-  );
+  app.all('/assets/*', (c) => {
+    // A cached refusal would outlive the deploy that brings the file back.
+    c.header('Cache-Control', 'no-store');
+    return fail(c, 404, 'NOT_FOUND', 'Static asset not found.');
+  });
 
   const indexHtmlPath = webDistDir
     ? path.join(webDistDir, 'index.html')

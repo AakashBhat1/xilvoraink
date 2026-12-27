@@ -120,9 +120,9 @@ export const SUPPORT_PAGES: Record<SupportPageKey, SupportPageData> = {
       },
       {
         id: 'saved-and-demo-state',
-        heading: 'Bookmarks, Reading Preferences & Local Browser Storage',
+        heading: 'Saved Publications & Reading Preferences',
         paragraphs: [
-          'Clicking Save on any publication card or detail view stores that reference in your browser’s LocalStorage so you can review it later on the Saved Reading List (/saved).',
+          'Choose Save on any publication to find it again on the Saved Reading List (/saved). When you are signed in, the list is kept in your account and appears on every device. Without an account it stays in this browser.',
           'Article detail pages include A / A+ text scaling and a dyslexia-friendly spacing toggle, as well as a floating Table of Contents outline on desktop viewports.',
         ],
       },
@@ -130,7 +130,7 @@ export const SUPPORT_PAGES: Record<SupportPageKey, SupportPageData> = {
         id: 'demo-boundaries',
         heading: 'Understanding Frontend Demonstration Mode',
         paragraphs: [
-          'All forms (Manuscript Submission, Contact, Newsletter, Institutional Trial Inquiry, Sign In, and Book Cart) validate inputs and display immediate client-side confirmation previews without sending data to a backend server.',
+          'Accounts and saved publications are real. Manuscript Submission, Contact, Newsletter, Institutional Trial Inquiry and Book Checkout are still previews: they check what you enter but do not send it to us yet.',
         ],
       },
     ],
@@ -145,7 +145,7 @@ export const SUPPORT_PAGES: Record<SupportPageKey, SupportPageData> = {
         id: 'help-faq-2',
         title: 'Where is my Saved Reading List or Demo Cart stored?',
         content:
-          'Saved publications, recent viewing history, search history, cookie preferences, and demo cart items are stored locally in your own browser via LocalStorage and can be cleared anytime.',
+          'When you are signed in, saved publications and recently viewed items are kept in your account. Your cart, searches and cookie choice stay in this browser.',
       },
       {
         id: 'help-faq-3',
@@ -203,39 +203,45 @@ export const SUPPORT_PAGES: Record<SupportPageKey, SupportPageData> = {
     key: 'privacy-policy',
     path: '/privacy-policy',
     eyebrow: 'Legal & Data Governance',
-    title: 'Privacy Policy (Client-Side Demonstration)',
-    subtitle:
-      'How Xilvora Ink handles browser storage locally with zero server telemetry or third-party tracking.',
+    title: 'Privacy Policy',
+    subtitle: 'What Xilvora Ink stores about you, where it is kept and how you control it.',
     metaDescription:
-      'Privacy policy detailing strictly local browser storage and zero external server transmission on the Xilvora Ink demonstration platform.',
+      'What Xilvora Ink stores about account holders and visitors, and how to control it.',
     sections: [
       {
-        id: 'zero-server-collection',
-        heading: '1. Strictly Client-Side Architecture',
+        id: 'what-we-store',
+        heading: '1. What We Store When You Have an Account',
         paragraphs: [
-          'Xilvora Ink operates entirely in your browser as a frontend scholarly publishing demonstration. Form entries submitted through Manuscript Submission, Contact Us, Newsletter Signup, Institutional Trial Inquiry, or Demo Sign-In are NOT transmitted to any external server or database.',
-          'We do not run third-party advertising trackers, cross-site profiling scripts, or external analytics telemetry.',
+          'If you create an account, these details are stored on our server:',
+        ],
+        bullets: [
+          'Your name, email address, institution, ORCID iD and what you say you do.',
+          'Your password, only in a scrambled form that cannot be turned back into the password.',
+          'Publications you save and up to 15 you viewed recently.',
+          'Devices you are signed in on: browser type, network (IP) address and time of last use.',
+          'A security log of changes such as a new password.',
         ],
       },
       {
-        id: 'local-storage-keys',
-        heading: '2. Data Stored Locally in Your Browser',
+        id: 'without-account',
+        heading: '2. What Stays in Your Browser',
         paragraphs: [
-          'To provide interactive continuity across page reloads, Xilvora Ink stores only the following demonstration keys in your browser’s LocalStorage:',
+          'Without an account, saved publications, recently viewed items, searches and your cart stay in this browser. Signing in does not add them to your account unless you agree.',
+          'These always stay in your browser and are removed when you sign out: your cart, recent searches, and drafts and test submissions of manuscripts and proposals. Book orders, manuscript submissions, proposals, contact messages and newsletter sign-ups are not sent to us yet.',
         ],
-        bullets: [
-          'cookiePreferences — Your consent choices for Essential, Analytics (Demo), and Personalization (Demo) toggles.',
-          'savedArticles — Publications you explicitly bookmark for your Saved Reading List (/saved).',
-          'recentlyViewed — Up to 15 recently visited demonstration catalog items.',
-          'searchHistory — Up to 10 recent search queries for autocomplete convenience.',
-          'demoCart & demoAccount — Sample book cart quantities and signed-in demonstration profile state.',
+      },
+      {
+        id: 'services',
+        heading: '3. Services We Use',
+        paragraphs: [
+          'Pages reach you through Cloudflare, which sees your network address. Fonts are loaded from Google. An email delivery service receives your address and the text of the emails we send you about your account. We do not use advertising or analytics trackers.',
         ],
       },
       {
         id: 'your-control',
-        heading: '3. Managing or Deleting Your Local Data',
+        heading: '4. Your Choices',
         paragraphs: [
-          'You may clear Saved publications and Search History directly from /saved, sign out from /sign-in, update preferences on /cookie-policy, or clear site data in your browser settings at any time.',
+          'On the Account page you can change your details, sign out other devices and remove saved publications. Signing out removes your personal details from the browser you used.',
         ],
       },
     ],
@@ -334,19 +340,19 @@ export const SUPPORT_PAGES: Record<SupportPageKey, SupportPageData> = {
         id: 'how-used',
         heading: 'How Xilvora Ink Uses Local Browser Storage',
         paragraphs: [
-          'Rather than setting cross-site third-party tracking cookies, Xilvora Ink uses lightweight local browser storage strictly to remember your consent state, saved reading list, search history, and demonstration cart.',
+          'When you sign in, we set one cookie that keeps you signed in, and a second one for up to 5 minutes if you use two-factor sign-in. Your cookie choice, cart, searches and, without an account, your saved list are kept in browser storage. We set no advertising or tracking cookies.',
         ],
       },
       {
         id: 'categories',
         heading: 'Preference Categories',
         paragraphs: [
-          'You can customize optional demonstration preferences at any time using the Cookie Preferences modal:',
+          'You can change your choices at any time using the Cookie Preferences modal:',
         ],
         bullets: [
-          'Essential Storage (Always Active) — Preserves your consent selection, saved bookmarks, and demo cart continuity.',
-          'Analytics (Demo Toggle) — Simulates user consent for aggregate catalog usage metrics; no external telemetry is sent.',
-          'Personalization (Demo Toggle) — Enables remembering recently viewed items and recent search suggestions in your browser.',
+          'Essential Storage (Always Active) — Keeps you signed in and preserves your cookie choice, saved list and cart.',
+          'Analytics — A preference for the future; no usage data is collected today.',
+          'Personalization — Remembers recently viewed items and recent searches. Turn it off and neither is recorded.',
         ],
       },
     ],

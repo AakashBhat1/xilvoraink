@@ -89,7 +89,14 @@ describe('catalogue API on PostgreSQL 18', () => {
         const withoutCounts = (record: object) => ({ ...record, demoCounts: undefined });
         expect(body.data.map(withoutCounts)).toEqual(seeded.map(withoutCounts));
       } else {
-        expect(body.data).toEqual(seeded);
+        // Whether something is still open depends on today's date; the deadline tests cover that.
+        const computed: Partial<Record<CatalogueResource, object>> = {
+          'calls-for-papers': { urgency: undefined },
+          'special-issues': { status: undefined },
+          events: { registrationOpen: undefined, hasEnded: undefined, endsAt: undefined },
+        };
+        const stored = (record: object) => ({ ...record, ...computed[resource] });
+        expect(body.data.map(stored)).toEqual(seeded.map(stored));
       }
 
       const single = await request(`/api/v1/${resource}/${slugOf(seeded[0]!)}`);
@@ -128,6 +135,58 @@ describe('catalogue API on PostgreSQL 18', () => {
     expect(await response.json()).toMatchObject({ success: false, error: { code: 'NOT_FOUND' } });
     // PostgreSQL cannot store a null character, so no record can have one in its address.
     expect((await request('/api/v1/articles/%00')).status).toBe(404);
+  });
+
+  describe('deadlines', () => {
+    const read = async (route: string): Promise<Record<string, unknown>> =>
+      ((await (await request(`/api/v1/${route}`)).json()) as { data: Record<string, unknown> }).data;
+
+    it('end at 23:59 Anywhere on Earth, whatever the database timezone', async () => {
+      for (const zone of ['UTC', 'Asia/Kolkata', 'Pacific/Honolulu']) {
+        const [row] = await database.sql.begin(async (tx) => {
+          await tx`SELECT set_config('TimeZone', ${zone}, true)`;
+          return tx<{ at: Date }[]>`SELECT deadline_closes_at('2026-08-15') AS at`;
+        });
+        expect(row?.at.toISOString(), zone).toBe('2026-08-16T12:00:00.000Z');
+      }
+    });
+
+    it('close calls and special issues by themselves', async () => {
+      const call = DEMO_CATALOGUE['calls-for-papers'].find((c) => c.urgency !== 'Upcoming')!.slug;
+      const issue = DEMO_CATALOGUE['special-issues'].find((i) => i.status === 'Active')!.slug;
+      const { sql } = database;
+      // Days are counted from the current Anywhere-on-Earth date.
+      const cases: [number, string, string][] = [
+        [-1, 'Closed', 'Closed'],
+        [0, 'Closing Soon', 'Active'],
+        [28, 'Closing Soon', 'Active'],
+        [31, 'Open', 'Active'],
+      ];
+      for (const [days, urgency, status] of cases) {
+        const deadline = sql`(now() AT TIME ZONE 'UTC' - interval '12 hours')::date + ${days}::int`;
+        await sql`UPDATE calls_for_papers SET deadline = ${deadline} WHERE slug = ${call}`;
+        await sql`UPDATE special_issues SET submission_deadline = ${deadline} WHERE slug = ${issue}`;
+        expect((await read(`calls-for-papers/${call}`)).urgency, String(days)).toBe(urgency);
+        expect((await read(`special-issues/${issue}`)).status, String(days)).toBe(status);
+      }
+      expect(await runSeedCli({ envSource, logger })).toBe(0);
+    });
+
+    it('end events, and stop registration when they start', async () => {
+      const { slug } = DEMO_CATALOGUE.events[0]!;
+      const { sql } = database;
+      const cases: [number, number, boolean, boolean][] = [
+        [1, 2, true, false],
+        [-1, 1, false, false],
+        [-2, -1, false, true],
+      ];
+      for (const [start, end, registrationOpen, hasEnded] of cases) {
+        await sql`UPDATE events SET starts_at = now() + make_interval(hours => ${start}),
+          ends_at = now() + make_interval(hours => ${end}) WHERE slug = ${slug}`;
+        expect(await read(`events/${slug}`)).toMatchObject({ registrationOpen, hasEnded });
+      }
+      expect(await runSeedCli({ envSource, logger })).toBe(0);
+    });
   });
 
   it('reports live counts, and hides records that are not published', async () => {

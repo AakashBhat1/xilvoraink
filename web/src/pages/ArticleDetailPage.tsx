@@ -8,6 +8,7 @@ import {
   Quote,
 } from 'lucide-react';
 import { useCatalogueRecord, useCatalogues } from '../api/catalogue';
+import { useLibrary } from '../context/LibraryContext';
 import { usePublishingStore } from '../store/usePublishingStore';
 import { useToast } from '../context/ToastContext';
 import { usePageSeo } from '../utils/seo';
@@ -31,11 +32,8 @@ export function ArticleDetailPage() {
   const article = useCatalogueRecord('articles', slug);
 
   const { showToast } = useToast();
-  const recordView = usePublishingStore((s) => s.recordView);
-  const toggleSaved = usePublishingStore((s) => s.toggleSaved);
-  const isSaved = usePublishingStore((s) =>
-    article ? s.isSaved('article', article.slug) : false,
-  );
+  const { recordView, toggleSaved, isSaved: isItemSaved } = useLibrary();
+  const isSaved = article ? isItemSaved('article', article.slug) : false;
   const readingPrefs = usePublishingStore((s) => s.readingPrefs);
   const setTextSize = usePublishingStore((s) => s.setTextSize);
   const toggleDyslexiaFriendly = usePublishingStore(
@@ -115,6 +113,7 @@ export function ArticleDetailPage() {
       year: article.year,
       sampleDoi: article.sampleDoi,
     });
+    if (saved === undefined) return;
     showToast({
       title: saved ? 'Article Saved' : 'Removed from Saved Library',
       message: article.title,
