@@ -14,6 +14,8 @@ import type { Subject } from '../../types/publishing';
 import { usePublishingStore } from '../../store/usePublishingStore';
 import { GlobalSearch } from '../search/GlobalSearch';
 import { BrandWordmark } from '../common/EditorialMedia';
+import { useAccount } from '../../account/session';
+import { useLibrary } from '../../context/LibraryContext';
 
 export interface MobileNavigationProps {
   isOpen: boolean;
@@ -124,9 +126,9 @@ export function MobileNavigation({
   const [openSections, setOpenSections] = useState<string[]>(['journals']);
   const location = useLocation();
   const prevPathRef = useRef(`${location.pathname}${location.search}`);
-  const savedArticles = usePublishingStore((s) => s.savedArticles);
+  const { savedArticles } = useLibrary();
   const demoCart = usePublishingStore((s) => s.demoCart);
-  const demoAccount = usePublishingStore((s) => s.demoAccount);
+  const { account } = useAccount();
   const titleId = useId();
   const baseId = useId();
 
@@ -225,14 +227,14 @@ export function MobileNavigation({
                 <span>Submit Manuscript</span>
               </Link>
               <Link
-                to={demoAccount?.isSignedIn ? '/account' : '/login'}
+                to={account ? '/account' : '/login'}
                 onClick={onClose}
                 className="inline-flex min-h-[40px] items-center justify-center gap-1.5 rounded-full border border-ink px-3 text-xs font-bold text-ink hover:bg-surface"
               >
-                {demoAccount?.isSignedIn ? (
+                {account ? (
                   <>
                     <UserCheck className="h-4 w-4 text-olive" aria-hidden="true" />
-                    <span className="truncate">{demoAccount.name}</span>
+                    <span className="truncate">{account.name}</span>
                   </>
                 ) : (
                   <>

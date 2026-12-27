@@ -240,6 +240,9 @@ importers:
       hono:
         specifier: ^5.0.2
         version: 5.0.5
+      otpauth:
+        specifier: ^9.6.0
+        version: 9.6.0
       postgres:
         specifier: ^4.3.0
         version: 4.3.0
@@ -264,7 +267,7 @@ importers:
         version: 5.9.3
       vitest:
         specifier: ^5.1.2
-        version: 5.1.2(@types/node@24.19.5)(@vitest/coverage-v8@5.1.2)(jsdom@31.3.0)(vite@6.4.6(@types/node@24.19.5)(jiti@1.21.7)(tsx@4.23.16))
+        version: 5.1.2(@types/node@24.19.5)(@vitest/coverage-v8@5.1.2)(jsdom@31.3.0(@noble/hashes@2.4.0))(vite@6.4.6(@types/node@24.19.5)(jiti@1.21.7)(tsx@4.23.16))
 
   web:
     dependencies:
@@ -283,6 +286,9 @@ importers:
       lucide-react:
         specifier: ^0.468.0
         version: 0.468.0(react@18.3.1)
+      qrcode.react:
+        specifier: ^4.2.0
+        version: 4.2.0(react@18.3.1)
       react:
         specifier: ^18.3.1
         version: 18.3.1
@@ -331,7 +337,7 @@ importers:
         version: 10.7.1(postcss@8.5.35)
       jsdom:
         specifier: ^31.3.0
-        version: 31.3.0
+        version: 31.3.0(@noble/hashes@2.4.0)
       postcss:
         specifier: ^8.4.49
         version: 8.5.35
@@ -346,7 +352,7 @@ importers:
         version: 6.4.6(@types/node@26.6.12)(jiti@1.21.7)(tsx@4.23.16)
       vitest:
         specifier: ^5.1.2
-        version: 5.1.2(@types/node@26.6.12)(@vitest/coverage-v8@5.1.2)(jsdom@31.3.0)(vite@6.4.6(@types/node@26.6.12)(jiti@1.21.7)(tsx@4.23.16))
+        version: 5.1.2(@types/node@26.6.12)(@vitest/coverage-v8@5.1.2)(jsdom@31.3.0(@noble/hashes@2.4.0))(vite@6.4.6(@types/node@26.6.12)(jiti@1.21.7)(tsx@4.23.16))
 
 packages:
 
@@ -948,6 +954,10 @@ packages:
 
   '@keyv/serialize@1.1.1':
     resolution: {integrity: sha512-dXn3FZhPv0US+7dtJsIi2R+c7qWYiReoEh5zUntWCf4oSpMNib8FDhSoed6m3QyZdx5hK7iLFkYk3rNxwt8vTA==}
+
+  '@noble/hashes@2.4.0':
+    resolution: {integrity: sha512-X5XaVWZIBCT7HHZGm5I7ZQXDwLG+bGXuSrMQAW+7Zvl87h1kmc1ZB1VSRJcpUfoUrGQp4Fkoxm5kZ+Ms+aW+eA==}
+    engines: {node: '>= 20.19.0'}
 
   '@nodelib/fs.scandir@2.1.5':
     resolution: {integrity: sha512-vq24Bq3ym5HEQm2NKCr3yXDwjc7vTsEThRDnkp2DK9p1uqLR+DHurm/NOTo0KG7HYHU7eppKZj3MyqYuMBf62g==}
@@ -1963,6 +1973,9 @@ packages:
     resolution: {integrity: sha512-6IpQ7mKUxRcZNLIObR0hz7lxsapSSIYNZJwXPGeF0mTVqGKFIXj1DQcMoT22S3ROcLyY/rz0PWaWZ9ayWmad9g==}
     engines: {node: '>= 0.8.0'}
 
+  otpauth@9.6.0:
+    resolution: {integrity: sha512-qQXHTxcXohDhQjF1ZEbUVEpTIssFL2rd+2kHfw/McIVCbTLD6qAsbTCQxpXRLyeyUw6Ipjpykw4dWZL/zfIVqA==}
+
   p-limit@3.1.0:
     resolution: {integrity: sha512-TYOanM3wGwNGsZN2cVTYPArw454xnXj5qmWF1bEoAc4+cU/ol7GVh7odevjp1FNHduHc3KZMcFduxU5Xc6uJRQ==}
     engines: {node: '>=10'}
@@ -2084,6 +2097,11 @@ packages:
   qified@0.13.4:
     resolution: {integrity: sha512-LaDq8WI96p84Ep/TLtUevOKqrf5SNG1F/tGWIqNvWXpJVUoxED4BFYEs0aPxqDGTkHhp8flRhVzIEiO7F9GOPA==}
     engines: {node: '>=22'}
+
+  qrcode.react@4.2.0:
+    resolution: {integrity: sha512-QpgqWi8rD9DsS9EP3z7BT+5lY5SFhsqGjpgW5DY/i3mK4M9DTBNz3ErMi8BWYEfI3L0d8GIbGmcdFAS1uIRGjA==}
+    peerDependencies:
+      react: ^16.8.0 || ^17.0.0 || ^18.0.0 || ^19.0.0
 
   queue-microtask@1.2.3:
     resolution: {integrity: sha512-NuaNSa6flKT5JaSYQzJok04JzTL1CA6aGhv5rfLW3PgqA+M2ChpZQnAC8h8i4ZFkBS8X5RqkDBHA7r4hej3K9A==}
@@ -2841,6 +2859,10 @@ snapshots:
 
   '@exodus/bytes@1.16.0': {}
 
+  '@exodus/bytes@1.16.0(@noble/hashes@2.4.0)':
+    optionalDependencies:
+      '@noble/hashes': 2.4.0
+
   '@hono/node-server@2.2.0(hono@5.0.5)':
     dependencies:
       hono: 5.0.5
@@ -2902,6 +2924,8 @@ snapshots:
       keyv: 5.6.0
 
   '@keyv/serialize@1.1.1': {}
+
+  '@noble/hashes@2.4.0': {}
 
   '@nodelib/fs.scandir@2.1.5':
     dependencies:
@@ -3046,7 +3070,7 @@ snapshots:
       picocolors: 1.1.1
       redent: 3.0.0
     optionalDependencies:
-      vitest: 5.1.2(@types/node@26.6.12)(@vitest/coverage-v8@5.1.2)(jsdom@31.3.0)(vite@6.4.6(@types/node@26.6.12)(jiti@1.21.7)(tsx@4.23.16))
+      vitest: 5.1.2(@types/node@26.6.12)(@vitest/coverage-v8@5.1.2)(jsdom@31.3.0(@noble/hashes@2.4.0))(vite@6.4.6(@types/node@26.6.12)(jiti@1.21.7)(tsx@4.23.16))
     transitivePeerDependencies:
       - '@types/node'
       - '@vitest/coverage-v8'
@@ -3264,7 +3288,7 @@ snapshots:
       obug: 3.0.0
       std-env: 4.3.0
       tinyrainbow: 3.2.1
-      vitest: 5.1.2(@types/node@24.19.5)(@vitest/coverage-v8@5.1.2)(jsdom@31.3.0)(vite@6.4.6(@types/node@24.19.5)(jiti@1.21.7)(tsx@4.23.16))
+      vitest: 5.1.2(@types/node@24.19.5)(@vitest/coverage-v8@5.1.2)(jsdom@31.3.0(@noble/hashes@2.4.0))(vite@6.4.6(@types/node@24.19.5)(jiti@1.21.7)(tsx@4.23.16))
     transitivePeerDependencies:
       - '@types/node'
       - vite
@@ -3279,7 +3303,7 @@ snapshots:
       obug: 3.0.0
       std-env: 4.3.0
       tinyrainbow: 3.2.1
-      vitest: 5.1.2(@types/node@26.6.12)(@vitest/coverage-v8@5.1.2)(jsdom@31.3.0)(vite@6.4.6(@types/node@26.6.12)(jiti@1.21.7)(tsx@4.23.16))
+      vitest: 5.1.2(@types/node@26.6.12)(@vitest/coverage-v8@5.1.2)(jsdom@31.3.0(@noble/hashes@2.4.0))(vite@6.4.6(@types/node@26.6.12)(jiti@1.21.7)(tsx@4.23.16))
     transitivePeerDependencies:
       - '@types/node'
       - vite
@@ -3475,6 +3499,13 @@ snapshots:
     dependencies:
       whatwg-mimetype: 5.0.0
       whatwg-url: 17.3.2
+    transitivePeerDependencies:
+      - '@noble/hashes'
+
+  data-urls@8.0.0(@noble/hashes@2.4.0):
+    dependencies:
+      whatwg-mimetype: 5.0.0
+      whatwg-url: 17.3.2(@noble/hashes@2.4.0)
     transitivePeerDependencies:
       - '@noble/hashes'
 
@@ -3750,6 +3781,12 @@ snapshots:
     transitivePeerDependencies:
       - '@noble/hashes'
 
+  html-encoding-sniffer@7.0.0(@noble/hashes@2.4.0):
+    dependencies:
+      '@exodus/bytes': 1.16.0(@noble/hashes@2.4.0)
+    transitivePeerDependencies:
+      - '@noble/hashes'
+
   ignore@5.3.2: {}
 
   ignore@7.0.18: {}
@@ -3817,6 +3854,30 @@ snapshots:
       webidl-conversions: 8.0.1
       whatwg-mimetype: 5.0.0
       whatwg-url: 17.3.2
+      xml-name-validator: 5.0.0
+    transitivePeerDependencies:
+      - '@noble/hashes'
+
+  jsdom@31.3.0(@noble/hashes@2.4.0):
+    dependencies:
+      '@exodus/bytes': 1.16.0(@noble/hashes@2.4.0)
+      bcp-47: 3.0.1
+      bcp-47-match: 3.0.0
+      character-entities: 2.0.2
+      data-urls: 8.0.0(@noble/hashes@2.4.0)
+      decimal.js: 10.6.0
+      html-encoding-sniffer: 7.0.0(@noble/hashes@2.4.0)
+      is-potential-custom-element-name: 1.0.1
+      lru-cache: 11.6.6
+      parse5: 8.1.1
+      parse5-parser-stream: 8.1.1
+      saxes: 6.0.0
+      tough-cookie: 6.1.1
+      undici: 8.14.1
+      w3c-xmlserializer: 6.0.0
+      webidl-conversions: 8.0.1
+      whatwg-mimetype: 5.0.0
+      whatwg-url: 17.3.2(@noble/hashes@2.4.0)
       xml-name-validator: 5.0.0
     transitivePeerDependencies:
       - '@noble/hashes'
@@ -3923,6 +3984,10 @@ snapshots:
       type-check: 0.4.0
       word-wrap: 1.2.5
 
+  otpauth@9.6.0:
+    dependencies:
+      '@noble/hashes': 2.4.0
+
   p-limit@3.1.0:
     dependencies:
       yocto-queue: 0.1.0
@@ -4013,6 +4078,10 @@ snapshots:
   qified@0.13.4:
     dependencies:
       hookified: 3.3.1
+
+  qrcode.react@4.2.0(react@18.3.1):
+    dependencies:
+      react: 18.3.1
 
   queue-microtask@1.2.3: {}
 
@@ -4355,7 +4424,7 @@ snapshots:
       jiti: 1.21.7
       tsx: 4.23.16
 
-  vitest@5.1.2(@types/node@24.19.5)(@vitest/coverage-v8@5.1.2)(jsdom@31.3.0)(vite@6.4.6(@types/node@24.19.5)(jiti@1.21.7)(tsx@4.23.16)):
+  vitest@5.1.2(@types/node@24.19.5)(@vitest/coverage-v8@5.1.2)(jsdom@31.3.0(@noble/hashes@2.4.0))(vite@6.4.6(@types/node@24.19.5)(jiti@1.21.7)(tsx@4.23.16)):
     dependencies:
       '@types/chai': 5.2.3
       '@vitest/mocker': 5.1.2(vite@6.4.6(@types/node@24.19.5)(jiti@1.21.7)(tsx@4.23.16))
@@ -4374,7 +4443,30 @@ snapshots:
     optionalDependencies:
       '@types/node': 24.19.5
       '@vitest/coverage-v8': 5.1.2(@types/node@24.19.5)(vite@6.4.6(@types/node@24.19.5)(jiti@1.21.7)(tsx@4.23.16))(vitest@5.1.2)
-      jsdom: 31.3.0
+      jsdom: 31.3.0(@noble/hashes@2.4.0)
+    transitivePeerDependencies:
+      - msw
+
+  vitest@5.1.2(@types/node@26.6.12)(@vitest/coverage-v8@5.1.2)(jsdom@31.3.0(@noble/hashes@2.4.0))(vite@6.4.6(@types/node@26.6.12)(jiti@1.21.7)(tsx@4.23.16)):
+    dependencies:
+      '@types/chai': 5.2.3
+      '@vitest/mocker': 5.1.2(vite@6.4.6(@types/node@26.6.12)(jiti@1.21.7)(tsx@4.23.16))
+      chai: 6.3.0
+      es-module-lexer: 2.3.2
+      expect-type: 1.4.0
+      magic-string: 1.5.3
+      obug: 3.0.0
+      picomatch: 4.0.7
+      std-env: 4.3.0
+      tinybench: 6.2.6
+      tinyexec: 1.6.0
+      tinyglobby: 0.2.17
+      vite: 6.4.6(@types/node@26.6.12)(jiti@1.21.7)(tsx@4.23.16)
+      why-is-node-running: 3.2.1
+    optionalDependencies:
+      '@types/node': 26.6.12
+      '@vitest/coverage-v8': 5.1.2(@types/node@26.6.12)(vite@6.4.6(@types/node@26.6.12)(jiti@1.21.7)(tsx@4.23.16))(vitest@5.1.2)
+      jsdom: 31.3.0(@noble/hashes@2.4.0)
     transitivePeerDependencies:
       - msw
 
@@ -4412,6 +4504,14 @@ snapshots:
   whatwg-url@17.3.2:
     dependencies:
       '@exodus/bytes': 1.16.0
+      tr46: 7.0.0
+      webidl-conversions: 8.0.1
+    transitivePeerDependencies:
+      - '@noble/hashes'
+
+  whatwg-url@17.3.2(@noble/hashes@2.4.0):
+    dependencies:
+      '@exodus/bytes': 1.16.0(@noble/hashes@2.4.0)
       tr46: 7.0.0
       webidl-conversions: 8.0.1
     transitivePeerDependencies:

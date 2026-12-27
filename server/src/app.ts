@@ -1,4 +1,5 @@
 import { Hono } from 'hono';
+import type { SessionVariables } from './middleware/session';
 import { bodyLimit } from 'hono/body-limit';
 import { HTTPException } from 'hono/http-exception';
 import type { RequestIdVariables } from 'hono/request-id';
@@ -10,6 +11,8 @@ import { log } from './log';
 import { createCsrfMiddleware } from './middleware/csrf';
 import { createRateLimiter } from './middleware/rateLimit';
 import {
+  createHttpsRedirectMiddleware,
+  createPrivateByDefaultMiddleware,
   createRequestIdMiddleware,
   createRequestLoggerMiddleware,
   createSecureHeadersMiddleware,
@@ -29,6 +32,7 @@ export interface CreateAppOptions {
   healthService: HealthService;
   catalogueService?: CatalogueService;
   sitemapService?: SitemapService;
+  accountRoutes?: Hono<{ Variables: SessionVariables }>;
   publicOrigin?: string;
   nodeEnv?: 'development' | 'test' | 'production';
   port?: number;
@@ -83,6 +87,7 @@ export function createApp(
     healthService,
     catalogueService,
     sitemapService,
+    accountRoutes,
     publicOrigin = 'https://xilvoraink.ideasfreshly.store',
     nodeEnv = 'production',
     port,
@@ -99,6 +104,8 @@ export function createApp(
   app.use('*', createRequestIdMiddleware());
   app.use('*', createRequestLoggerMiddleware({ logger }));
   app.use('*', createSecureHeadersMiddleware());
+  app.use('*', createHttpsRedirectMiddleware(publicOrigin));
+  app.use('/api/*', createPrivateByDefaultMiddleware());
 
   const rateLimiter = createRateLimiter({
     keyPrefix: 'api',
@@ -137,6 +144,9 @@ export function createApp(
   apiV1.route('/', createHealthRoutes(healthService));
   if (catalogueService) {
     apiV1.route('/', createCatalogueRoutes(catalogueService));
+  }
+  if (accountRoutes) {
+    apiV1.route('/', accountRoutes);
   }
   if (configureApiV1) {
     configureApiV1(apiV1);

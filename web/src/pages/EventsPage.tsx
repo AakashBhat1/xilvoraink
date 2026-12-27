@@ -146,24 +146,30 @@ export function EventsPage() {
 
                 <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-border pt-4">
                   <span className="text-xs text-muted">
-                    {evt.registrationOpen ? 'Open for Demo RSVP' : 'Closed'}
+                    {evt.registrationOpen
+                      ? 'Open for Demo RSVP'
+                      : evt.hasEnded
+                        ? 'This event has ended'
+                        : 'Registration closed'}
                   </span>
-                  <button
-                    type="button"
-                    onClick={() => handleToggleRegister(evt)}
-                    className={`inline-flex min-h-[42px] items-center gap-1.5 rounded-full px-5 py-2 text-xs font-semibold transition-colors ${
-                      isRegistered
-                        ? 'border border-ink bg-surface text-ink'
-                        : 'bg-lime text-ink hover:bg-lime-hover'
-                    }`}
-                  >
-                    {isRegistered && (
-                      <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
-                    )}
-                    <span>
-                      {isRegistered ? 'Registered (Demo)' : 'Reserve Seat (Demo)'}
-                    </span>
-                  </button>
+                  {evt.registrationOpen && (
+                    <button
+                      type="button"
+                      onClick={() => handleToggleRegister(evt)}
+                      className={`inline-flex min-h-[42px] items-center gap-1.5 rounded-full px-5 py-2 text-xs font-semibold transition-colors ${
+                        isRegistered
+                          ? 'border border-ink bg-surface text-ink'
+                          : 'bg-lime text-ink hover:bg-lime-hover'
+                      }`}
+                    >
+                      {isRegistered && (
+                        <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
+                      )}
+                      <span>
+                        {isRegistered ? 'Registered (Demo)' : 'Reserve Seat (Demo)'}
+                      </span>
+                    </button>
+                  )}
                 </div>
               </article>
             );

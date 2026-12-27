@@ -157,7 +157,11 @@ export function SearchResultsPage() {
 
   const search = useCatalogueSearch(filters, sort, page, PAGE_SIZE);
   const totalPages = Math.max(1, Math.ceil(search.total / PAGE_SIZE));
-  const resultCountLabel = search.isPending ? 'Searching…' : `${search.total} ${search.total === 1 ? 'Result' : 'Results'}`;
+  const isSearching = search.isPending || search.isUpdating;
+  const resultCountLabel = search.error
+    ? 'Search unavailable'
+    : isSearching
+    ? 'Searching…' : `${search.total} ${search.total === 1 ? 'Result' : 'Results'}`;
 
   const updateUrlFromFilters = (
     next: SearchFilters,
@@ -369,8 +373,16 @@ export function SearchResultsPage() {
           <div className="min-w-0 space-y-5 lg:col-span-9">
             <div className="flex flex-col gap-3 rounded-card border border-border bg-surface px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
               <div className="text-sm text-ink">
-                <span className="font-bold text-navy">{search.total}</span>{' '}
-                matching {search.total === 1 ? 'record' : 'records'}
+                {search.error ? (
+                  'No results to show'
+                ) : isSearching ? (
+                  search.isWaitingForConnection ? 'You are offline. Waiting to search' : 'Searching'
+                ) : (
+                  <>
+                    <span className="font-bold text-navy">{search.total}</span> matching{' '}
+                    {search.total === 1 ? 'record' : 'records'}
+                  </>
+                )}
                 {activeQueryLabel && (
                   <span>
                     {' '}
@@ -416,7 +428,10 @@ export function SearchResultsPage() {
                 onAction={handleClearAll}
               />
             ) : (
-              <div className="space-y-4">
+              <div
+                aria-busy={search.isUpdating}
+                className={`space-y-4 transition-opacity ${search.isUpdating ? 'opacity-40' : ''}`}
+              >
                 {search.items.map((item) => (
                   <article
                     key={`${item.entityType}-${item.id}`}

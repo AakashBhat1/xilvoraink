@@ -8,7 +8,7 @@ import {
 } from 'lucide-react';
 import type { Article } from '../../types/publishing';
 import type { CitationInput } from '../../types/search';
-import { usePublishingStore } from '../../store/usePublishingStore';
+import { useLibrary } from '../../context/LibraryContext';
 import { useToast } from '../../context/ToastContext';
 import { DOIComponent } from './DOIComponent';
 import { CitationBlock } from './CitationBlock';
@@ -36,8 +36,8 @@ export function ArticleCard({
   showAbstractToggle = true,
   compact = false,
 }: ArticleCardProps) {
-  const isSaved = usePublishingStore((s) => s.isSaved('article', article.slug));
-  const toggleSaved = usePublishingStore((s) => s.toggleSaved);
+  const { isSaved: isItemSaved, toggleSaved } = useLibrary();
+  const isSaved = isItemSaved('article', article.slug);
   const { showToast } = useToast();
   const [abstractOpen, setAbstractOpen] = useState(false);
   const [citeModalOpen, setCiteModalOpen] = useState(false);
@@ -54,6 +54,7 @@ export function ArticleCard({
       year: article.year,
       sampleDoi: article.sampleDoi,
     });
+    if (nextState === undefined) return;
 
     showToast({
       title: nextState ? 'Saved to Reading List' : 'Removed from Reading List',

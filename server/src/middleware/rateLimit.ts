@@ -1,4 +1,5 @@
 import type { Context, MiddlewareHandler } from 'hono';
+import { clientNetwork } from '../http/clientNetwork';
 import { fail } from '../http/envelope';
 
 interface NodeEnvBindings {
@@ -52,7 +53,7 @@ export function createRateLimiter(
     limit,
     windowMs,
     keyPrefix = 'global',
-    keyGenerator = resolveClientIp,
+    keyGenerator = (c) => clientNetwork(resolveClientIp(c)),
     now = Date.now,
     cleanupIntervalMs = Math.max(windowMs, 30_000),
     maxBuckets = 10_000,

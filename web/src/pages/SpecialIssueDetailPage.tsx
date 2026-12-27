@@ -2,6 +2,7 @@ import { useMemo } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { Calendar, CheckCircle2, FileUp, Users } from 'lucide-react';
 import { findBySlug, useCatalogueRecord, useCatalogues } from '../api/catalogue';
+import { formatDeadline } from '../utils/dates';
 import { usePageSeo } from '../utils/seo';
 import { Breadcrumbs } from '../components/common/Breadcrumbs';
 import { ErrorState } from '../components/common/ErrorState';
@@ -80,7 +81,7 @@ export function SpecialIssueDetailPage() {
                 </span>
                 <span className="inline-flex items-center gap-1 text-xs font-medium text-muted">
                   <Calendar className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
-                  <span>Submission Deadline: {specialIssue.submissionDeadline}</span>
+                  <span>Submission Deadline: {formatDeadline(specialIssue.submissionDeadline)}</span>
                 </span>
               </div>
 

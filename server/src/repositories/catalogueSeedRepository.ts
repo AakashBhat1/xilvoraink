@@ -436,6 +436,8 @@ async function seedEditorialContent(tx: Tx, data: CatalogueSeedData): Promise<vo
       title: e.title,
       event_type: e.eventType,
       date_label: e.dateLabel,
+      starts_at: e.startsAt,
+      ends_at: e.endsAt,
       location: e.location,
       format: e.format,
       subject_slugs: e.subjectSlugs,

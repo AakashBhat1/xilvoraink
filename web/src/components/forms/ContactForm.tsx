@@ -152,7 +152,7 @@ export function ContactForm({
     }
 
     const randomCode = String(Math.floor(1000 + Math.random() * 9000));
-    const refId = `XLV-INQ-2026-${randomCode}`;
+    const refId = `XLV-INQ-${new Date().getUTCFullYear()}-${randomCode}`;
     setReceipt({
       referenceId: refId,
       submittedAt: new Date().toLocaleString('en-US', {

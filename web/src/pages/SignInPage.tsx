@@ -1,564 +1,356 @@
-import { useEffect, useState } from 'react';
-import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { z } from 'zod';
-import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
+import { useQueryClient } from '@tanstack/react-query';
 import {
-  BadgeCheck,
-  Building2,
-  Check,
-  Eye,
-  EyeOff,
-  Globe,
-  Info,
-  LogOut,
-  UserCheck,
-} from 'lucide-react';
-import { usePublishingStore } from '../store/usePublishingStore';
+  forgotPasswordRequestSchema,
+  MIN_PASSWORD_LENGTH,
+  registerRequestSchema,
+  signInRequestSchema,
+  twoFactorCodeRequestSchema,
+  type Account,
+  type SignInResult,
+} from '@xilvoraink/contracts';
+import { LogOut, MailCheck, UserCheck } from 'lucide-react';
+import { useState } from 'react';
+import { useForm } from 'react-hook-form';
+import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
+import type { z } from 'zod';
+import { showFormError } from '../account/formErrors';
+import { readReturnPath } from '../account/returnPath';
+import { applyAccount, signOut, useAccount } from '../account/session';
+import { apiSend, describeError } from '../api/client';
+import { AuthLayout } from '../components/account/AuthLayout';
+import { FormError, PRIMARY_BUTTON, SECONDARY_BUTTON, TextField } from '../components/account/fields';
 import { useToast } from '../context/ToastContext';
 import { usePageSeo } from '../utils/seo';
-import { BrandWordmark } from '../components/common/EditorialMedia';
-import { Modal } from '../components/common/Modal';
-import { PageTransition } from '../components/common/MotionPrimitives';
 
-const authSchema = z.object({
-  fullName: z.string().optional(),
-  email: z.string().email('Enter a valid email address (e.g., name@institution.edu).'),
-  password: z.string().min(8, 'Password must be at least 8 characters long.'),
-  institution: z.string().optional(),
-  rememberMe: z.boolean().optional(),
-});
+type Mode = 'signin' | 'register';
+type View = 'form' | 'two-factor' | 'forgot';
 
-type AuthFormValues = z.infer<typeof authSchema>;
+const LINK_BUTTON =
+  'text-xs font-medium text-ink decoration-lime decoration-2 underline-offset-4 hover:underline';
 
-export function SignInPage({
-  defaultMode,
-}: {
-  defaultMode?: 'signin' | 'register';
-}) {
-  const location = useLocation();
+export function SignInPage({ defaultMode }: { defaultMode?: Mode }) {
+  const { search } = useLocation();
   const navigate = useNavigate();
+  const queryClient = useQueryClient();
   const { showToast } = useToast();
-
-  const demoAccount = usePublishingStore((s) => s.demoAccount);
-  const signInDemo = usePublishingStore((s) => s.signInDemo);
-  const signOutDemo = usePublishingStore((s) => s.signOutDemo);
-
-  const initialMode: 'signin' | 'register' =
-    defaultMode ??
-    (location.pathname === '/register' ? 'register' : 'signin');
-
-  const [mode, setMode] = useState<'signin' | 'register'>(initialMode);
-  const [showPassword, setShowPassword] = useState(false);
-  const [forgotOpen, setForgotOpen] = useState(false);
-  const [forgotEmail, setForgotEmail] = useState('');
-
-  useEffect(() => {
-    if (defaultMode) {
-      setMode(defaultMode);
-    } else if (location.pathname === '/register') {
-      setMode('register');
-    } else if (location.pathname === '/login') {
-      setMode('signin');
-    }
-  }, [defaultMode, location.pathname]);
+  const { account, registrationOpen } = useAccount();
+  const [view, setView] = useState<View>('form');
+  const [sentTo, setSentTo] = useState<{ email: string; purpose: 'register' | 'forgot' } | null>(null);
+  // Decided when the page opens: someone already signed in sees their account card instead.
+  const [justSignedIn, setJustSignedIn] = useState(false);
+  const mode: Mode = defaultMode ?? 'signin';
+  const returnPath = readReturnPath(search);
 
   usePageSeo({
-    title:
-      mode === 'register'
-        ? 'Create Account (Frontend Demo) | Xilvora Ink'
-        : 'Sign In (Frontend Demo) | Xilvora Ink',
+    title: mode === 'register' ? 'Create Account' : 'Sign In',
     description:
-      'Sign in or register a simulated researcher account on Xilvora Ink to manage saved reading lists, manuscript drafts, and demonstration orders.',
+      'Sign in or create a Xilvora Ink account to keep your saved publications and order books.',
     canonicalPath: mode === 'register' ? '/register' : '/login',
   });
 
-  const {
-    register,
-    handleSubmit,
-    setError,
-    formState: { errors },
-  } = useForm<AuthFormValues>({
-    resolver: zodResolver(authSchema),
-    defaultValues: {
-      fullName: '',
-      email: '',
-      password: '',
-      institution: '',
-      rememberMe: true,
-    },
-  });
+  const finish = (signedIn: Account) => {
+    setJustSignedIn(true);
+    applyAccount(queryClient, signedIn);
+    showToast({ title: 'Signed in', message: `Welcome, ${signedIn.name}.`, variant: 'success' });
+  };
 
-  const onSubmit = (values: AuthFormValues) => {
-    if (mode === 'register' && (!values.fullName || values.fullName.trim().length < 2)) {
-      setError('fullName', {
-        type: 'manual',
-        message: 'Please enter your full name to create a demonstration account.',
-      });
-      return;
+  const handleSignOut = async () => {
+    try {
+      await signOut(queryClient);
+      showToast({ title: 'Signed out', message: 'Your details were removed from this browser.', variant: 'info' });
+    } catch (error: unknown) {
+      showToast({ title: 'You are still signed in', message: describeError(error), variant: 'error' });
     }
-
-    const displayName =
-      values.fullName?.trim() ||
-      values.email
-        .split('@')[0]
-        .replace(/[._-]/g, ' ')
-        .replace(/\b\w/g, (c) => c.toUpperCase());
-
-    signInDemo({
-      name: displayName,
-      email: values.email.trim(),
-      institution:
-        values.institution?.trim() ||
-        'Northbridge Institute of Technology (Demo)',
-      orcidDemo: '0000-0000-0000-0001 (Demo)',
-      role: 'Researcher',
-    });
-
-    showToast({
-      title:
-        mode === 'register'
-          ? 'Demo Account Created & Signed In'
-          : 'Signed In (Frontend Demo)',
-      message: `Active local session for ${displayName}.`,
-      variant: 'success',
-    });
-    navigate('/account');
   };
 
-  const handleSsoDemo = (provider: string) => {
-    signInDemo({
-      name: `Dr. Clara Linwood (${provider} Demo)`,
-      email: 'c.linwood@demo.xilvora.ink',
-      institution: 'Northbridge Institute of Technology (Demo)',
-      orcidDemo: '0000-0000-0000-0001 (Demo)',
-      role: 'Author',
-    });
-    showToast({
-      title: `${provider} Demo Session Started`,
-      message: 'Simulated researcher session persisted locally.',
-      variant: 'success',
-    });
-    navigate('/account');
-  };
+  if (account && justSignedIn) return <Navigate to={returnPath} replace />;
 
-  return (
-    <PageTransition>
-      <div className="grid min-h-[calc(100vh-140px)] grid-cols-1 lg:grid-cols-12">
-        {/* Left Panel: Brand & Benefits with Geometric Lime SVG (Stitch sign_in_register) */}
-        <section className="relative flex flex-col justify-between overflow-hidden border-b border-border bg-surface p-8 lg:col-span-5 lg:border-b-0 lg:border-r lg:p-14">
-          <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
-            <svg
-              className="h-full w-full opacity-75"
-              fill="none"
-              viewBox="0 0 600 800"
-              xmlns="http://www.w3.org/2000/svg"
-            >
-              <circle cx="480" cy="140" r="180" stroke="#D8FD34" strokeWidth="1.75" />
-              <circle
-                cx="480"
-                cy="140"
-                r="120"
-                stroke="#C5C9AD"
-                strokeDasharray="4 6"
-                strokeWidth="1"
-              />
-              <line x1="0" y1="620" x2="600" y2="380" stroke="#D8FD34" strokeWidth="1.75" />
-              <line x1="80" y1="0" x2="80" y2="800" stroke="#E8E8E8" strokeWidth="1" />
-              <line x1="0" y1="480" x2="600" y2="480" stroke="#E8E8E8" strokeWidth="1" />
-              <rect x="44" y="444" width="72" height="72" rx="36" stroke="#D8FD34" strokeWidth="1.75" />
-            </svg>
-          </div>
-
-          <div className="relative z-10">
-            <Link to="/" aria-label="Xilvora Ink Home">
-              <BrandWordmark variant="dark" />
-            </Link>
-          </div>
-
-          <div className="relative z-10 my-10 lg:my-0">
-            <span className="mb-4 inline-flex items-center gap-2 rounded-full border border-border bg-page px-3.5 py-1 text-xs font-medium text-ink">
-              <span className="h-1.5 w-1.5 rounded-full bg-lime" />
-              <span>Academic &amp; Professional Portal (Demo)</span>
+  if (account) {
+    return (
+      <AuthLayout>
+        <div className="space-y-5 rounded-card border border-border bg-surface p-6 shadow-ambient">
+          <div className="flex items-center gap-3">
+            <span className="flex h-11 w-11 items-center justify-center rounded-full bg-lime text-ink">
+              <UserCheck className="h-5 w-5" aria-hidden="true" />
             </span>
-            <h1 className="mb-3 font-sans text-3xl font-bold tracking-tight text-ink sm:text-4xl">
-              Knowledge, published beautifully.
-            </h1>
-            <p className="mb-8 max-w-md text-sm leading-relaxed text-muted">
-              Sign in to your demonstration scholarly account to manage saved
-              publications, institutional access previews, and manuscript drafts.
-            </p>
-
-            <ul className="space-y-4">
-              {[
-                {
-                  title: 'Track manuscript submissions',
-                  desc: 'Monitor simulated peer-review stages and editorial updates.',
-                },
-                {
-                  title: 'Access institutional previews',
-                  desc: 'Seamless navigation across journals, monographs, and series.',
-                },
-                {
-                  title: 'Save searches & citations',
-                  desc: 'Organize reading lists and export BibTeX or RIS citations.',
-                },
-              ].map((item) => (
-                <li key={item.title} className="flex items-start gap-3">
-                  <span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-lime">
-                    <Check className="h-4 w-4 text-ink" aria-hidden="true" />
-                  </span>
-                  <div>
-                    <p className="text-sm font-bold text-ink">{item.title}</p>
-                    <p className="text-xs text-muted">{item.desc}</p>
-                  </div>
-                </li>
-              ))}
-            </ul>
+            <div className="min-w-0">
+              <h2 className="truncate text-xl font-bold text-ink">{account.name}</h2>
+              <p className="truncate text-xs text-muted">{account.email}</p>
+            </div>
           </div>
-
-          <div className="relative z-10 flex items-center justify-between border-t border-border pt-4 text-xs text-muted">
-            <span>© {new Date().getFullYear()} Xilvora Ink (Demo)</span>
-            <Link to="/help" className="font-medium hover:text-ink">
-              Need help?
+          <div className="flex flex-wrap gap-3">
+            <Link to={returnPath} className={PRIMARY_BUTTON}>
+              Continue
             </Link>
+            <button type="button" onClick={() => void handleSignOut()} className={SECONDARY_BUTTON}>
+              <LogOut className="h-4 w-4" aria-hidden="true" />
+              <span>Sign out</span>
+            </button>
           </div>
-        </section>
+        </div>
+      </AuthLayout>
+    );
+  }
 
-        {/* Right Panel: Sign In / Create Account Form */}
-        <section className="flex items-center justify-center bg-page p-6 sm:p-10 lg:col-span-7 lg:p-16">
-          <div className="w-full max-w-md">
-            {demoAccount?.isSignedIn ? (
-              <div className="space-y-5 rounded-card border border-border bg-surface p-6 shadow-ambient">
-                <div className="flex items-center gap-3">
-                  <span className="flex h-11 w-11 items-center justify-center rounded-full bg-lime text-ink">
-                    <UserCheck className="h-5 w-5" aria-hidden="true" />
-                  </span>
-                  <div>
-                    <h2 className="text-xl font-bold text-ink">
-                      {demoAccount.name}
-                    </h2>
-                    <p className="text-xs text-muted">{demoAccount.email}</p>
-                  </div>
-                </div>
-                <p className="text-xs text-muted">
-                  Signed in via local demonstration session ({demoAccount.institution}).
-                </p>
-                <div className="flex flex-wrap gap-3">
-                  <Link
-                    to="/account"
-                    className="inline-flex min-h-[42px] items-center rounded-full bg-lime px-6 text-sm font-bold text-ink hover:bg-lime-hover"
-                  >
-                    Open My Account
-                  </Link>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      signOutDemo();
-                      showToast({
-                        title: 'Signed Out',
-                        message: 'Local demonstration session cleared.',
-                        variant: 'info',
-                      });
-                    }}
-                    className="inline-flex min-h-[42px] items-center gap-1.5 rounded-full border border-ink px-5 text-sm font-bold text-ink hover:bg-page"
-                  >
-                    <LogOut className="h-4 w-4" aria-hidden="true" />
-                    <span>Sign Out</span>
-                  </button>
-                </div>
-              </div>
+  if (sentTo) {
+    return (
+      <AuthLayout>
+        <div className="space-y-4 rounded-card border border-border bg-surface p-6">
+          <MailCheck className="h-8 w-8 text-olive" aria-hidden="true" />
+          <h2 className="text-2xl font-bold text-ink">Check your email</h2>
+          <p className="text-sm text-charcoal">
+            {sentTo.purpose === 'register' ? (
+              <>
+                We sent a message to <strong>{sentTo.email}</strong>. Open the link in it and enter your
+                password to finish creating your account. The link works for 24 hours.
+              </>
             ) : (
               <>
-                <div className="mb-5 flex items-start gap-2.5 rounded-card border border-border bg-surface p-3.5 text-xs text-ink">
-                  <Info className="mt-0.5 h-4 w-4 shrink-0 text-olive" aria-hidden="true" />
-                  <span>
-                    <strong>Client-Side Demo Auth:</strong> Credentials are
-                    validated locally and stored in <code>localStorage</code>. Do
-                    not enter real personal passwords.
-                  </span>
-                </div>
-
-                {/* Pill Mode Tabs */}
-                <div
-                  role="tablist"
-                  aria-label="Authentication mode"
-                  className="mb-8 grid grid-cols-2 rounded-full border border-border bg-surface-soft p-1"
-                >
-                  <button
-                    type="button"
-                    role="tab"
-                    aria-selected={mode === 'signin'}
-                    onClick={() => setMode('signin')}
-                    className={`rounded-full px-4 py-2.5 text-sm transition-all ${
-                      mode === 'signin'
-                        ? 'bg-lime font-bold text-ink'
-                        : 'font-medium text-muted hover:text-ink'
-                    }`}
-                  >
-                    Sign In
-                  </button>
-                  <button
-                    type="button"
-                    role="tab"
-                    aria-selected={mode === 'register'}
-                    onClick={() => setMode('register')}
-                    className={`rounded-full px-4 py-2.5 text-sm transition-all ${
-                      mode === 'register'
-                        ? 'bg-lime font-bold text-ink'
-                        : 'font-medium text-muted hover:text-ink'
-                    }`}
-                  >
-                    Create Account
-                  </button>
-                </div>
-
-                <div className="mb-6">
-                  <h2 className="text-2xl font-bold text-ink">
-                    {mode === 'signin' ? 'Welcome back' : 'Create your account'}
-                  </h2>
-                  <p className="mt-1 text-sm text-muted">
-                    {mode === 'signin'
-                      ? 'Enter your demonstration credentials to access your account.'
-                      : 'Join Xilvora Ink to save articles, books, and manuscript drafts.'}
-                  </p>
-                </div>
-
-                <form
-                  noValidate
-                  onSubmit={handleSubmit(onSubmit)}
-                  className="space-y-4"
-                >
-                  {mode === 'register' && (
-                    <>
-                      <div>
-                        <label
-                          htmlFor="auth-fullname"
-                          className="mb-1.5 block text-sm font-medium text-ink"
-                        >
-                          Full name *
-                        </label>
-                        <input
-                          id="auth-fullname"
-                          type="text"
-                          autoComplete="name"
-                          placeholder="Dr. Clara Linwood"
-                          {...register('fullName')}
-                          className="min-h-[46px] w-full rounded-full border border-border bg-page px-5 text-sm text-ink focus:border-ink"
-                        />
-                        {errors.fullName && (
-                          <p className="mt-1 text-xs font-medium text-error">
-                            {errors.fullName.message}
-                          </p>
-                        )}
-                      </div>
-
-                      <div>
-                        <label
-                          htmlFor="auth-inst"
-                          className="mb-1.5 block text-sm font-medium text-ink"
-                        >
-                          Institution (Optional)
-                        </label>
-                        <input
-                          id="auth-inst"
-                          type="text"
-                          placeholder="Northbridge Institute of Technology"
-                          {...register('institution')}
-                          className="min-h-[46px] w-full rounded-full border border-border bg-page px-5 text-sm text-ink focus:border-ink"
-                        />
-                      </div>
-                    </>
-                  )}
-
-                  <div>
-                    <label
-                      htmlFor="auth-email"
-                      className="mb-1.5 block text-sm font-medium text-ink"
-                    >
-                      Email address *
-                    </label>
-                    <input
-                      id="auth-email"
-                      type="email"
-                      autoComplete="email"
-                      placeholder="name@institution.edu"
-                      {...register('email')}
-                      aria-invalid={errors.email ? 'true' : 'false'}
-                      className="min-h-[46px] w-full rounded-full border border-border bg-page px-5 text-sm text-ink focus:border-ink"
-                    />
-                    {errors.email && (
-                      <p className="mt-1 text-xs font-medium text-error">
-                        {errors.email.message}
-                      </p>
-                    )}
-                  </div>
-
-                  <div>
-                    <div className="mb-1.5 flex items-center justify-between">
-                      <label
-                        htmlFor="auth-password"
-                        className="block text-sm font-medium text-ink"
-                      >
-                        Password *
-                      </label>
-                      {mode === 'signin' && (
-                        <button
-                          type="button"
-                          onClick={() => setForgotOpen(true)}
-                          className="text-xs font-medium text-ink hover:underline decoration-lime decoration-2 underline-offset-4"
-                        >
-                          Forgot password?
-                        </button>
-                      )}
-                    </div>
-                    <div className="relative">
-                      <input
-                        id="auth-password"
-                        type={showPassword ? 'text' : 'password'}
-                        autoComplete={
-                          mode === 'signin'
-                            ? 'current-password'
-                            : 'new-password'
-                        }
-                        placeholder="Minimum 8 characters"
-                        {...register('password')}
-                        aria-invalid={errors.password ? 'true' : 'false'}
-                        className="min-h-[46px] w-full rounded-full border border-border bg-page pl-5 pr-12 text-sm text-ink focus:border-ink"
-                      />
-                      <button
-                        type="button"
-                        onClick={() => setShowPassword((prev) => !prev)}
-                        aria-label={
-                          showPassword ? 'Hide password' : 'Show password'
-                        }
-                        className="absolute right-4 top-1/2 -translate-y-1/2 text-muted hover:text-ink"
-                      >
-                        {showPassword ? (
-                          <EyeOff className="h-4 w-4" aria-hidden="true" />
-                        ) : (
-                          <Eye className="h-4 w-4" aria-hidden="true" />
-                        )}
-                      </button>
-                    </div>
-                    {errors.password && (
-                      <p className="mt-1 text-xs font-medium text-error">
-                        {errors.password.message}
-                      </p>
-                    )}
-                  </div>
-
-                  <label className="inline-flex cursor-pointer items-center gap-2.5 pt-1 text-sm text-ink">
-                    <input
-                      type="checkbox"
-                      {...register('rememberMe')}
-                      className="h-4 w-4 rounded accent-ink"
-                    />
-                    <span>Remember me (local browser session)</span>
-                  </label>
-
-                  <button
-                    type="submit"
-                    className="mt-2 min-h-[46px] w-full rounded-full bg-lime px-7 py-3 text-sm font-bold text-ink transition-all hover:bg-lime-hover active:scale-95"
-                  >
-                    {mode === 'signin'
-                      ? 'Sign in (Demo)'
-                      : 'Create account (Demo)'}
-                  </button>
-                </form>
-
-                {/* Divider */}
-                <div className="relative my-7">
-                  <div className="absolute inset-0 flex items-center">
-                    <div className="w-full border-t border-border" />
-                  </div>
-                  <div className="relative flex justify-center">
-                    <span className="bg-page px-4 text-xs font-medium text-muted">
-                      or continue with (demo SSO)
-                    </span>
-                  </div>
-                </div>
-
-                <div className="space-y-3">
-                  <button
-                    type="button"
-                    onClick={() => handleSsoDemo('Shibboleth')}
-                    className="flex min-h-[42px] w-full items-center justify-center gap-2 rounded-full border border-border bg-page px-5 text-sm font-medium text-ink transition-colors hover:border-ink"
-                  >
-                    <Building2 className="h-4 w-4" aria-hidden="true" />
-                    <span>Institutional Login / Shibboleth (Demo)</span>
-                  </button>
-                  <div className="grid grid-cols-2 gap-3">
-                    <button
-                      type="button"
-                      onClick={() => handleSsoDemo('ORCID')}
-                      className="flex min-h-[42px] items-center justify-center gap-2 rounded-full border border-border bg-page px-4 text-sm font-medium text-ink transition-colors hover:border-ink"
-                    >
-                      <BadgeCheck className="h-4 w-4 text-olive" aria-hidden="true" />
-                      <span>ORCID</span>
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => handleSsoDemo('Google')}
-                      className="flex min-h-[42px] items-center justify-center gap-2 rounded-full border border-border bg-page px-4 text-sm font-medium text-ink transition-colors hover:border-ink"
-                    >
-                      <Globe className="h-4 w-4" aria-hidden="true" />
-                      <span>Google</span>
-                    </button>
-                  </div>
-                </div>
+                If <strong>{sentTo.email}</strong> has an account, we sent it a link to choose a new
+                password. The link works for 1 hour.
               </>
             )}
-          </div>
-        </section>
-      </div>
-
-      <Modal
-        isOpen={forgotOpen}
-        onClose={() => setForgotOpen(false)}
-        title="Reset Demonstration Password"
-        subtitle="Frontend simulation only — no email reset link is dispatched."
-        size="sm"
-      >
-        <form
-          onSubmit={(e) => {
-            e.preventDefault();
-            showToast({
-              title: 'Password Reset Simulated',
-              message: `If ${forgotEmail || 'your account'} existed on a live server, a reset link would be sent.`,
-              variant: 'info',
-            });
-            setForgotOpen(false);
-            setForgotEmail('');
-          }}
-          className="space-y-4"
-        >
-          <div>
-            <label
-              htmlFor="forgot-email"
-              className="mb-1.5 block text-xs font-bold text-ink"
-            >
-              Registered Email Address
-            </label>
-            <input
-              id="forgot-email"
-              type="email"
-              required
-              value={forgotEmail}
-              onChange={(e) => setForgotEmail(e.target.value)}
-              placeholder="name@institution.edu"
-              className="min-h-[42px] w-full rounded-full border border-border bg-page px-4 text-sm text-ink focus:border-ink"
-            />
-          </div>
+          </p>
+          <p className="text-xs text-muted">Nothing after a few minutes? Look in your spam folder.</p>
           <button
-            type="submit"
-            className="w-full rounded-full bg-lime py-2.5 text-sm font-bold text-ink hover:bg-lime-hover"
+            type="button"
+            className={LINK_BUTTON}
+            onClick={() => {
+              setSentTo(null);
+              setView('form');
+            }}
           >
-            Simulate Reset Request
+            Use a different address
           </button>
-        </form>
-      </Modal>
-    </PageTransition>
+        </div>
+      </AuthLayout>
+    );
+  }
+
+  return (
+    <AuthLayout>
+      {view === 'two-factor' && (
+        <TwoFactorForm onSignedIn={finish} onRestart={() => setView('form')} />
+      )}
+      {view === 'forgot' && (
+        <ForgotPasswordForm
+          onSent={(email) => setSentTo({ email, purpose: 'forgot' })}
+          onBack={() => setView('form')}
+        />
+      )}
+      {view === 'form' && (
+        <>
+          <div
+            role="tablist"
+            aria-label="Sign in or create an account"
+            className="mb-8 grid grid-cols-2 rounded-full border border-border bg-surface-soft p-1"
+          >
+            {(['signin', 'register'] as const).map((tab) => (
+              <button
+                key={tab}
+                type="button"
+                role="tab"
+                aria-selected={mode === tab}
+                onClick={() => navigate(`/${tab === 'signin' ? 'login' : 'register'}${search}`, { replace: true })}
+                className={`rounded-full px-4 py-2.5 text-sm transition-all ${
+                  mode === tab ? 'bg-lime font-bold text-ink' : 'font-medium text-muted hover:text-ink'
+                }`}
+              >
+                {tab === 'signin' ? 'Sign In' : 'Create Account'}
+              </button>
+            ))}
+          </div>
+          {returnPath.startsWith('/checkout') && (
+            <p className="mb-6 rounded-card border border-border bg-surface p-4 text-sm text-ink">
+              Please sign in to order. Your cart is kept.
+            </p>
+          )}
+          {mode === 'signin' ? (
+            <SignInForm
+              onSignedIn={finish}
+              onTwoFactor={() => setView('two-factor')}
+              onForgot={() => setView('forgot')}
+            />
+          ) : registrationOpen ? (
+            <RegisterForm onSent={(email) => setSentTo({ email, purpose: 'register' })} />
+          ) : (
+            <p className="rounded-card border border-border bg-surface p-5 text-sm text-ink">
+              New accounts are not open yet. Please come back soon.
+            </p>
+          )}
+        </>
+      )}
+    </AuthLayout>
+  );
+}
+
+function SignInForm({
+  onSignedIn,
+  onTwoFactor,
+  onForgot,
+}: {
+  onSignedIn: (account: Account) => void;
+  onTwoFactor: () => void;
+  onForgot: () => void;
+}) {
+  const { register, handleSubmit, setError, formState } = useForm({
+    resolver: zodResolver(signInRequestSchema),
+    defaultValues: { email: '', password: '', remember: false },
+  });
+  const { errors, isSubmitting } = formState;
+
+  const submit = handleSubmit(async (values: z.output<typeof signInRequestSchema>) => {
+    try {
+      const result = await apiSend<SignInResult>('POST', '/auth/sign-in', values);
+      if (result.status === 'signed_in') onSignedIn(result.account);
+      else onTwoFactor();
+    } catch (error: unknown) {
+      showFormError(setError, ['email', 'password'], error);
+    }
+  });
+
+  return (
+    <form noValidate onSubmit={(event) => void submit(event)} className="space-y-4">
+      <h2 className="mb-6 text-2xl font-bold text-ink">Welcome back</h2>
+      <FormError message={errors.root?.message} />
+      <TextField label="Email address" type="email" autoComplete="username" error={errors.email?.message} {...register('email')} />
+      <TextField
+        label="Password"
+        type="password"
+        autoComplete="current-password"
+        error={errors.password?.message}
+        action={
+          <button type="button" onClick={onForgot} className={LINK_BUTTON}>
+            Forgot password?
+          </button>
+        }
+        {...register('password')}
+      />
+      <label className="inline-flex cursor-pointer items-center gap-2.5 pt-1 text-sm text-ink">
+        <input type="checkbox" {...register('remember')} className="h-4 w-4 rounded accent-ink" />
+        <span>Keep me signed in on this device for 30 days</span>
+      </label>
+      <button type="submit" disabled={isSubmitting} className={`${PRIMARY_BUTTON} w-full`}>
+        {isSubmitting ? 'Signing in…' : 'Sign in'}
+      </button>
+    </form>
+  );
+}
+
+function RegisterForm({ onSent }: { onSent: (email: string) => void }) {
+  const { register, handleSubmit, setError, formState } = useForm({
+    resolver: zodResolver(registerRequestSchema),
+    defaultValues: { name: '', institution: '', email: '', password: '' },
+  });
+  const { errors, isSubmitting } = formState;
+
+  const submit = handleSubmit(async (values: z.output<typeof registerRequestSchema>) => {
+    try {
+      await apiSend('POST', '/auth/register', values);
+      onSent(values.email);
+    } catch (error: unknown) {
+      showFormError(setError, ['name', 'institution', 'email', 'password'], error);
+    }
+  });
+
+  return (
+    <form noValidate onSubmit={(event) => void submit(event)} className="space-y-4">
+      <h2 className="mb-6 text-2xl font-bold text-ink">Create your account</h2>
+      <FormError message={errors.root?.message} />
+      <TextField label="Full name" autoComplete="name" error={errors.name?.message} {...register('name')} />
+      <TextField
+        label="Institution (optional)"
+        autoComplete="organization"
+        error={errors.institution?.message}
+        {...register('institution')}
+      />
+      <TextField label="Email address" type="email" autoComplete="username" error={errors.email?.message} {...register('email')} />
+      <TextField
+        label="Password"
+        type="password"
+        autoComplete="new-password"
+        hint={`At least ${String(MIN_PASSWORD_LENGTH)} characters.`}
+        error={errors.password?.message}
+        {...register('password')}
+      />
+      <button type="submit" disabled={isSubmitting} className={`${PRIMARY_BUTTON} w-full`}>
+        {isSubmitting ? 'Creating…' : 'Create account'}
+      </button>
+    </form>
+  );
+}
+
+function TwoFactorForm({
+  onSignedIn,
+  onRestart,
+}: {
+  onSignedIn: (account: Account) => void;
+  onRestart: () => void;
+}) {
+  const { register, handleSubmit, setError, formState } = useForm({
+    resolver: zodResolver(twoFactorCodeRequestSchema),
+    defaultValues: { code: '' },
+  });
+  const { errors, isSubmitting } = formState;
+
+  const submit = handleSubmit(async (values) => {
+    try {
+      const result = await apiSend<SignInResult>('POST', '/auth/two-factor', values);
+      if (result.status === 'signed_in') onSignedIn(result.account);
+    } catch (error: unknown) {
+      showFormError(setError, ['code'], error);
+    }
+  });
+
+  return (
+    <form noValidate onSubmit={(event) => void submit(event)} className="space-y-4">
+      <h2 className="text-2xl font-bold text-ink">Enter your code</h2>
+      <p className="text-sm text-charcoal">
+        Open your authenticator app and enter the 6-digit code for Xilvora Ink. If you lost your phone,
+        enter one of your recovery codes.
+      </p>
+      <FormError message={errors.root?.message} />
+      <TextField label="Code" autoComplete="one-time-code" autoFocus error={errors.code?.message} {...register('code')} />
+      <button type="submit" disabled={isSubmitting} className={`${PRIMARY_BUTTON} w-full`}>
+        {isSubmitting ? 'Checking…' : 'Continue'}
+      </button>
+      <button type="button" onClick={onRestart} className={LINK_BUTTON}>
+        Start again
+      </button>
+    </form>
+  );
+}
+
+function ForgotPasswordForm({ onSent, onBack }: { onSent: (email: string) => void; onBack: () => void }) {
+  const { register, handleSubmit, setError, formState } = useForm({
+    resolver: zodResolver(forgotPasswordRequestSchema),
+    defaultValues: { email: '' },
+  });
+  const { errors, isSubmitting } = formState;
+
+  const submit = handleSubmit(async (values) => {
+    try {
+      await apiSend('POST', '/auth/forgot-password', values);
+      onSent(values.email);
+    } catch (error: unknown) {
+      showFormError(setError, ['email'], error);
+    }
+  });
+
+  return (
+    <form noValidate onSubmit={(event) => void submit(event)} className="space-y-4">
+      <h2 className="text-2xl font-bold text-ink">Forgot your password?</h2>
+      <p className="text-sm text-charcoal">Enter your email address and we will send you a link to choose a new one.</p>
+      <FormError message={errors.root?.message} />
+      <TextField label="Email address" type="email" autoComplete="username" error={errors.email?.message} {...register('email')} />
+      <button type="submit" disabled={isSubmitting} className={`${PRIMARY_BUTTON} w-full`}>
+        {isSubmitting ? 'Sending…' : 'Send the link'}
+      </button>
+      <button type="button" onClick={onBack} className={LINK_BUTTON}>
+        Back to sign in
+      </button>
+    </form>
   );
 }
 

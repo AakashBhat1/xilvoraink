@@ -15,6 +15,8 @@ import { BrandWordmark } from '../common/EditorialMedia';
 import { GlobalSearch } from '../search/GlobalSearch';
 import { MegaMenu, type MegaMenuCategory } from './MegaMenu';
 import { MobileNavigation } from './MobileNavigation';
+import { useAccount } from '../../account/session';
+import { useLibrary } from '../../context/LibraryContext';
 
 export interface GlobalHeaderProps {
   onOpenSearchModal?: () => void;
@@ -22,9 +24,9 @@ export interface GlobalHeaderProps {
 
 export function GlobalHeader({ onOpenSearchModal }: GlobalHeaderProps) {
   const location = useLocation();
-  const savedArticles = usePublishingStore((s) => s.savedArticles);
+  const { savedArticles } = useLibrary();
   const demoCart = usePublishingStore((s) => s.demoCart);
-  const demoAccount = usePublishingStore((s) => s.demoAccount);
+  const { account, status } = useAccount();
 
   const [activeCategory, setActiveCategory] = useState<MegaMenuCategory | null>(
     null,
@@ -332,16 +334,16 @@ export function GlobalHeader({ onOpenSearchModal }: GlobalHeaderProps) {
               )}
             </button>
 
-            {demoAccount?.isSignedIn ? (
+            {account ? (
               <Link
                 to="/account"
                 onClick={() => setActiveCategory(null)}
                 className="hidden items-center gap-1.5 rounded-full border border-border bg-surface px-3.5 py-2 text-[13px] font-medium text-ink transition-colors hover:border-ink sm:inline-flex"
               >
                 <UserCheck className="h-4 w-4 text-olive" aria-hidden="true" />
-                <span className="max-w-[110px] truncate">{demoAccount.name}</span>
+                <span className="max-w-[110px] truncate">{account.name}</span>
               </Link>
-            ) : (
+            ) : status !== 'guest' ? null : (
               <div className="hidden items-center gap-1.5 sm:flex">
                 <Link
                   to="/login"

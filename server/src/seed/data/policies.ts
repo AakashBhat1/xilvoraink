@@ -5,39 +5,46 @@ export const POLICY_DOCUMENTS: Record<PolicyDocument['key'], PolicyDocument> = {
     key: 'privacy',
     path: '/policies/privacy',
     eyebrow: 'Legal & Privacy Policy',
-    title: 'Privacy Policy (Client-Side Demonstration)',
-    subtitle:
-      'Transparent explanation of local browser storage used for saved libraries, reading preferences, demo accounts, and cart state.',
+    title: 'Privacy Policy',
+    subtitle: 'What Xilvora Ink stores about you, where it is kept and how you control it.',
     metaDescription:
-      'Xilvora Ink privacy policy explaining local browser persistence and non-transmitting demonstration workflows.',
-    lastReviewed: '2026-04-01 (Demo)',
+      'What Xilvora Ink stores about account holders and visitors, and how to control it.',
+    lastReviewed: '2026-12-27',
     sections: [
       {
-        id: 'local-only',
-        heading: '1. Zero Backend Data Transmission',
+        id: 'what-we-store',
+        heading: '1. What We Store When You Have an Account',
         paragraphs: [
-          'This Xilvora Ink frontend platform operates exclusively in your web browser. Form entries—including manuscript submission previews, contact inquiries, newsletter subscriptions, demo sign-in credentials, and simulated checkout steps—are never transmitted to an external server or stored on remote databases.',
-        ],
-      },
-      {
-        id: 'local-storage',
-        heading: '2. What Is Stored Locally',
-        paragraphs: [
-          'When you interact with site features, the following non-sensitive demonstration records are saved in browser localStorage:',
+          'If you create an account, these details are stored on our server:',
         ],
         bullets: [
-          'Saved articles, books, chapters, and reading history.',
-          'Reading accessibility preferences (text size and dyslexia-friendly spacing).',
-          'Demo shopping cart line items, promo code, and simulated order receipts.',
-          'Manuscript submission drafts and demo sign-in session state.',
-          'Cookie preference selections.',
+          'Your name, email address, institution, ORCID iD and what you say you do.',
+          'Your password, only in a scrambled form that cannot be turned back into the password.',
+          'Publications you save and up to 15 you viewed recently.',
+          'Devices you are signed in on: browser type, network (IP) address and time of last use.',
+          'A security log of changes such as a new password.',
         ],
       },
       {
-        id: 'clearing-data',
-        heading: '3. Clearing Your Local State',
+        id: 'without-account',
+        heading: '2. What Stays in Your Browser',
         paragraphs: [
-          'You may clear saved items, search history, cart items, or sign out of the demonstration account at any time from your Account, Saved Library, or browser developer tools.',
+          'Without an account, saved publications, recently viewed items, searches and your cart stay in this browser. Signing in does not add them to your account unless you agree.',
+          'These always stay in your browser and are removed when you sign out: your cart, recent searches, and drafts and test submissions of manuscripts and proposals. Book orders, manuscript submissions, proposals, contact messages and newsletter sign-ups are not sent to us yet.',
+        ],
+      },
+      {
+        id: 'services',
+        heading: '3. Services We Use',
+        paragraphs: [
+          'Pages reach you through Cloudflare, which sees your network address. Fonts are loaded from Google. An email delivery service receives your address and the text of the emails we send you about your account. We do not use advertising or analytics trackers.',
+        ],
+      },
+      {
+        id: 'your-control',
+        heading: '4. Your Choices',
+        paragraphs: [
+          'On the Account page you can change your details, sign out other devices and remove saved publications. Signing out removes your personal details from the browser you used.',
         ],
       },
     ],
@@ -74,23 +81,23 @@ export const POLICY_DOCUMENTS: Record<PolicyDocument['key'], PolicyDocument> = {
     eyebrow: 'Cookie & Storage Policy',
     title: 'Cookie & Local Storage Policy',
     subtitle:
-      'Granular transparency and user control over essential and optional demonstration preferences.',
+      'What is needed to run the site, and what you can turn off.',
     metaDescription:
-      'Manage essential and demonstration analytics/personalization storage preferences on Xilvora Ink.',
+      'Cookies and browser storage used by Xilvora Ink, and how to change your choices.',
     lastReviewed: '2026-04-01 (Demo)',
     sections: [
       {
         id: 'essential-storage',
-        heading: '1. Essential Local Storage',
+        heading: '1. Essential Cookies & Storage',
         paragraphs: [
-          'Essential storage preserves your saved publications, reading accessibility settings, cart state, and cookie consent choice across page reloads. No third-party ad-tech or cross-site tracking cookies are loaded.',
+          'When you sign in, we set one cookie that keeps you signed in, and a second one for up to 5 minutes if you use two-factor sign-in. Browser storage keeps your reading settings, cart, cookie choice and, without an account, your saved list. No advertising or tracking cookies are loaded.',
         ],
       },
       {
         id: 'optional-toggles',
-        heading: '2. Optional Demonstration Toggles',
+        heading: '2. Optional Choices',
         paragraphs: [
-          'Analytics (Demo) and Personalization (Demo) toggles inside the Cookie Preferences modal model standard publishing consent workflows without activating external telemetry.',
+          'Personalization remembers your recent searches and recently viewed publications. Turn it off and neither is recorded. Analytics is a preference for the future: no usage data is collected today.',
         ],
       },
     ],
@@ -230,6 +237,6 @@ export const PLATFORM_FAQS: FaqEntry[] = [
     category: 'Orders & Account',
     title: 'Are payments and manuscript submissions on this site live?',
     content:
-      'No. All manuscript submissions (/submit), contact inquiries (/contact), demo sign-in (/login), and book purchases (/cart and /checkout) operate strictly as client-side demonstrations persisted to your browser localStorage.',
+      'Not yet. Accounts and saved publications are real, and you need to sign in to check out. Checkout takes no payment and sends no order yet, and manuscript submissions (/submit) and contact messages (/contact) are previews that are not sent to us.',
   },
 ];

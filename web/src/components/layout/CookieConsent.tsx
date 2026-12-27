@@ -1,7 +1,7 @@
 import { ShieldCheck, SlidersHorizontal } from 'lucide-react';
 import { useEffect, useId, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { useLibrary } from '../../context/LibraryContext';
+import { usePublishingStore } from '../../store/usePublishingStore';
 import { Modal } from '../common/Modal';
 
 export interface CookieConsentProps {
@@ -13,7 +13,8 @@ export function CookieConsent({
   externalOpen = false,
   onExternalClose,
 }: CookieConsentProps) {
-  const { cookiePreferences, updateCookiePreferences } = useLibrary();
+  const cookiePreferences = usePublishingStore((s) => s.cookiePreferences);
+  const updateCookiePreferences = usePublishingStore((s) => s.updateCookiePreferences);
 
   const [modalOpen, setModalOpen] = useState(false);
   const [analyticsDemo, setAnalyticsDemo] = useState(
@@ -41,7 +42,6 @@ export function CookieConsent({
 
   const handleAcceptAll = () => {
     updateCookiePreferences({
-      essential: true,
       analyticsDemo: true,
       personalizationDemo: true,
     });
@@ -50,7 +50,6 @@ export function CookieConsent({
 
   const handleEssentialOnly = () => {
     updateCookiePreferences({
-      essential: true,
       analyticsDemo: false,
       personalizationDemo: false,
     });
@@ -59,7 +58,6 @@ export function CookieConsent({
 
   const handleSaveCustom = () => {
     updateCookiePreferences({
-      essential: true,
       analyticsDemo,
       personalizationDemo,
     });
@@ -83,12 +81,11 @@ export function CookieConsent({
               />
               <div className="min-w-0 text-sm text-ink">
                 <p className="font-semibold text-navy">
-                  Local Storage & Demonstration Cookie Preferences
+                  Cookies & Browser Storage
                 </p>
                 <p className="mt-0.5 text-xs leading-relaxed text-muted sm:text-sm">
-                  Xilvora Ink stores saved articles, reading history, and demo
-                  cart state strictly in your browser&apos;s LocalStorage with
-                  zero external tracking servers. Read our{' '}
+                  We use one cookie to keep you signed in, and browser storage for
+                  your cart and settings. No advertising or tracking. Read our{' '}
                   <Link
                     to="/policies/cookies"
                     className="font-bold text-ink underline decoration-lime decoration-2 underline-offset-2"
@@ -135,8 +132,8 @@ export function CookieConsent({
       <Modal
         isOpen={modalOpen}
         onClose={closePreferencesModal}
-        title="Privacy & Storage Preferences (Demo)"
-        subtitle="Manage client-side LocalStorage categories used in this frontend demonstration."
+        title="Privacy & Storage Preferences"
+        subtitle="Choose what this site may keep in your browser."
         size="md"
       >
         <div className="space-y-4">
@@ -147,8 +144,8 @@ export function CookieConsent({
                   Essential Platform Storage
                 </p>
                 <p className="mt-1 text-xs leading-relaxed text-muted">
-                  Required for saved reading list items, demonstration cart
-                  state, and consent persistence in LocalStorage.
+                  Needed to keep you signed in and to remember your cart, saved
+                  list and this choice.
                 </p>
               </div>
               <span className="shrink-0 rounded-editorial bg-lightBlue px-2.5 py-1 text-xs font-bold text-primary">
@@ -163,11 +160,10 @@ export function CookieConsent({
           >
             <div>
               <span className="block text-sm font-bold text-navy">
-                Analytics (Demo)
+                Analytics
               </span>
               <span className="mt-1 block text-xs leading-relaxed text-muted">
-                Simulates local readership telemetry preferences without sending
-                any data to external servers.
+                A preference for the future. No usage data is collected today.
               </span>
             </div>
             <input
@@ -185,11 +181,11 @@ export function CookieConsent({
           >
             <div>
               <span className="block text-sm font-bold text-navy">
-                Personalization (Demo)
+                Personalization
               </span>
               <span className="mt-1 block text-xs leading-relaxed text-muted">
-                Remembers recent search queries and recently viewed scholarly
-                records locally in your browser.
+                Remembers your recent searches and recently viewed publications.
+                Turn it off and neither is recorded.
               </span>
             </div>
             <input

@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { Bookmark, Download, Quote, ShoppingCart } from 'lucide-react';
 import type { Book } from '../../types/publishing';
 import type { CitationInput } from '../../types/search';
+import { useLibrary } from '../../context/LibraryContext';
 import { usePublishingStore } from '../../store/usePublishingStore';
 import { useToast } from '../../context/ToastContext';
 import { BookCoverSvg } from '../common/EditorialMedia';
@@ -16,8 +17,8 @@ export interface BookCardProps {
 
 export function BookCard({ book, layout = 'grid' }: BookCardProps) {
   const addToCart = usePublishingStore((s) => s.addToCart);
-  const toggleSaved = usePublishingStore((s) => s.toggleSaved);
-  const isSaved = usePublishingStore((s) => s.isSaved('book', book.slug));
+  const { isSaved: isItemSaved, toggleSaved } = useLibrary();
+  const isSaved = isItemSaved('book', book.slug);
   const { showToast } = useToast();
   const [citeOpen, setCiteOpen] = useState(false);
 
@@ -52,6 +53,7 @@ export function BookCard({ book, layout = 'grid' }: BookCardProps) {
       year: book.year,
       sampleDoi: book.sampleDoi,
     });
+    if (next === undefined) return;
     showToast({
       title: next ? 'Book Saved to Library' : 'Removed from Saved Library',
       message: book.title,

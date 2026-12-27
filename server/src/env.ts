@@ -73,6 +73,14 @@ export const envSchema = z
     TURNSTILE_SECRET_KEY: optionalNonEmptyString,
   })
   .superRefine((data, ctx) => {
+    if (data.NODE_ENV === 'production' && !data.PUBLIC_ORIGIN.startsWith('https://')) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['PUBLIC_ORIGIN'],
+        message: 'must use https in production, because sign-in cookies require it',
+      });
+    }
+
     if (data.EMAIL_MODE === 'resend') {
       if (!data.RESEND_API_KEY || data.RESEND_API_KEY.trim().length === 0) {
         ctx.addIssue({

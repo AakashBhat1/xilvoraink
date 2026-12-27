@@ -1,12 +1,17 @@
 import type { AcademicEvent } from '@xilvoraink/contracts';
 
-export const ACADEMIC_EVENTS: AcademicEvent[] = [
+/** Whether an event has ended is worked out by the database, so it is not part of the seed. */
+export type AcademicEventSeed = Omit<AcademicEvent, 'hasEnded'> & { startsAt: string; endsAt: string };
+
+export const ACADEMIC_EVENTS: AcademicEventSeed[] = [
   {
     id: 'evt-01',
     slug: 'symposium-mechanistic-interpretability-2026',
     title: 'Annual Symposium on Mechanistic Interpretability & AI Auditing (Demo)',
     eventType: 'Symposium',
     dateLabel: 'October 14–16, 2026',
+    startsAt: '2026-10-14T07:00:00Z',
+    endsAt: '2026-10-16T16:00:00Z',
     location: 'ETH Campus Lecture Hall & Online Stream (Demonstration)',
     format: 'Hybrid',
     subjectSlugs: ['computer-science', 'artificial-intelligence', 'law-policy'],
@@ -21,6 +26,8 @@ export const ACADEMIC_EVENTS: AcademicEvent[] = [
     title: 'Author Workshop: Reproducible Artifacts, Data Availability & LaTeX Preparation',
     eventType: 'Author Workshop',
     dateLabel: 'November 4, 2026 · 14:00 UTC',
+    startsAt: '2026-11-04T14:00:00Z',
+    endsAt: '2026-11-04T15:30:00Z',
     location: 'Online Interactive Session',
     format: 'Virtual',
     subjectSlugs: ['data-science', 'mathematics', 'engineering'],
@@ -35,6 +42,8 @@ export const ACADEMIC_EVENTS: AcademicEvent[] = [
     title: 'University Library Forum: COUNTER R5.1 Analytics & Evidence-Based Acquisition',
     eventType: 'Editorial Forum',
     dateLabel: 'November 19, 2026 · 15:30 UTC',
+    startsAt: '2026-11-19T15:30:00Z',
+    endsAt: '2026-11-19T17:00:00Z',
     location: 'Virtual Consortia Briefing',
     format: 'Virtual',
     subjectSlugs: ['information-technology', 'humanities', 'business'],
@@ -49,6 +58,8 @@ export const ACADEMIC_EVENTS: AcademicEvent[] = [
     title: 'Translational Medicine Webinar: Subgroup Calibration in Clinical Diagnostics',
     eventType: 'Webinar',
     dateLabel: 'December 3, 2026 · 16:00 UTC',
+    startsAt: '2026-12-03T16:00:00Z',
+    endsAt: '2026-12-03T17:00:00Z',
     location: 'Online Broadcast',
     format: 'Virtual',
     subjectSlugs: ['medicine', 'medical-and-health-sciences', 'life-sciences'],

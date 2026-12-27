@@ -1,5 +1,6 @@
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
+import { browserStorage, followOtherTabs } from './browserStorage';
 import { SEEDED_PROPOSALS, type AnyProposalRecord } from '../data/proposalSeeds';
 import { generateProposalReferenceId } from '../services/proposalService';
 import type {
@@ -26,7 +27,6 @@ export interface ProposalStoreState {
   journalDraft: SavedProposalDraft<JournalProposalData> | null;
   conferenceDraft: SavedProposalDraft<ConferenceProposalData> | null;
   notifications: ProposalNotification[];
-  demoAdminSignedIn: boolean;
 
   saveBookDraft: (step: number, data: BookProposalData) => void;
   clearBookDraft: () => void;
@@ -43,7 +43,6 @@ export interface ProposalStoreState {
   getProposalById: (referenceId: string) => AnyProposalRecord | undefined;
 
   // Editorial admin actions (demonstration role)
-  toggleDemoAdminSession: (signedIn: boolean) => void;
   updateProposalStatus: (
     referenceId: string,
     nextStatus: ProposalStatus,
@@ -67,6 +66,8 @@ export interface ProposalStoreState {
     resultingStatus?: ProposalStatus,
   ) => void;
   markProposalNotificationRead: (id: string) => void;
+  /** Removes drafts and proposals written in this browser. */
+  clearPersonalData: () => void;
 }
 
 const DEPARTMENT_BY_CATEGORY: Record<ProposalCategory, string> = {
@@ -75,32 +76,59 @@ const DEPARTMENT_BY_CATEGORY: Record<ProposalCategory, string> = {
   conference: 'Conference Proceedings & Symposia Desk (Demo)',
 };
 
+/** Drops stored parts that are not the shape the pages expect. */
+function readProposalState(stored: unknown): Partial<ProposalStoreState> {
+  if (typeof stored !== 'object' || stored === null) return {};
+  const { proposals, bookDraft, journalDraft, conferenceDraft, notifications } =
+    stored as Partial<ProposalStoreState>;
+  const isList = (value: unknown): boolean =>
+    Array.isArray(value) && value.every((entry) => typeof entry === 'object' && entry !== null);
+  // null counts: it means another tab cleared the draft.
+  const isDraft = (draft: unknown): boolean =>
+    draft === null ||
+    (typeof draft === 'object' && draft !== null && 'data' in draft && Boolean(draft.data));
+  return {
+    ...(isList(proposals) ? { proposals } : {}),
+    ...(isList(notifications) ? { notifications } : {}),
+    ...(isDraft(bookDraft) ? { bookDraft } : {}),
+    ...(isDraft(journalDraft) ? { journalDraft } : {}),
+    ...(isDraft(conferenceDraft) ? { conferenceDraft } : {}),
+  };
+}
+
+const INITIAL_DATA: Pick<
+  ProposalStoreState,
+  'proposals' | 'bookDraft' | 'journalDraft' | 'conferenceDraft' | 'notifications'
+> = {
+  proposals: SEEDED_PROPOSALS,
+  bookDraft: null,
+  journalDraft: null,
+  conferenceDraft: null,
+  notifications: [
+    {
+      id: 'p-notif-1',
+      proposalId: 'BOOK-2026-0001',
+      title: 'Demo Status Update: BOOK-2026-0001 Under External Review',
+      message: 'Two independent external commissioning referees assigned (simulated).',
+      createdAt: '2026-04-12T14:30:00.000Z',
+      read: false,
+    },
+    {
+      id: 'p-notif-2',
+      proposalId: 'JOUR-2026-0001',
+      title: 'Demo Editorial Inquiry: JOUR-2026-0001',
+      message: 'Journals Strategy Desk requested regional Associate Editor confirmations.',
+      createdAt: '2026-04-16T10:06:00.000Z',
+      read: false,
+    },
+  ],
+};
+
 export const useProposalStore = create<ProposalStoreState>()(
   persist(
     (set, get) => ({
-      proposals: SEEDED_PROPOSALS,
-      bookDraft: null,
-      journalDraft: null,
-      conferenceDraft: null,
-      demoAdminSignedIn: true,
-      notifications: [
-        {
-          id: 'p-notif-1',
-          proposalId: 'BOOK-2026-0001',
-          title: 'Demo Status Update: BOOK-2026-0001 Under External Review',
-          message: 'Two independent external commissioning referees assigned (simulated).',
-          createdAt: '2026-04-12T14:30:00.000Z',
-          read: false,
-        },
-        {
-          id: 'p-notif-2',
-          proposalId: 'JOUR-2026-0001',
-          title: 'Demo Editorial Inquiry: JOUR-2026-0001',
-          message: 'Journals Strategy Desk requested regional Associate Editor confirmations.',
-          createdAt: '2026-04-16T10:06:00.000Z',
-          read: false,
-        },
-      ],
+      ...INITIAL_DATA,
+      clearPersonalData: () => set({ ...INITIAL_DATA }),
 
       saveBookDraft: (step, data) =>
         set({
@@ -308,8 +336,6 @@ export const useProposalStore = create<ProposalStoreState>()(
         return get().proposals.find((p) => p.referenceId.toLowerCase() === clean);
       },
 
-      toggleDemoAdminSession: (signedIn) => set({ demoAdminSignedIn: signedIn }),
-
       updateProposalStatus: (referenceId, nextStatus, stageLabel, actor, note) => {
         const now = new Date().toISOString();
         set((state) => ({
@@ -458,8 +484,11 @@ export const useProposalStore = create<ProposalStoreState>()(
     }),
     {
       name: 'xilvora_proposals_store_v1',
-      storage: createJSONStorage(() => localStorage),
+      storage: createJSONStorage(() => browserStorage),
+      merge: (stored, current) => ({ ...current, ...readProposalState(stored) }),
       version: 1,
     },
   ),
 );
+
+followOtherTabs(useProposalStore);

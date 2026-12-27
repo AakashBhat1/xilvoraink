@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { z } from 'zod';
 import { useForm } from 'react-hook-form';
@@ -17,6 +17,7 @@ import { useToast } from '../context/ToastContext';
 import { usePageSeo } from '../utils/seo';
 import { EmptyState } from '../components/common/EmptyState';
 import { PageTransition } from '../components/common/MotionPrimitives';
+import { useAccount } from '../account/session';
 
 const checkoutSchema = z.object({
   customerName: z.string().min(2, 'Enter recipient full name.'),
@@ -45,7 +46,7 @@ export function CheckoutPage() {
   const { showToast } = useToast();
   const demoCart = usePublishingStore((s) => s.demoCart);
   const promoCode = usePublishingStore((s) => s.promoCode);
-  const demoAccount = usePublishingStore((s) => s.demoAccount);
+  const { account } = useAccount();
   const placeDemoOrder = usePublishingStore((s) => s.placeDemoOrder);
 
   const [paymentMethod, setPaymentMethod] = useState<
@@ -55,19 +56,26 @@ export function CheckoutPage() {
   const {
     register,
     handleSubmit,
-    formState: { errors },
+    formState: { errors, isSubmitting, isSubmitSuccessful },
   } = useForm<CheckoutFormValues>({
     resolver: zodResolver(checkoutSchema),
     defaultValues: {
-      customerName: demoAccount?.name ?? '',
-      customerEmail: demoAccount?.email ?? '',
-      institution: demoAccount?.institution ?? '',
+      customerName: account?.name ?? '',
+      customerEmail: account?.email ?? '',
+      institution: account?.institution ?? '',
       billingAddress: '',
       city: '',
       country: '',
       postalCode: '',
     },
   });
+
+  // Loaded early, so losing the connection after ordering cannot hide the confirmation.
+  useEffect(() => {
+    void import('./OrderConfirmationPage').catch((error: unknown) =>
+      console.warn('The confirmation page could not be loaded early', error),
+    );
+  }, []);
 
   if (demoCart.length === 0) {
     return (
@@ -432,7 +440,8 @@ export function CheckoutPage() {
 
                 <button
                   type="submit"
-                  className="flex min-h-[46px] w-full items-center justify-center gap-2 rounded-full bg-lime px-6 text-sm font-bold text-ink hover:bg-lime-hover"
+                  disabled={isSubmitting || isSubmitSuccessful}
+                  className="flex min-h-[46px] w-full items-center justify-center gap-2 rounded-full bg-lime px-6 text-sm font-bold text-ink hover:bg-lime-hover disabled:opacity-60"
                 >
                   <span>Complete Simulated Order</span>
                   <ArrowRight className="h-4 w-4" aria-hidden="true" />

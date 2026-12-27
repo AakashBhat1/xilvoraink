@@ -1,4 +1,4 @@
-import type { CatalogueResource, SearchResultItem } from '@xilvoraink/contracts';
+import type { Account, CatalogueResource, SavedItem, SearchResultItem } from '@xilvoraink/contracts';
 import { vi } from 'vitest';
 import { DEMO_CATALOGUE } from './catalogueFixtures';
 
@@ -29,8 +29,50 @@ function searchArticles(query: string): SearchResultItem[] {
     }));
 }
 
-function respond(url: URL): Response {
-  const [resource = '', slug] = url.pathname.replace(/^\/api\/v1\//, '').split('/');
+/** What the pretend server knows about who is signed in. Tests change it through `mockAccount`. */
+interface AccountState {
+  account: Account | null;
+  registrationOpen: boolean;
+  saved: SavedItem[];
+}
+let accountState: AccountState = { account: null, registrationOpen: true, saved: [] };
+
+export function mockAccount(state: Partial<AccountState>): void {
+  accountState = { ...accountState, ...state };
+}
+
+function respondToAccount(route: string, method: string, body: string): Response | undefined {
+  if (route === 'auth/session') {
+    const { account, registrationOpen } = accountState;
+    return json({ success: true, data: { account, registrationOpen } });
+  }
+  if (route === 'auth/sign-out') {
+    mockAccount({ account: null });
+    return json({ success: true, data: { status: 'signed_out' } });
+  }
+  if (route.startsWith('me/') && !accountState.account) {
+    return json({ success: false, error: { code: 'SIGN_IN_REQUIRED', message: 'Please sign in.' } }, 401);
+  }
+  if (route === 'me/saved' && method === 'POST') {
+    const item = JSON.parse(body) as SavedItem;
+    mockAccount({ saved: [{ ...item, savedAt: '2026-12-27T00:00:00.000Z' }, ...accountState.saved] });
+    return json({ success: true, data: { status: 'saved' } }, 201);
+  }
+  if (route === 'me/guest-import') {
+    const { savedItems } = JSON.parse(body) as { savedItems: SavedItem[] };
+    mockAccount({ saved: [...savedItems, ...accountState.saved] });
+    return json({ success: true, data: { imported: true } });
+  }
+  if (route === 'me/saved') return json({ success: true, data: accountState.saved });
+  if (route.startsWith('me/')) return json({ success: true, data: [] });
+  return undefined;
+}
+
+function respond(url: URL, method: string, body: string): Response {
+  const route = url.pathname.replace(/^\/api\/v1\//, '');
+  const accountAnswer = respondToAccount(route, method, body);
+  if (accountAnswer) return accountAnswer;
+  const [resource = '', slug] = route.split('/');
   if (resource === 'stats') {
     return json({
       success: true,
@@ -77,8 +119,11 @@ function respond(url: URL): Response {
 
 /** Serves the demo catalogue through `fetch`, in the same envelope as the real API. */
 export function mockCatalogueApi() {
-  const fetchMock = vi.fn((input: RequestInfo | URL) =>
-    Promise.resolve(respond(new URL(String(input), 'http://localhost'))),
+  accountState = { account: null, registrationOpen: true, saved: [] };
+  const fetchMock = vi.fn((input: RequestInfo | URL, init?: RequestInit) =>
+    Promise.resolve(
+      respond(new URL(String(input), 'http://localhost'), init?.method ?? 'GET', String(init?.body ?? '')),
+    ),
   );
   vi.stubGlobal('fetch', fetchMock);
   return fetchMock;

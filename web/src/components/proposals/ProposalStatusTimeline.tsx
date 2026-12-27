@@ -5,6 +5,7 @@ import {
   type ProposalStatus,
   type ProposalStatusHistoryEntry,
 } from '@xilvoraink/contracts';
+import { formatMoment } from '../../utils/dates';
 
 export interface ProposalStatusTimelineProps {
   category: ProposalCategory;
@@ -72,7 +73,7 @@ export function ProposalStatusTimeline({
               <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
                 <span className="font-bold text-ink">{entry.stageLabel}</span>
                 <span className="text-muted">
-                  {new Date(entry.timestamp).toLocaleString()} · Simulated Log
+                  {formatMoment(entry.timestamp)} · Simulated Log
                 </span>
               </div>
               <p className="mt-1 text-sm text-charcoal">{entry.note}</p>

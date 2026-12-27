@@ -1,9 +1,14 @@
 import { create } from 'zustand';
 import { persist, createJSONStorage } from 'zustand/middleware';
+import { browserStorage, followOtherTabs } from './browserStorage';
+import {
+  MAX_CART_QUANTITY,
+  migratePersistedState,
+  readPersistedState,
+} from './persistedPublishingState';
 import type { AuthorSubmissionDraft, DemoSubmissionRecord } from '../types/publishing';
 import type {
   CookiePreferences,
-  DemoAccount,
   DemoCartItem,
   DemoOrder,
   ReadingPreferences,
@@ -68,30 +73,6 @@ const SEEDED_SUBMISSIONS: DemoSubmissionRecord[] = [
   },
 ];
 
-const DEFAULT_NOTIFICATIONS = [
-  {
-    id: 'notif-1',
-    title: 'Demo Review Update: XLV-MS-2026-0917 has minor revision feedback',
-    date: '2026-04-21',
-    read: false,
-    to: '/author/submissions',
-  },
-  {
-    id: 'notif-2',
-    title: 'Call for Papers: Mechanistic Interpretability & Auditing (Closes Oct 2026)',
-    date: '2026-04-15',
-    read: false,
-    to: '/call-for-papers',
-  },
-  {
-    id: 'notif-3',
-    title: 'Open Artifact Verification Charter updated for Volume 6',
-    date: '2026-04-05',
-    read: true,
-    to: '/open-access',
-  },
-];
-
 export interface PublishingStoreState {
   // Reading preferences
   readingPrefs: ReadingPreferences;
@@ -148,17 +129,16 @@ export interface PublishingStoreState {
     payload: Omit<DemoOrder, 'id' | 'placedAt' | 'isSimulated'>,
   ) => DemoOrder;
 
-  // Demo Auth
-  demoAccount: DemoAccount | null;
-  signInDemo: (
-    account: Omit<DemoAccount, 'isSignedIn' | 'signedInAt'> & {
-      signedInAt?: string;
-    },
-  ) => void;
-  updateAccountProfile: (
-    patch: Partial<Pick<DemoAccount, 'name' | 'institution' | 'orcidDemo' | 'role'>>,
-  ) => void;
-  signOutDemo: () => void;
+  /** Names this browser's guest data, so the server adds it to an account only once. */
+  guestId: string;
+  /** The account this browser's personal data belongs to; null while used by a guest. */
+  ownerId: string | null;
+  setOwner: (ownerId: string) => void;
+  /** Changes whenever personal data is cleared, so forms still open in any tab start empty. */
+  personalDataId: string;
+  /** Removes everything about a person. Reading settings and the cookie choice stay. */
+  clearPersonalData: () => void;
+  clearSavedLibrary: () => void;
 
   // Manuscript submission draft & demo tracking
   submissionDraft: AuthorSubmissionDraft | null;
@@ -166,11 +146,26 @@ export interface PublishingStoreState {
   clearSubmissionDraft: () => void;
   submittedManuscripts: DemoSubmissionRecord[];
   addSubmittedManuscript: (record: DemoSubmissionRecord) => void;
-
-  // Notifications
-  notifications: typeof DEFAULT_NOTIFICATIONS;
-  markNotificationRead: (id: string) => void;
 }
+
+/** Recording recent activity is allowed until the visitor turns it off. */
+export const allowsPersonalization = (preferences: CookiePreferences | null): boolean =>
+  preferences?.personalizationDemo ?? true;
+
+const limitQuantity = (quantity: number): number =>
+  Math.min(MAX_CART_QUANTITY, Math.trunc(quantity));
+
+const NO_PERSONAL_DATA = {
+  ownerId: null,
+  savedArticles: [],
+  recentlyViewed: [],
+  searchHistory: [],
+  demoCart: [],
+  promoCode: '',
+  orders: [],
+  submissionDraft: null,
+  submittedManuscripts: SEEDED_SUBMISSIONS,
+} satisfies Partial<PublishingStoreState>;
 
 export const usePublishingStore = create<PublishingStoreState>()(
   persist(
@@ -238,7 +233,7 @@ export const usePublishingStore = create<PublishingStoreState>()(
       searchHistory: [],
       addSearchQuery: (query) => {
         const trimmed = query.trim();
-        if (!trimmed) return;
+        if (!trimmed || !allowsPersonalization(get().cookiePreferences)) return;
         const deduped = get().searchHistory.filter(
           (q) => q.toLowerCase() !== trimmed.toLowerCase(),
         );
@@ -269,14 +264,14 @@ export const usePublishingStore = create<PublishingStoreState>()(
           const updated = [...current];
           updated[idx] = {
             ...updated[idx],
-            quantity: updated[idx].quantity + Math.max(1, item.quantity),
+            quantity: limitQuantity(updated[idx].quantity + Math.max(1, item.quantity)),
           };
           set({ demoCart: updated });
         } else {
           set({
             demoCart: [
               ...current,
-              { ...item, quantity: Math.max(1, item.quantity) },
+              { ...item, quantity: limitQuantity(Math.max(1, item.quantity)) },
             ],
           });
         }
@@ -291,7 +286,7 @@ export const usePublishingStore = create<PublishingStoreState>()(
               )
             : current.map((entry) =>
                 entry.bookSlug === bookSlug && entry.format === format
-                  ? { ...entry, quantity }
+                  ? { ...entry, quantity: limitQuantity(quantity) }
                   : entry,
               );
         set({ demoCart: next });
@@ -319,7 +314,7 @@ export const usePublishingStore = create<PublishingStoreState>()(
           set({
             demoCart: withoutOld.map((item) =>
               item.bookSlug === bookSlug && item.format === newFormat
-                ? { ...item, quantity: item.quantity + source.quantity }
+                ? { ...item, quantity: limitQuantity(item.quantity + source.quantity) }
                 : item,
             ),
           });
@@ -390,22 +385,18 @@ export const usePublishingStore = create<PublishingStoreState>()(
         return order;
       },
 
-      demoAccount: null,
-      signInDemo: (account) =>
+      guestId: crypto.randomUUID(),
+      personalDataId: '',
+      ownerId: null,
+      setOwner: (ownerId) => set({ ownerId }),
+      clearPersonalData: () =>
         set({
-          demoAccount: {
-            ...account,
-            isSignedIn: true,
-            signedInAt: account.signedInAt ?? new Date().toISOString(),
-          },
+          ...NO_PERSONAL_DATA,
+          guestId: crypto.randomUUID(),
+          personalDataId: crypto.randomUUID(),
         }),
-      updateAccountProfile: (patch) =>
-        set((state) =>
-          state.demoAccount
-            ? { demoAccount: { ...state.demoAccount, ...patch } }
-            : state,
-        ),
-      signOutDemo: () => set({ demoAccount: null }),
+      clearSavedLibrary: () =>
+        set({ savedArticles: [], recentlyViewed: [], guestId: crypto.randomUUID() }),
 
       submissionDraft: null,
       saveSubmissionDraft: (draft) =>
@@ -423,18 +414,13 @@ export const usePublishingStore = create<PublishingStoreState>()(
           submittedManuscripts: [record, ...state.submittedManuscripts],
           submissionDraft: null,
         })),
-
-      notifications: DEFAULT_NOTIFICATIONS,
-      markNotificationRead: (id) =>
-        set((state) => ({
-          notifications: state.notifications.map((n) =>
-            n.id === id ? { ...n, read: true } : n,
-          ),
-        })),
     }),
     {
       name: 'xilvora_publishing_store_v2',
-      storage: createJSONStorage(() => localStorage),
+      storage: createJSONStorage(() => browserStorage),
+      version: 1,
+      migrate: migratePersistedState,
+      merge: (stored, current) => ({ ...current, ...readPersistedState(stored) }),
       partialize: (state) => ({
         readingPrefs: state.readingPrefs,
         savedArticles: state.savedArticles,
@@ -444,11 +430,14 @@ export const usePublishingStore = create<PublishingStoreState>()(
         demoCart: state.demoCart,
         promoCode: state.promoCode,
         orders: state.orders,
-        demoAccount: state.demoAccount,
+        guestId: state.guestId,
+        personalDataId: state.personalDataId,
+        ownerId: state.ownerId,
         submissionDraft: state.submissionDraft,
         submittedManuscripts: state.submittedManuscripts,
-        notifications: state.notifications,
       }),
     },
   ),
 );
+
+followOtherTabs(usePublishingStore);

@@ -268,9 +268,10 @@ export function SubmissionForm({
 
   const handleSubmitDemo = () => {
     if (!validateCurrentStep()) return;
-    const today = new Date().toISOString().slice(0, 10);
+    // The author's own calendar date, in the YYYY-MM-DD form that en-CA uses.
+    const today = new Date().toLocaleDateString('en-CA');
     const record: DemoSubmissionRecord = {
-      id: `XLV-DEMO-2026-${Math.floor(1000 + Math.random() * 8999)}`,
+      id: `XLV-DEMO-${new Date().getUTCFullYear()}-${Math.floor(1000 + Math.random() * 8999)}`,
       manuscriptTitle: title.trim(),
       journalSlug: selectedJournal.slug,
       journalTitle: selectedJournal.title,

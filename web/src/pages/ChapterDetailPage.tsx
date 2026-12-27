@@ -86,6 +86,7 @@ export function ChapterDetailPage() {
       year: chapter.year,
       sampleDoi: chapter.sampleDoi,
     });
+    if (nextState === undefined) return;
     showToast({
       title: nextState ? 'Saved to Reading List' : 'Removed from Reading List',
       message: chapter.title,

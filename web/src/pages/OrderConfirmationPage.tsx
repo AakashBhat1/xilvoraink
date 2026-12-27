@@ -4,6 +4,7 @@ import { usePublishingStore } from '../store/usePublishingStore';
 import { usePageSeo } from '../utils/seo';
 import { ErrorState } from '../components/common/ErrorState';
 import { PageTransition } from '../components/common/MotionPrimitives';
+import { formatMoment } from '../utils/dates';
 
 export function OrderConfirmationPage() {
   const { id } = useParams<{ id: string }>();
@@ -48,7 +49,7 @@ export function OrderConfirmationPage() {
               </h1>
               <p className="mt-1 text-sm text-muted">
                 Demonstration receipt <strong className="text-ink">{order.id}</strong>{' '}
-                recorded locally on {new Date(order.placedAt).toLocaleDateString()}.
+                recorded locally on {formatMoment(order.placedAt)}.
                 No payment or physical shipment was triggered.
               </p>
             </div>

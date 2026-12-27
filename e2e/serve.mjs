@@ -1,8 +1,9 @@
 // Serves the production build for Playwright: disposable PostgreSQL 18, migrations, demo seed, API + SPA.
 import { execFileSync, spawn } from 'node:child_process';
 import { randomBytes } from 'node:crypto';
+import { mkdirSync, writeFileSync } from 'node:fs';
 import { setTimeout as sleep } from 'node:timers/promises';
-import removeE2eDatabase, { E2E_DATABASE_CONTAINER } from './database.mjs';
+import removeE2eDatabase, { E2E_DATABASE_CONTAINER, E2E_ENV_FILE } from './database.mjs';
 
 const PORT = '4173';
 const DB_READY_ATTEMPTS = 60;
@@ -61,6 +62,9 @@ try {
     WEB_DIST_DIR: 'web/dist',
     UPLOADS_DIR: 'test-results/uploads',
   };
+  // Lets the tests read the emails this server would have sent.
+  mkdirSync('node_modules/.cache', { recursive: true });
+  writeFileSync(E2E_ENV_FILE, JSON.stringify({ DATABASE_URL: env.DATABASE_URL, SESSION_SECRET: env.SESSION_SECRET }));
   for (const job of ['migrate', 'seed']) {
     execFileSync(process.execPath, [`server/dist/${job}.js`], { env, stdio: 'inherit' });
   }
