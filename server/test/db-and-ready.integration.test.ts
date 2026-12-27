@@ -1,7 +1,4 @@
-import { execFileSync } from 'node:child_process';
-import { randomBytes } from 'node:crypto';
 import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
-import { createServer } from 'node:net';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
@@ -14,6 +11,7 @@ import { createApp } from '../src/app';
 import { runMigrateCli } from '../src/cli/migrate';
 import { createDbClient, type Sql } from '../src/db/client';
 import {
+  loadMigrationFiles,
   MigrationIntegrityError,
   resolveDefaultMigrationsDir,
   runMigrations,
@@ -23,52 +21,14 @@ import { startServer } from '../src/index';
 import { createLogger } from '../src/log';
 import { createSystemRepository } from '../src/repositories/systemRepository';
 import { createHealthService } from '../src/services/healthService';
+import { getFreeLocalPort, startTestDatabase, type TestDatabase } from './support/testDatabase';
 
 const TEST_SESSION_SECRET = '9f8e7d6c5b4a3f2e1d0c9b8a7f6e5d4c3b2a1f099887766';
 
-async function getFreeLocalPort(): Promise<number> {
-  return await new Promise<number>((resolve, reject) => {
-    const srv = createServer();
-    srv.once('error', reject);
-    srv.listen(0, '127.0.0.1', () => {
-      const addr = srv.address();
-      if (!addr || typeof addr === 'string') {
-        srv.close(() => reject(new Error('Could not allocate TCP port')));
-        return;
-      }
-      const { port } = addr;
-      srv.close((err) => {
-        if (err) {
-          reject(err);
-          return;
-        }
-        resolve(port);
-      });
-    });
-  });
-}
-
-async function waitForPostgresReady(sql: Sql, timeoutMs = 40_000): Promise<void> {
-  const deadline = Date.now() + timeoutMs;
-  let lastError: unknown;
-
-  while (Date.now() < deadline) {
-    try {
-      await sql`SELECT 1`;
-      return;
-    } catch (error: unknown) {
-      lastError = error;
-      await new Promise((resolve) => setTimeout(resolve, 400));
-    }
-  }
-
-  throw new Error(
-    `PostgreSQL 18 container did not become ready within ${String(timeoutMs)}ms: ${String(lastError)}`,
-  );
-}
+const ALL_MIGRATIONS = loadMigrationFiles(resolveDefaultMigrationsDir()).map(({ id }) => id);
 
 describe('PostgreSQL 18 migrations, system tables & /ready integration', () => {
-  const containerName = `xilvoraink-pg18-test-${randomBytes(4).toString('hex')}`;
+  let database: TestDatabase | undefined;
   const tempDirs: string[] = [];
   let databaseUrl = '';
   let sql!: Sql;
@@ -79,49 +39,16 @@ describe('PostgreSQL 18 migrations, system tables & /ready integration', () => {
   });
 
   beforeAll(async () => {
-    const hostPort = await getFreeLocalPort();
-    const pgUser = 'xilvoraink_test';
-    const pgPassword = 'pg18_test_password_secure';
-    const pgDb = 'xilvoraink_test';
-
-    execFileSync(
-      'docker',
-      [
-        'run',
-        '-d',
-        '--rm',
-        '--name',
-        containerName,
-        '-p',
-        `127.0.0.1:${String(hostPort)}:5432`,
-        '-e',
-        `POSTGRES_DB=${pgDb}`,
-        '-e',
-        `POSTGRES_USER=${pgUser}`,
-        '-e',
-        `POSTGRES_PASSWORD=${pgPassword}`,
-        'postgres:18-alpine',
-      ],
-      { stdio: 'pipe' },
-    );
-
-    databaseUrl = `postgres://${pgUser}:${pgPassword}@127.0.0.1:${String(hostPort)}/${pgDb}`;
-    sql = createDbClient(databaseUrl, { max: 4, statementTimeoutMs: 5_000 });
-    await waitForPostgresReady(sql);
+    database = await startTestDatabase();
+    databaseUrl = database.url;
+    sql = database.sql;
   });
 
   afterAll(async () => {
     for (const dir of tempDirs.splice(0)) {
       rmSync(dir, { recursive: true, force: true });
     }
-    if (sql) {
-      await sql.end({ timeout: 5 });
-    }
-    try {
-      execFileSync('docker', ['rm', '-f', containerName], { stdio: 'pipe' });
-    } catch {
-      // Container already stopped/removed via --rm
-    }
+    await database?.stop();
   });
 
   it('reports 503 MIGRATIONS_PENDING on /ready before migrations run, while /health returns 200', async () => {
@@ -153,7 +80,7 @@ describe('PostgreSQL 18 migrations, system tables & /ready integration', () => {
 
   it('applies 001_system_baseline once, is idempotent on second run, and detects tampered or missing migrations', async () => {
     const firstRun = await runMigrations(sql);
-    expect(firstRun).toEqual(['001_system_baseline']);
+    expect(firstRun).toEqual(ALL_MIGRATIONS);
 
     const secondRun = await runMigrations(sql);
     expect(secondRun).toEqual([]);
@@ -359,7 +286,7 @@ describe('PostgreSQL 18 migrations, system tables & /ready integration', () => {
         migrationsApplied: number;
       }>;
       expect(liveBody.success).toBe(true);
-      expect(liveBody.data.migrationsApplied).toBe(1);
+      expect(liveBody.data.migrationsApplied).toBe(ALL_MIGRATIONS.length);
     } finally {
       await running.close();
     }

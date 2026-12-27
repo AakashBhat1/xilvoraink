@@ -7,7 +7,7 @@ import {
   LockOpen,
   Quote,
 } from 'lucide-react';
-import { getArticleBySlug, ARTICLES } from '../data/articles';
+import { useCatalogueRecord, useCatalogues } from '../api/catalogue';
 import { usePublishingStore } from '../store/usePublishingStore';
 import { useToast } from '../context/ToastContext';
 import { usePageSeo } from '../utils/seo';
@@ -26,8 +26,9 @@ import { ShareButton } from '../components/scholarly/ShareButton';
 import { TableOfContents } from '../components/scholarly/TableOfContents';
 
 export function ArticleDetailPage() {
+  const [allArticles] = useCatalogues('articles');
   const { slug } = useParams<{ slug: string }>();
-  const article = slug ? getArticleBySlug(slug) : undefined;
+  const article = useCatalogueRecord('articles', slug);
 
   const { showToast } = useToast();
   const recordView = usePublishingStore((s) => s.recordView);
@@ -98,7 +99,7 @@ export function ArticleDetailPage() {
     urlPath: `/articles/${article.slug}`,
   };
 
-  const relatedArticles = ARTICLES.filter(
+  const relatedArticles = allArticles.filter(
     (a) =>
       a.slug !== article.slug &&
       a.subjectSlugs.some((s) => article.subjectSlugs.includes(s)),

@@ -12,12 +12,14 @@ import {
   Network,
   Search,
 } from 'lucide-react';
-import { RESEARCHER_PROFILES } from '../data/profiles';
+import { useCatalogues, useCatalogueStats } from '../api/catalogue';
 import { usePageSeo } from '../utils/seo';
 import { ScholarAvatarSvg } from '../components/common/EditorialMedia';
 import { PageTransition } from '../components/common/MotionPrimitives';
 
 export function AboutPage() {
+  const [allPeople] = useCatalogues('people');
+  const stats = useCatalogueStats();
   usePageSeo({
     title: 'About Xilvora Ink — Mission, Heritage & Open Access | Xilvora Ink',
     description:
@@ -25,7 +27,7 @@ export function AboutPage() {
     canonicalPath: '/about',
   });
 
-  const leadership = RESEARCHER_PROFILES.slice(0, 4);
+  const leadership = allPeople.slice(0, 4);
 
   return (
     <PageTransition>
@@ -94,7 +96,7 @@ export function AboutPage() {
                       Portfolio Scope (Demo)
                     </p>
                     <p className="text-base font-bold text-ink">
-                      14 Journals · 10 Monographs · 21 Subjects
+                      {`${stats.journals} Journals · ${stats.books} Monographs · ${stats.subjects} Subjects`}
                     </p>
                   </div>
                   <Globe className="h-6 w-6 text-olive" aria-hidden="true" />

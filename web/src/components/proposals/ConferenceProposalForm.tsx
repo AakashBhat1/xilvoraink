@@ -10,7 +10,7 @@ import {
   RotateCcw,
   Save,
 } from 'lucide-react';
-import { SUBJECTS } from '../../data/subjects';
+import { useCatalogues } from '../../api/catalogue';
 import { DOCUMENT_SLOTS_BY_CATEGORY } from '../../data/proposalGuidelines';
 import {
   CONFERENCE_STEP_FIELDS,
@@ -54,7 +54,7 @@ function createDefaultConferenceData(): ConferenceProposalData {
     editionNumber: '1st Edition',
     conferenceCategoryType: 'International Conference',
     conferenceTheme: '',
-    mainSubject: SUBJECTS[0]?.slug ?? 'computer-science',
+    mainSubject: 'artificial-intelligence',
     secondarySubjects: '',
     conferenceWebsite: '',
     conferenceStartDate: '2026-11-12',
@@ -170,6 +170,7 @@ function createDefaultConferenceData(): ConferenceProposalData {
 }
 
 export function ConferenceProposalForm() {
+  const [allSubjects] = useCatalogues('subjects');
   const prefersReducedMotion = useReducedMotion();
   const { showToast } = useToast();
 
@@ -488,7 +489,7 @@ export function ConferenceProposalForm() {
                       error={errors.mainSubject?.message}
                     >
                       <select {...register('mainSubject')} className={INPUT_CLASS}>
-                        {SUBJECTS.map((s) => (
+                        {allSubjects.map((s) => (
                           <option key={s.slug} value={s.slug}>
                             {s.name}
                           </option>

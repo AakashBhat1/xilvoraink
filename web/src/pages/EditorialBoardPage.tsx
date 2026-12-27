@@ -1,9 +1,8 @@
 import { useId, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Info, Search, X } from 'lucide-react';
+import { useCatalogues } from '../api/catalogue';
 import type { SubjectSlug } from '../types/publishing';
-import { RESEARCHER_PROFILES } from '../data/profiles';
-import { SUBJECTS } from '../data/subjects';
 import { usePageSeo } from '../utils/seo';
 import { PageHeader } from '../components/common/PageHeader';
 import { EditorialProfileCard } from '../components/scholarly/EditorialProfileCard';
@@ -18,6 +17,7 @@ const BOARD_ROLES = [
 ] as const;
 
 export function EditorialBoardPage() {
+  const [allPeople, allSubjects] = useCatalogues('people', 'subjects');
   usePageSeo({
     title: 'Editorial Board Directory (Demonstration Profiles)',
     description:
@@ -36,7 +36,7 @@ export function EditorialBoardPage() {
 
   const filteredProfiles = useMemo(() => {
     const q = query.trim().toLowerCase();
-    return RESEARCHER_PROFILES.filter((profile) => {
+    return allPeople.filter((profile) => {
       const roleMatch =
         selectedRole === 'All' || profile.boardRole === selectedRole;
       const subjectMatch =
@@ -52,7 +52,7 @@ export function EditorialBoardPage() {
         );
       return roleMatch && subjectMatch && queryMatch;
     });
-  }, [query, selectedSubject, selectedRole]);
+  }, [query, allPeople, selectedRole, selectedSubject]);
 
   const resetFilters = () => {
     setQuery('');
@@ -144,8 +144,8 @@ export function EditorialBoardPage() {
               }
               className="mt-1.5 min-h-[44px] w-full rounded-editorial border border-border bg-white px-3 text-base text-ink"
             >
-              <option value="all">All 15 Disciplines</option>
-              {SUBJECTS.map((subject) => (
+              <option value="all">{`All ${allSubjects.length} Disciplines`}</option>
+              {allSubjects.map((subject) => (
                 <option key={subject.slug} value={subject.slug}>
                   {subject.name}
                 </option>
@@ -182,7 +182,7 @@ export function EditorialBoardPage() {
         <div className="flex flex-wrap items-center justify-between gap-2 text-sm text-muted">
           <p>
             Showing <strong className="text-navy">{filteredProfiles.length}</strong>{' '}
-            of {RESEARCHER_PROFILES.length} demonstration editorial board members
+            of {allPeople.length} demonstration editorial board members
           </p>
           {(query || selectedSubject !== 'all' || selectedRole !== 'All') && (
             <button

@@ -1,22 +1,24 @@
 import { Link, useParams } from 'react-router-dom';
 import { ShieldCheck } from 'lucide-react';
-import { POLICY_DOCUMENTS, type PolicyDocument } from '../data/policies';
+import { useCatalogues } from '../api/catalogue';
 import { usePublishingStore } from '../store/usePublishingStore';
 import { useToast } from '../context/ToastContext';
 import { usePageSeo } from '../utils/seo';
 import { PageHeader } from '../components/common/PageHeader';
 import { ErrorState } from '../components/common/ErrorState';
+import type { PolicyDocument } from '../types/publishing';
 
 export function PolicyDocumentPage({
   policyKey: propKey,
 }: {
   policyKey?: PolicyDocument['key'];
 }) {
+  const [allPolicies] = useCatalogues('policies');
   const { policyKey: paramKey } = useParams<{
     policyKey?: PolicyDocument['key'];
   }>();
   const resolvedKey = propKey ?? paramKey;
-  const doc = resolvedKey ? POLICY_DOCUMENTS[resolvedKey] : undefined;
+  const doc = allPolicies.find((policy) => policy.key === resolvedKey);
 
   const cookiePreferences = usePublishingStore((s) => s.cookiePreferences);
   const updateCookiePreferences = usePublishingStore(
@@ -44,8 +46,6 @@ export function PolicyDocumentPage({
       </div>
     );
   }
-
-  const allPolicies = Object.values(POLICY_DOCUMENTS);
 
   return (
     <div>

@@ -1,4 +1,4 @@
-import type { NewsItem } from '../types/publishing';
+import type { NewsItem } from '@xilvoraink/contracts';
 
 export const NEWS_ITEMS: NewsItem[] = [
   {
@@ -95,14 +95,18 @@ export const NEWS_ITEMS: NewsItem[] = [
     ],
     relatedLinks: [
       { label: 'Read Accessibility Statement', to: '/accessibility' },
-      { label: 'Read a Sample Article', to: '/articles/sparse-autoencoder-auditing-multimodal-transformers' },
+      {
+        label: 'Read a Sample Article',
+        to: '/articles/sparse-autoencoder-auditing-multimodal-transformers',
+      },
       { label: 'Visit Help Center', to: '/help' },
     ],
   },
   {
     id: 'news-06',
     slug: 'sustainability-commitments-and-environmental-research-collections',
-    title: 'Advancing Sustainability Science: Circular Materials, Hydrology & Decarbonized Operations',
+    title:
+      'Advancing Sustainability Science: Circular Materials, Hydrology & Decarbonized Operations',
     category: 'Open Science',
     publishedDate: '2026-01-19',
     author: 'Xilvora Ink Sustainability & Heritage Desk (Demo)',
@@ -138,7 +142,3 @@ export const NEWS_ITEMS: NewsItem[] = [
     ],
   },
 ];
-
-export function getNewsBySlug(slug: string): NewsItem | undefined {
-  return NEWS_ITEMS.find((item) => item.slug === slug);
-}

@@ -9,8 +9,9 @@ import {
 } from 'lucide-react';
 import { useEffect, useId, useRef, useState, type MouseEvent } from 'react';
 import { Link, useLocation } from 'react-router-dom';
+import { useSubjectsForNavigation } from '../../api/catalogue';
+import type { Subject } from '../../types/publishing';
 import { usePublishingStore } from '../../store/usePublishingStore';
-import { SUBJECTS } from '../../data/subjects';
 import { GlobalSearch } from '../search/GlobalSearch';
 import { BrandWordmark } from '../common/EditorialMedia';
 
@@ -26,95 +27,98 @@ interface MobileSection {
   links: { label: string; to: string }[];
 }
 
-const MOBILE_SECTIONS: MobileSection[] = [
-  {
-    id: 'journals',
-    title: 'Journals & Articles',
-    links: [
-      { label: 'Journals Directory', to: '/journals' },
-      { label: 'Articles Discovery', to: '/articles' },
-      { label: 'Special Issues', to: '/special-issues' },
-      { label: 'Calls for Papers', to: '/call-for-papers' },
-    ],
-  },
-  {
-    id: 'books',
-    title: 'Books & Collections',
-    links: [
-      { label: 'Books Catalog', to: '/books' },
-      { label: 'Book Chapters', to: '/chapters' },
-      { label: 'Book Series', to: '/series' },
-      { label: 'Curated Collections', to: '/collections' },
-      { label: 'Conference Proceedings', to: '/proceedings' },
-    ],
-  },
-  {
-    id: 'subjects',
-    title: `Subjects (${SUBJECTS.length})`,
-    links: [
-      { label: 'All Subjects', to: '/subjects' },
-      ...SUBJECTS.slice(0, 8).map((s) => ({
-        label: s.name,
-        to: `/subjects/${s.slug}`,
-      })),
-    ],
-  },
-  {
-    id: 'publish-with-us',
-    title: 'Publish With Us (Proposals)',
-    links: [
-      { label: 'Publish With Us Overview', to: '/publish-with-us' },
-      { label: 'Submit a Publishing Proposal', to: '/submit-proposal' },
-      { label: 'Propose a Book', to: '/publish-with-us/books' },
-      { label: 'Propose a Journal', to: '/publish-with-us/journals' },
-      { label: 'Conference Proceedings', to: '/publish-with-us/conference-proceedings' },
-      { label: 'Publishing Guidelines & Templates', to: '/publishing-guidelines' },
-      { label: 'Proposal Tracking', to: '/proposal-tracking' },
-      { label: 'Proposal FAQ', to: '/proposal-faq' },
-    ],
-  },
-  {
-    id: 'authors',
-    title: 'For Authors & Editors',
-    links: [
-      { label: 'For Authors Hub', to: '/authors' },
-      { label: 'Submit Manuscript', to: '/submit' },
-      { label: 'Submission Tracking', to: '/author/submissions' },
-      { label: 'Author Guidelines', to: '/authors/guidelines' },
-      { label: 'Open Access Policy', to: '/open-access' },
-      { label: 'APC & Waivers', to: '/apc' },
-      { label: 'Publication Ethics', to: '/publication-ethics' },
-    ],
-  },
-  {
-    id: 'institutions',
-    title: 'Librarians & Institutions',
-    links: [
-      { label: 'Librarian Hub', to: '/librarians' },
-      { label: 'Institutional Access', to: '/institutions' },
-      { label: 'For Editors & Societies', to: '/editors' },
-      { label: 'For Reviewers', to: '/reviewers' },
-    ],
-  },
-  {
-    id: 'about',
-    title: 'About & Support',
-    links: [
-      { label: 'About Us', to: '/about' },
-      { label: 'Insights & News', to: '/news' },
-      { label: 'Academic Events', to: '/events' },
-      { label: 'Help & FAQ', to: '/faq' },
-      { label: 'Contact Us', to: '/contact' },
-      { label: 'Site Map', to: '/sitemap' },
-    ],
-  },
-];
+function buildMobileSections(subjects: readonly Subject[]): MobileSection[] {
+  return [
+    {
+      id: 'journals',
+      title: 'Journals & Articles',
+      links: [
+        { label: 'Journals Directory', to: '/journals' },
+        { label: 'Articles Discovery', to: '/articles' },
+        { label: 'Special Issues', to: '/special-issues' },
+        { label: 'Calls for Papers', to: '/call-for-papers' },
+      ],
+    },
+    {
+      id: 'books',
+      title: 'Books & Collections',
+      links: [
+        { label: 'Books Catalog', to: '/books' },
+        { label: 'Book Chapters', to: '/chapters' },
+        { label: 'Book Series', to: '/series' },
+        { label: 'Curated Collections', to: '/collections' },
+        { label: 'Conference Proceedings', to: '/proceedings' },
+      ],
+    },
+    {
+      id: 'subjects',
+      title: subjects.length > 0 ? `Subjects (${subjects.length})` : 'Subjects',
+      links: [
+        { label: 'All Subjects', to: '/subjects' },
+        ...subjects.slice(0, 8).map((s) => ({
+          label: s.name,
+          to: `/subjects/${s.slug}`,
+        })),
+      ],
+    },
+    {
+      id: 'publish-with-us',
+      title: 'Publish With Us (Proposals)',
+      links: [
+        { label: 'Publish With Us Overview', to: '/publish-with-us' },
+        { label: 'Submit a Publishing Proposal', to: '/submit-proposal' },
+        { label: 'Propose a Book', to: '/publish-with-us/books' },
+        { label: 'Propose a Journal', to: '/publish-with-us/journals' },
+        { label: 'Conference Proceedings', to: '/publish-with-us/conference-proceedings' },
+        { label: 'Publishing Guidelines & Templates', to: '/publishing-guidelines' },
+        { label: 'Proposal Tracking', to: '/proposal-tracking' },
+        { label: 'Proposal FAQ', to: '/proposal-faq' },
+      ],
+    },
+    {
+      id: 'authors',
+      title: 'For Authors & Editors',
+      links: [
+        { label: 'For Authors Hub', to: '/authors' },
+        { label: 'Submit Manuscript', to: '/submit' },
+        { label: 'Submission Tracking', to: '/author/submissions' },
+        { label: 'Author Guidelines', to: '/authors/guidelines' },
+        { label: 'Open Access Policy', to: '/open-access' },
+        { label: 'APC & Waivers', to: '/apc' },
+        { label: 'Publication Ethics', to: '/publication-ethics' },
+      ],
+    },
+    {
+      id: 'institutions',
+      title: 'Librarians & Institutions',
+      links: [
+        { label: 'Librarian Hub', to: '/librarians' },
+        { label: 'Institutional Access', to: '/institutions' },
+        { label: 'For Editors & Societies', to: '/editors' },
+        { label: 'For Reviewers', to: '/reviewers' },
+      ],
+    },
+    {
+      id: 'about',
+      title: 'About & Support',
+      links: [
+        { label: 'About Us', to: '/about' },
+        { label: 'Insights & News', to: '/news' },
+        { label: 'Academic Events', to: '/events' },
+        { label: 'Help & FAQ', to: '/faq' },
+        { label: 'Contact Us', to: '/contact' },
+        { label: 'Site Map', to: '/sitemap' },
+      ],
+    },
+  ];
+}
 
 export function MobileNavigation({
   isOpen,
   onClose,
   id,
 }: MobileNavigationProps) {
+  const allSubjects = useSubjectsForNavigation();
   const dialogRef = useRef<HTMLDialogElement | null>(null);
   const sheetRef = useRef<HTMLDivElement | null>(null);
   const [openSections, setOpenSections] = useState<string[]>(['journals']);
@@ -256,7 +260,7 @@ export function MobileNavigation({
             </div>
 
             <nav aria-label="Mobile navigation" className="divide-y divide-border">
-              {MOBILE_SECTIONS.map((section) => {
+              {buildMobileSections(allSubjects).map((section) => {
                 const expanded = openSections.includes(section.id);
                 const panelId = `${baseId}-${section.id}`;
                 return (

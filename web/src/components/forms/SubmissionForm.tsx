@@ -14,9 +14,8 @@ import {
   Trash2,
   Upload,
 } from 'lucide-react';
+import { useCatalogues } from '../../api/catalogue';
 import type { ArticleType, DemoSubmissionRecord } from '../../types/publishing';
-import { JOURNALS } from '../../data/journals';
-import { SPECIAL_ISSUES } from '../../data/specialIssues';
 import { usePublishingStore } from '../../store/usePublishingStore';
 import { useToast } from '../../context/ToastContext';
 
@@ -64,6 +63,7 @@ export function SubmissionForm({
   preselectedJournalSlug = '',
   preselectedSpecialIssueSlug = '',
 }: SubmissionFormProps) {
+  const [allJournals, allSpecialIssues] = useCatalogues('journals', 'special-issues');
   const { showToast } = useToast();
   const submissionDraft = usePublishingStore((s) => s.submissionDraft);
   const saveSubmissionDraft = usePublishingStore((s) => s.saveSubmissionDraft);
@@ -74,7 +74,7 @@ export function SubmissionForm({
 
   const [step, setStep] = useState<number>(submissionDraft?.step ?? 1);
   const [journalSlug, setJournalSlug] = useState<string>(
-    preselectedJournalSlug || submissionDraft?.journalSlug || JOURNALS[0].slug,
+    preselectedJournalSlug || submissionDraft?.journalSlug || allJournals[0].slug,
   );
   const [specialIssueSlug, setSpecialIssueSlug] = useState<string>(
     preselectedSpecialIssueSlug,
@@ -130,7 +130,7 @@ export function SubmissionForm({
     useState<DemoSubmissionRecord | null>(null);
 
   const selectedJournal =
-    JOURNALS.find((j) => j.slug === journalSlug) ?? JOURNALS[0];
+    allJournals.find((j) => j.slug === journalSlug) ?? allJournals[0];
 
   const handleFileSelection = (file: File | undefined) => {
     if (!file) return;
@@ -477,7 +477,7 @@ export function SubmissionForm({
                 onChange={(e) => setJournalSlug(e.target.value)}
                 className="min-h-[44px] w-full rounded-full border border-border bg-page px-5 text-sm text-ink focus:border-ink"
               >
-                {JOURNALS.map((j) => (
+                {allJournals.map((j) => (
                   <option key={j.slug} value={j.slug}>
                     {j.title} ({j.accessModel} · {j.sampleIssnOnline})
                   </option>
@@ -498,7 +498,7 @@ export function SubmissionForm({
                 className="min-h-[44px] w-full rounded-full border border-border bg-page px-5 text-sm text-ink focus:border-ink"
               >
                 <option value="">Regular Issue Submission</option>
-                {SPECIAL_ISSUES.map((si) => (
+                {allSpecialIssues.map((si) => (
                   <option key={si.slug} value={si.slug}>
                     {si.title} ({si.status})
                   </option>

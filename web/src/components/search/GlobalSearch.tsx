@@ -9,8 +9,12 @@ import {
 } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { usePublishingStore } from '../../store/usePublishingStore';
-import type { SearchScope, SearchSuggestion } from '../../types/search';
-import { getSearchSuggestions } from '../../utils/searchEngine';
+import { MIN_SUGGESTION_LENGTH, useSearchSuggestions } from '../../api/catalogue';
+import type { SearchScope } from '../../types/search';
+import { useDebouncedValue } from '../../utils/useDebouncedValue';
+
+const SUGGESTION_DELAY_MS = 180;
+const MAX_SUGGESTIONS = 7;
 
 export interface GlobalSearchProps {
   initialQuery?: string;
@@ -73,11 +77,13 @@ export function GlobalSearch({
   }, [initialScope]);
 
   const trimmed = query.trim();
-  const suggestions: SearchSuggestion[] =
-    trimmed.length >= 2 ? getSearchSuggestions(trimmed, 7) : [];
+  const suggestions = useSearchSuggestions(
+    useDebouncedValue(trimmed, SUGGESTION_DELAY_MS),
+    MAX_SUGGESTIONS,
+  );
 
-  const showRecent = isOpen && trimmed.length < 2 && searchHistory.length > 0;
-  const showSuggestions = isOpen && trimmed.length >= 2 && suggestions.length > 0;
+  const showRecent = isOpen && trimmed.length < MIN_SUGGESTION_LENGTH && searchHistory.length > 0;
+  const showSuggestions = isOpen && trimmed.length >= MIN_SUGGESTION_LENGTH && suggestions.length > 0;
   const dropdownVisible = showRecent || showSuggestions;
 
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
@@ -186,7 +192,7 @@ export function GlobalSearch({
               aria-autocomplete="list"
               aria-expanded={dropdownVisible}
               aria-controls={dropdownVisible ? listId : undefined}
-              className="min-h-[40px] w-full rounded-full bg-transparent px-4 pr-9 text-sm text-ink placeholder:text-muted focus:outline-none"
+              className="[&::-webkit-search-cancel-button]:hidden min-h-[40px] w-full rounded-full bg-transparent px-4 pr-9 text-sm text-ink placeholder:text-muted focus:outline-none"
             />
             {query && (
               <button

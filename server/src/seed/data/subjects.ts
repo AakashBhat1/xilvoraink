@@ -1,4 +1,4 @@
-import type { Subject, SubjectSlug } from '../types/publishing';
+import type { Subject } from '@xilvoraink/contracts';
 
 export const SUBJECTS: Subject[] = [
   {
@@ -16,6 +16,7 @@ export const SUBJECTS: Subject[] = [
       'Federated & Privacy-Preserving Learning',
     ],
     iconName: 'BrainCircuit',
+    relatedSlugs: ['artificial-intelligence', 'computer-science', 'data-science'],
     demoCounts: {
       journals: 5,
       articles: 6,
@@ -37,6 +38,7 @@ export const SUBJECTS: Subject[] = [
       'High-Performance Computing',
     ],
     iconName: 'Cpu',
+    relatedSlugs: ['computer-science', 'artificial-intelligence', 'data-science'],
     demoCounts: {
       journals: 4,
       articles: 5,
@@ -58,6 +60,7 @@ export const SUBJECTS: Subject[] = [
       'Resilient Urban Infrastructure',
     ],
     iconName: 'Cog',
+    relatedSlugs: ['engineering', 'materials-science', 'electronics', 'robotics'],
     demoCounts: {
       journals: 4,
       articles: 4,
@@ -79,6 +82,7 @@ export const SUBJECTS: Subject[] = [
       'Streaming Telemetry & Anomaly Detection',
     ],
     iconName: 'BarChart3',
+    relatedSlugs: ['data-science', 'artificial-intelligence', 'mathematics'],
     demoCounts: {
       journals: 5,
       articles: 5,
@@ -100,6 +104,7 @@ export const SUBJECTS: Subject[] = [
       'Safe Human-Robot Interaction',
     ],
     iconName: 'Bot',
+    relatedSlugs: ['robotics', 'engineering', 'artificial-intelligence'],
     demoCounts: {
       journals: 2,
       articles: 2,
@@ -121,6 +126,7 @@ export const SUBJECTS: Subject[] = [
       'Incident Telemetry & Threat Modeling',
     ],
     iconName: 'Server',
+    relatedSlugs: ['information-technology', 'computer-science'],
     demoCounts: {
       journals: 3,
       articles: 3,
@@ -142,6 +148,7 @@ export const SUBJECTS: Subject[] = [
       'RF & Millimeter-Wave Circuits',
     ],
     iconName: 'CircuitBoard',
+    relatedSlugs: ['electronics', 'engineering', 'physics'],
     demoCounts: {
       journals: 2,
       articles: 3,
@@ -163,6 +170,7 @@ export const SUBJECTS: Subject[] = [
       'Structure-Preserving Numerical Methods',
     ],
     iconName: 'Sigma',
+    relatedSlugs: ['mathematics', 'physics', 'data-science'],
     demoCounts: {
       journals: 3,
       articles: 3,
@@ -184,6 +192,7 @@ export const SUBJECTS: Subject[] = [
       'Computational Astrophysics',
     ],
     iconName: 'Atom',
+    relatedSlugs: ['physics', 'mathematics', 'materials-science'],
     demoCounts: {
       journals: 3,
       articles: 3,
@@ -205,6 +214,7 @@ export const SUBJECTS: Subject[] = [
       'Retrosynthetic Reaction Planning',
     ],
     iconName: 'FlaskConical',
+    relatedSlugs: ['chemistry', 'materials-science'],
     demoCounts: {
       journals: 2,
       articles: 2,
@@ -226,6 +236,7 @@ export const SUBJECTS: Subject[] = [
       'In-Situ Electron Microscopy',
     ],
     iconName: 'Layers',
+    relatedSlugs: ['materials-science', 'chemistry', 'engineering'],
     demoCounts: {
       journals: 2,
       articles: 2,
@@ -247,6 +258,7 @@ export const SUBJECTS: Subject[] = [
       'Urban Microclimate Adaptation',
     ],
     iconName: 'Leaf',
+    relatedSlugs: ['environmental-science', 'earth-climate'],
     demoCounts: {
       journals: 1,
       articles: 4,
@@ -268,6 +280,7 @@ export const SUBJECTS: Subject[] = [
       'Health Equity & Implementation Science',
     ],
     iconName: 'HeartPulse',
+    relatedSlugs: ['medical-and-health-sciences', 'medicine', 'life-sciences'],
     demoCounts: {
       journals: 1,
       articles: 3,
@@ -289,6 +302,7 @@ export const SUBJECTS: Subject[] = [
       'Qualitative & Mixed-Methods Inquiry',
     ],
     iconName: 'Users',
+    relatedSlugs: ['social-sciences', 'law-policy', 'humanities'],
     demoCounts: {
       journals: 3,
       articles: 4,
@@ -310,6 +324,7 @@ export const SUBJECTS: Subject[] = [
       'R&D Portfolio Governance',
     ],
     iconName: 'Briefcase',
+    relatedSlugs: ['business-and-management', 'business'],
     demoCounts: {
       journals: 2,
       articles: 3,
@@ -331,6 +346,7 @@ export const SUBJECTS: Subject[] = [
       'Global Health Systems',
     ],
     iconName: 'HeartPulse',
+    relatedSlugs: ['medicine', 'medical-and-health-sciences', 'life-sciences'],
     demoCounts: {
       journals: 2,
       articles: 4,
@@ -352,6 +368,7 @@ export const SUBJECTS: Subject[] = [
       'Digital Platform Regulation',
     ],
     iconName: 'TrendingUp',
+    relatedSlugs: ['business', 'business-and-management', 'social-sciences'],
     demoCounts: {
       journals: 2,
       articles: 3,
@@ -373,6 +390,7 @@ export const SUBJECTS: Subject[] = [
       'Ethics of Autonomous Systems',
     ],
     iconName: 'BookOpen',
+    relatedSlugs: ['humanities', 'social-sciences', 'law-policy'],
     demoCounts: {
       journals: 2,
       articles: 3,
@@ -394,6 +412,7 @@ export const SUBJECTS: Subject[] = [
       'Bioinformatics Pipelines',
     ],
     iconName: 'Dna',
+    relatedSlugs: ['life-sciences', 'medical-and-health-sciences', 'chemistry'],
     demoCounts: {
       journals: 2,
       articles: 3,
@@ -415,6 +434,7 @@ export const SUBJECTS: Subject[] = [
       'Digital Public Infrastructure Policy',
     ],
     iconName: 'Scale',
+    relatedSlugs: ['law-policy', 'social-sciences', 'business-and-management'],
     demoCounts: {
       journals: 2,
       articles: 3,
@@ -436,6 +456,7 @@ export const SUBJECTS: Subject[] = [
       'Earth-Observation Data Assimilation',
     ],
     iconName: 'Globe',
+    relatedSlugs: ['earth-climate', 'environmental-science', 'engineering'],
     demoCounts: {
       journals: 2,
       articles: 3,
@@ -443,35 +464,3 @@ export const SUBJECTS: Subject[] = [
     },
   },
 ];
-
-export const SUBJECT_ALIAS_MAP: Record<SubjectSlug, SubjectSlug[]> = {
-  'computer-science': ['computer-science', 'artificial-intelligence', 'data-science'],
-  'artificial-intelligence': ['artificial-intelligence', 'computer-science', 'data-science'],
-  engineering: ['engineering', 'materials-science', 'electronics', 'robotics'],
-  'data-science': ['data-science', 'artificial-intelligence', 'mathematics'],
-  robotics: ['robotics', 'engineering', 'artificial-intelligence'],
-  'information-technology': ['information-technology', 'computer-science'],
-  electronics: ['electronics', 'engineering', 'physics'],
-  mathematics: ['mathematics', 'physics', 'data-science'],
-  physics: ['physics', 'mathematics', 'materials-science'],
-  chemistry: ['chemistry', 'materials-science'],
-  'materials-science': ['materials-science', 'chemistry', 'engineering'],
-  'environmental-science': ['environmental-science', 'earth-climate'],
-  'medical-and-health-sciences': ['medical-and-health-sciences', 'medicine', 'life-sciences'],
-  'social-sciences': ['social-sciences', 'law-policy', 'humanities'],
-  'business-and-management': ['business-and-management', 'business'],
-  medicine: ['medicine', 'medical-and-health-sciences', 'life-sciences'],
-  business: ['business', 'business-and-management', 'social-sciences'],
-  humanities: ['humanities', 'social-sciences', 'law-policy'],
-  'life-sciences': ['life-sciences', 'medical-and-health-sciences', 'chemistry'],
-  'law-policy': ['law-policy', 'social-sciences', 'business-and-management'],
-  'earth-climate': ['earth-climate', 'environmental-science', 'engineering'],
-};
-
-export function getSubjectBySlug(slug: string): Subject | undefined {
-  return SUBJECTS.find((subject) => subject.slug === (slug as SubjectSlug));
-}
-
-export function getRelatedSubjectSlugs(slug: SubjectSlug): SubjectSlug[] {
-  return SUBJECT_ALIAS_MAP[slug] ?? [slug];
-}

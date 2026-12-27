@@ -1,4 +1,4 @@
-import type { AcademicEvent } from '../types/publishing';
+import type { AcademicEvent } from '@xilvoraink/contracts';
 
 export const ACADEMIC_EVENTS: AcademicEvent[] = [
   {

@@ -1,10 +1,11 @@
-import type { ConferenceProceedings } from '../types/publishing';
+import type { ConferenceProceedings } from '@xilvoraink/contracts';
 
 export const PROCEEDINGS: ConferenceProceedings[] = [
   {
     id: 'proc-01',
     slug: 'icai-audit-2026-zurich',
-    title: 'Proceedings of the 4th International Conference on AI Auditing & Mechanistic Verification',
+    title:
+      'Proceedings of the 4th International Conference on AI Auditing & Mechanistic Verification',
     acronym: 'ICAI-Audit 2026',
     conferenceName: 'International Conference on AI Auditing & Mechanistic Verification',
     location: 'Zurich, Switzerland',
@@ -206,7 +207,8 @@ export const PROCEEDINGS: ConferenceProceedings[] = [
   {
     id: 'proc-03',
     slug: 'icrtm-robotics-tokyo-2025',
-    title: 'Proceedings of the International Conference on Compliant Robotics & Tactile Intelligence',
+    title:
+      'Proceedings of the International Conference on Compliant Robotics & Tactile Intelligence',
     acronym: 'ICRTI 2025',
     conferenceName: 'International Conference on Compliant Robotics & Tactile Intelligence',
     location: 'Tokyo, Japan',
@@ -399,8 +401,7 @@ export const PROCEEDINGS: ConferenceProceedings[] = [
         ],
         pages: '43–57',
         sampleDoi: '10.0000/demo.xilvora.2025.7044',
-        abstract:
-          'Analyzes bond-dimension truncation error under non-Markovian bath coupling.',
+        abstract: 'Analyzes bond-dimension truncation error under non-Markovian bath coupling.',
         track: 'Quantum Simulation',
       },
     ],
@@ -408,7 +409,8 @@ export const PROCEEDINGS: ConferenceProceedings[] = [
   {
     id: 'proc-05',
     slug: 'clim-hydro-singapore-2025',
-    title: 'Proceedings of the Asia-Pacific Conference on Climate Adaptation, Hydrology & Circular Materials',
+    title:
+      'Proceedings of the Asia-Pacific Conference on Climate Adaptation, Hydrology & Circular Materials',
     acronym: 'APCHM 2025',
     conferenceName: 'Asia-Pacific Conference on Climate Adaptation, Hydrology & Circular Materials',
     location: 'Singapore',
@@ -567,8 +569,7 @@ export const PROCEEDINGS: ConferenceProceedings[] = [
         ],
         pages: '16–28',
         sampleDoi: '10.0000/demo.xilvora.2024.7062',
-        abstract:
-          'Reports 94% analytical concordance across ambient clinic lighting conditions.',
+        abstract: 'Reports 94% analytical concordance across ambient clinic lighting conditions.',
         track: 'Point-of-Care Diagnostics',
       },
       {
@@ -601,14 +602,9 @@ export const PROCEEDINGS: ConferenceProceedings[] = [
         ],
         pages: '43–55',
         sampleDoi: '10.0000/demo.xilvora.2024.7064',
-        abstract:
-          'Examines nurse-and-patient co-governance panels in municipal clinic scheduling.',
+        abstract: 'Examines nurse-and-patient co-governance panels in municipal clinic scheduling.',
         track: 'Health Policy',
       },
     ],
   },
 ];
-
-export function getProceedingsBySlug(slug: string): ConferenceProceedings | undefined {
-  return PROCEEDINGS.find((item) => item.slug === slug);
-}

@@ -72,15 +72,17 @@ export function registerSpaHandler(
 
     const html = injectHeadMeta(cachedIndexTemplate, publicOrigin, mergedMeta);
 
+    const status = resolvedMeta?.status ?? 200;
+
     c.header('Content-Type', 'text/html; charset=utf-8');
     c.header('Cache-Control', 'no-cache');
 
     if (c.req.method === 'HEAD') {
       c.header('Content-Length', String(Buffer.byteLength(html, 'utf8')));
-      return c.body(null, 200);
+      return c.body(null, status);
     }
 
-    return c.body(html, 200);
+    return c.body(html, status);
   };
 
   app.on(['GET', 'HEAD'], '*', renderSpaDocument);

@@ -1,13 +1,14 @@
 import { Link, useParams } from 'react-router-dom';
 import { ArrowLeft, ArrowRight, Calendar, User } from 'lucide-react';
-import { getNewsBySlug, NEWS_ITEMS } from '../data/news';
+import { useCatalogueRecord, useCatalogues } from '../api/catalogue';
 import { usePageSeo } from '../utils/seo';
 import { PageHeader } from '../components/common/PageHeader';
 import { ErrorState } from '../components/common/ErrorState';
 
 export function NewsDetailPage() {
+  const [allNews] = useCatalogues('news');
   const { slug = '' } = useParams<{ slug: string }>();
-  const item = getNewsBySlug(slug);
+  const item = useCatalogueRecord('news', slug);
 
   usePageSeo({
     title: item ? item.title : 'News Article Not Found',
@@ -30,7 +31,7 @@ export function NewsDetailPage() {
     );
   }
 
-  const otherNews = NEWS_ITEMS.filter((n) => n.slug !== item.slug).slice(0, 3);
+  const otherNews = allNews.filter((n) => n.slug !== item.slug).slice(0, 3);
 
   return (
     <div>

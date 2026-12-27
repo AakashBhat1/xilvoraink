@@ -7,8 +7,7 @@ import {
   FileText,
   MapPin,
 } from 'lucide-react';
-import { getProceedingsBySlug } from '../data/proceedings';
-import { getSubjectBySlug } from '../data/subjects';
+import { findBySlug, useCatalogueRecord, useCatalogues } from '../api/catalogue';
 import { useLibrary } from '../context/LibraryContext';
 import { useToast } from '../context/ToastContext';
 import type { CitationInput } from '../types/search';
@@ -22,8 +21,9 @@ import { DownloadButton } from '../components/scholarly/DownloadButton';
 import { ShareButton } from '../components/scholarly/ShareButton';
 
 export function ProceedingsDetailPage() {
+  const [allSubjects] = useCatalogues('subjects');
   const { slug = '' } = useParams<{ slug: string }>();
-  const proceedings = getProceedingsBySlug(slug);
+  const proceedings = useCatalogueRecord('proceedings', slug);
   const { recordView, isSaved, toggleSaved } = useLibrary();
   const { showToast } = useToast();
 
@@ -223,7 +223,7 @@ export function ProceedingsDetailPage() {
 
             <div className="flex flex-wrap gap-1.5">
               {proceedings.subjectSlugs.map((subSlug) => {
-                const sub = getSubjectBySlug(subSlug);
+                const sub = findBySlug(allSubjects, subSlug);
                 return (
                   <Link
                     key={subSlug}

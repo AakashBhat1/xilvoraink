@@ -1,8 +1,7 @@
 import { useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { BookOpen, Calendar, Layers } from 'lucide-react';
-import { getJournalBySlug } from '../data/journals';
-import { ARTICLES } from '../data/articles';
+import { useCatalogueRecord, useCatalogues } from '../api/catalogue';
 import { usePageSeo } from '../utils/seo';
 import { PageHeader } from '../components/common/PageHeader';
 import { ErrorState } from '../components/common/ErrorState';
@@ -12,12 +11,13 @@ import { ArticleCard } from '../components/scholarly/ArticleCard';
 import { JournalCoverSvg } from '../components/common/EditorialMedia';
 
 export function JournalIssuesPage() {
+  const [allArticles] = useCatalogues('articles');
   const { slug = '' } = useParams<{ slug: string }>();
-  const journal = getJournalBySlug(slug);
+  const journal = useCatalogueRecord('journals', slug);
 
   const journalArticles = useMemo(
-    () => (journal ? ARTICLES.filter((a) => a.journalSlug === journal.slug) : []),
-    [journal],
+    () => (journal ? allArticles.filter((a) => a.journalSlug === journal.slug) : []),
+    [allArticles, journal],
   );
 
   const volumes = useMemo(

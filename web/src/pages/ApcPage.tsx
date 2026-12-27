@@ -1,7 +1,7 @@
 import { useId, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Building2, Calculator, Info, Search } from 'lucide-react';
-import { JOURNALS } from '../data/journals';
+import { useCatalogues } from '../api/catalogue';
 import { usePageSeo } from '../utils/seo';
 import { PageHeader } from '../components/common/PageHeader';
 import { SectionHeading } from '../components/common/SectionHeading';
@@ -40,6 +40,7 @@ const DEMO_PARTNER_INSTITUTIONS = [
 ];
 
 export function ApcPage() {
+  const [allJournals] = useCatalogues('journals');
   usePageSeo({
     title: 'Article Processing Charges (APC) & Waivers (Demo)',
     description:
@@ -50,7 +51,7 @@ export function ApcPage() {
 
   const baseId = useId();
   const [selectedJournalSlug, setSelectedJournalSlug] = useState(
-    JOURNALS[0]?.slug ?? '',
+    allJournals[0]?.slug ?? '',
   );
   const [scenario, setScenario] = useState<
     'standard' | 'institutional' | 'early-career' | 'equity'
@@ -58,8 +59,8 @@ export function ApcPage() {
   const [institutionQuery, setInstitutionQuery] = useState('');
 
   const selectedJournal = useMemo(
-    () => JOURNALS.find((j) => j.slug === selectedJournalSlug) ?? JOURNALS[0],
-    [selectedJournalSlug],
+    () => allJournals.find((j) => j.slug === selectedJournalSlug) ?? allJournals[0],
+    [allJournals, selectedJournalSlug],
   );
 
   const estimatorResult = useMemo(() => {
@@ -183,7 +184,7 @@ export function ApcPage() {
                   onChange={(e) => setSelectedJournalSlug(e.target.value)}
                   className="mt-1.5 min-h-[44px] w-full rounded-editorial border border-border bg-white px-3 text-base text-ink"
                 >
-                  {JOURNALS.map((j) => (
+                  {allJournals.map((j) => (
                     <option key={j.slug} value={j.slug}>
                       {j.title} ({j.accessModel})
                     </option>
@@ -287,7 +288,7 @@ export function ApcPage() {
                 </tr>
               </thead>
               <tbody className="divide-y divide-border">
-                {JOURNALS.map((journal) => (
+                {allJournals.map((journal) => (
                   <tr key={journal.id} className="hover:bg-surface/60">
                     <th scope="row" className="px-4 py-3 font-medium text-navy">
                       <Link

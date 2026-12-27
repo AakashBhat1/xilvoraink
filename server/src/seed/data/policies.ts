@@ -1,18 +1,4 @@
-export interface PolicyDocument {
-  key: 'privacy' | 'terms' | 'cookies' | 'retraction' | 'copyright' | 'peer-review';
-  path: string;
-  eyebrow: string;
-  title: string;
-  subtitle: string;
-  metaDescription: string;
-  lastReviewed: string;
-  sections: {
-    id: string;
-    heading: string;
-    paragraphs: string[];
-    bullets?: string[];
-  }[];
-}
+import type { FaqEntry, PolicyDocument } from '@xilvoraink/contracts';
 
 export const POLICY_DOCUMENTS: Record<PolicyDocument['key'], PolicyDocument> = {
   privacy: {
@@ -63,8 +49,7 @@ export const POLICY_DOCUMENTS: Record<PolicyDocument['key'], PolicyDocument> = {
     title: 'Terms of Use & Demonstration Integrity Charter',
     subtitle:
       'Usage terms governing demonstration bibliographic records, simulated checkout workflows, and open-access licensing illustrations.',
-    metaDescription:
-      'Terms of use and scholarly demonstration integrity rules for Xilvora Ink.',
+    metaDescription: 'Terms of use and scholarly demonstration integrity rules for Xilvora Ink.',
     lastReviewed: '2026-04-01 (Demo)',
     sections: [
       {
@@ -203,13 +188,6 @@ export const POLICY_DOCUMENTS: Record<PolicyDocument['key'], PolicyDocument> = {
     ],
   },
 };
-
-export interface FaqEntry {
-  id: string;
-  category: 'Authors' | 'Peer Review' | 'Open Access & APCs' | 'Librarians' | 'Orders & Account';
-  title: string;
-  content: string;
-}
 
 export const PLATFORM_FAQS: FaqEntry[] = [
   {

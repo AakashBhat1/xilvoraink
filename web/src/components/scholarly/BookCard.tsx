@@ -76,7 +76,7 @@ export function BookCard({ book, layout = 'grid' }: BookCardProps) {
     <article
       className={`group min-w-0 rounded-card border border-border bg-page shadow-ambient transition-colors hover:border-ink ${
         isRow
-          ? 'flex flex-col gap-6 p-5 sm:flex-row sm:items-start'
+          ? 'flex flex-col gap-4 p-5'
           : 'flex h-full flex-col justify-between p-4'
       }`}
     >
@@ -188,7 +188,7 @@ export function BookCard({ book, layout = 'grid' }: BookCardProps) {
       </div>
 
       {isRow ? (
-        <div className="mt-4 flex flex-wrap items-center gap-2.5 border-t border-border pt-4 sm:mt-0 sm:w-full">
+        <div className="flex flex-wrap items-center gap-2.5 border-t border-border pt-4">
           <Link
             to={`/books/${book.slug}`}
             className="inline-flex min-h-[38px] items-center rounded-full bg-lime px-5 py-2 text-xs font-bold text-ink transition-colors hover:bg-lime-hover"

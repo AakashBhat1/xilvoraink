@@ -8,8 +8,13 @@ import { createDbClient, type Sql } from './db/client';
 import { loadEnv, resolveWebDistDir, type Env } from './env';
 import type { Logger } from './log';
 import { log } from './log';
+import { createCatalogueRepository } from './repositories/catalogueRepository';
+import { createSearchRepository } from './repositories/searchRepository';
 import { createSystemRepository } from './repositories/systemRepository';
+import { createCatalogueService } from './services/catalogueService';
 import { createHealthService } from './services/healthService';
+import { createPageMetaService } from './services/pageMetaService';
+import { createSitemapService } from './services/sitemapService';
 
 export interface RunningServer {
   server: ServerType;
@@ -45,9 +50,22 @@ export async function startServer(
     logger,
   });
 
+  const catalogueRepository = createCatalogueRepository(sql);
+  const catalogueService = createCatalogueService({
+    catalogueRepository,
+    searchRepository: createSearchRepository(sql),
+  });
+  const pageMetaService = createPageMetaService({ catalogue: catalogueService, logger });
+
   const listenPort = options.portOverride ?? env.PORT;
   const app = createApp({
     healthService,
+    catalogueService,
+    sitemapService: createSitemapService({
+      catalogueRepository,
+      publicOrigin: env.PUBLIC_ORIGIN,
+    }),
+    headMetaResolver: (requestPath) => pageMetaService.resolve(requestPath),
     publicOrigin: env.PUBLIC_ORIGIN,
     nodeEnv: env.NODE_ENV,
     port: listenPort,

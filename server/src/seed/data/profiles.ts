@@ -1,4 +1,4 @@
-import type { ResearcherProfile } from '../types/publishing';
+import type { ResearcherProfile } from '@xilvoraink/contracts';
 
 export const RESEARCHER_PROFILES: ResearcherProfile[] = [
   {
@@ -6,7 +6,10 @@ export const RESEARCHER_PROFILES: ResearcherProfile[] = [
     name: 'Dr. Clara Linwood',
     roleTitle: 'Professor of Machine Learning & Algorithmic Accountability',
     boardRole: 'Editor-in-Chief',
-    journalSlugs: ['reviews-artificial-intelligence-alignment', 'computational-intelligence-autonomous-systems'],
+    journalSlugs: [
+      'reviews-artificial-intelligence-alignment',
+      'computational-intelligence-autonomous-systems',
+    ],
     affiliation: 'Northbridge Institute of Technology (Demonstration Affiliation)',
     country: 'United Kingdom',
     orcidDemo: '0000-0000-0000-0001 (Demo)',
@@ -29,7 +32,10 @@ export const RESEARCHER_PROFILES: ResearcherProfile[] = [
     name: 'Prof. Henrik Lindstrom',
     roleTitle: 'Chair of Distributed Computing & Formal Verification',
     boardRole: 'Editor-in-Chief',
-    journalSlugs: ['xilvora-letters-software-distributed-systems', 'information-systems-resilient-infrastructure'],
+    journalSlugs: [
+      'xilvora-letters-software-distributed-systems',
+      'information-systems-resilient-infrastructure',
+    ],
     affiliation: 'Meridian Valley University (Demonstration Affiliation)',
     country: 'Sweden',
     orcidDemo: '0000-0000-0000-0002 (Demo)',
@@ -52,7 +58,10 @@ export const RESEARCHER_PROFILES: ResearcherProfile[] = [
     name: 'Dr. Nadia Al-Mansoor',
     roleTitle: 'Director of Autonomous Robotics & Tactile Systems',
     boardRole: 'Editor-in-Chief',
-    journalSlugs: ['journal-advanced-robotics-mechatronics', 'computational-intelligence-autonomous-systems'],
+    journalSlugs: [
+      'journal-advanced-robotics-mechatronics',
+      'computational-intelligence-autonomous-systems',
+    ],
     affiliation: 'Vespera Center for Robotics & Automation (Demonstration Affiliation)',
     country: 'United Arab Emirates',
     orcidDemo: '0000-0000-0000-0003 (Demo)',
@@ -75,7 +84,10 @@ export const RESEARCHER_PROFILES: ResearcherProfile[] = [
     name: 'Prof. Kenji Morimoto',
     roleTitle: 'Professor of Silicon Photonics & Low-Power Microelectronics',
     boardRole: 'Editor-in-Chief',
-    journalSlugs: ['electronics-photonics-microsystem-letters', 'physical-sciences-quantum-foundations'],
+    journalSlugs: [
+      'electronics-photonics-microsystem-letters',
+      'physical-sciences-quantum-foundations',
+    ],
     affiliation: 'Aurelia Polytechnic University (Demonstration Affiliation)',
     country: 'Japan',
     orcidDemo: '0000-0000-0000-0004 (Demo)',
@@ -190,7 +202,10 @@ export const RESEARCHER_PROFILES: ResearcherProfile[] = [
     name: 'Dr. Helena Vasquez',
     roleTitle: 'Professor of Technology Governance & Public Institutions',
     boardRole: 'Editor-in-Chief',
-    journalSlugs: ['social-policy-ethics-technological-change', 'management-science-digital-governance'],
+    journalSlugs: [
+      'social-policy-ethics-technological-change',
+      'management-science-digital-governance',
+    ],
     affiliation: 'Alderbrook School of Economics & Policy (Demonstration Affiliation)',
     country: 'Spain',
     orcidDemo: '0000-0000-0000-0009 (Demo)',
@@ -236,7 +251,10 @@ export const RESEARCHER_PROFILES: ResearcherProfile[] = [
     name: 'Dr. Mei-Ling Choy',
     roleTitle: 'Associate Professor of Causal Inference & Uncertainty Quantification',
     boardRole: 'Associate Editor',
-    journalSlugs: ['data-science-statistical-computing', 'reviews-artificial-intelligence-alignment'],
+    journalSlugs: [
+      'data-science-statistical-computing',
+      'reviews-artificial-intelligence-alignment',
+    ],
     affiliation: 'Meridian Valley University (Demonstration Affiliation)',
     country: 'Singapore',
     orcidDemo: '0000-0000-0000-0011 (Demo)',
@@ -282,7 +300,10 @@ export const RESEARCHER_PROFILES: ResearcherProfile[] = [
     name: 'Prof. Beatrice Conti',
     roleTitle: 'Professor of Architectural Materials & Sustainable Structures',
     boardRole: 'Advisory Board',
-    journalSlugs: ['bulletin-materials-chemical-engineering', 'frontiers-environmental-earth-systems'],
+    journalSlugs: [
+      'bulletin-materials-chemical-engineering',
+      'frontiers-environmental-earth-systems',
+    ],
     affiliation: 'Aurelia Polytechnic University (Demonstration Affiliation)',
     country: 'Italy',
     orcidDemo: '0000-0000-0000-0013 (Demo)',
@@ -305,7 +326,10 @@ export const RESEARCHER_PROFILES: ResearcherProfile[] = [
     name: 'Dr. Samuel Brennan',
     roleTitle: 'Senior Researcher in Network Security & Resilient Infrastructure',
     boardRole: 'Associate Editor',
-    journalSlugs: ['information-systems-resilient-infrastructure', 'xilvora-letters-software-distributed-systems'],
+    journalSlugs: [
+      'information-systems-resilient-infrastructure',
+      'xilvora-letters-software-distributed-systems',
+    ],
     affiliation: 'Northbridge Institute of Technology (Demonstration Affiliation)',
     country: 'Ireland',
     orcidDemo: '0000-0000-0000-0014 (Demo)',
@@ -328,7 +352,10 @@ export const RESEARCHER_PROFILES: ResearcherProfile[] = [
     name: 'Dr. Farah Khoury',
     roleTitle: 'Lead Investigator in Spatial Transcriptomics & Point-of-Care Diagnostics',
     boardRole: 'Guest Editor',
-    journalSlugs: ['health-informatics-clinical-medicine', 'bulletin-materials-chemical-engineering'],
+    journalSlugs: [
+      'health-informatics-clinical-medicine',
+      'bulletin-materials-chemical-engineering',
+    ],
     affiliation: 'Cedarwood Medical Research Center (Demonstration Affiliation)',
     country: 'Jordan',
     orcidDemo: '0000-0000-0000-0015 (Demo)',
@@ -351,7 +378,10 @@ export const RESEARCHER_PROFILES: ResearcherProfile[] = [
     name: 'Dr. Oliver Hartmann',
     roleTitle: 'Guest Editor & Senior Fellow in Human-Centered Automation',
     boardRole: 'Guest Editor',
-    journalSlugs: ['journal-advanced-robotics-mechatronics', 'social-policy-ethics-technological-change'],
+    journalSlugs: [
+      'journal-advanced-robotics-mechatronics',
+      'social-policy-ethics-technological-change',
+    ],
     affiliation: 'Vespera Center for Robotics & Automation (Demonstration Affiliation)',
     country: 'Austria',
     orcidDemo: '0000-0000-0000-0016 (Demo)',
@@ -370,7 +400,3 @@ export const RESEARCHER_PROFILES: ResearcherProfile[] = [
     },
   },
 ];
-
-export function getProfileBySlug(slug: string): ResearcherProfile | undefined {
-  return RESEARCHER_PROFILES.find((profile) => profile.slug === slug);
-}

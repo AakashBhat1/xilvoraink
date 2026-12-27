@@ -1,6 +1,6 @@
 import { ChevronDown, RotateCcw, Search, SlidersHorizontal } from 'lucide-react';
 import { useEffect, useId, useState, type FormEvent } from 'react';
-import { SUBJECTS } from '../../data/subjects';
+import { useCatalogues } from '../../api/catalogue';
 import type { AccessModel, SubjectSlug } from '../../types/publishing';
 import type { SearchFilters, SearchScope } from '../../types/search';
 
@@ -38,6 +38,7 @@ export function AdvancedSearch({
   defaultExpanded = true,
   className = '',
 }: AdvancedSearchProps) {
+  const [allSubjects] = useCatalogues('subjects');
   const [expanded, setExpanded] = useState(defaultExpanded);
   const [draft, setDraft] = useState<SearchFilters>(filters);
 
@@ -232,8 +233,8 @@ export function AdvancedSearch({
                 onChange={(e) => handleSubjectSelect(e.target.value)}
                 className="min-h-[44px] w-full rounded-editorial border border-border bg-white px-3 text-base text-ink focus:border-primary"
               >
-                <option value="">All 15 Subject Areas</option>
-                {SUBJECTS.map((subject) => (
+                <option value="">{`All ${allSubjects.length} Subject Areas`}</option>
+                {allSubjects.map((subject) => (
                   <option key={subject.slug} value={subject.slug}>
                     {subject.name}
                   </option>

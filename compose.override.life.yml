@@ -16,6 +16,11 @@ services:
     cpu_shares: 512
     mem_limit: 256m
 
+  seed:
+    oom_score_adj: 500
+    cpu_shares: 512
+    mem_limit: 256m
+
   app:
     oom_score_adj: 500
     cpu_shares: 512

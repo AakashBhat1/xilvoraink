@@ -8,13 +8,13 @@ import {
   ShieldCheck,
   Users,
 } from 'lucide-react';
-import { JOURNALS } from '../data/journals';
-import { SPECIAL_ISSUES } from '../data/specialIssues';
+import { useCatalogues } from '../api/catalogue';
 import { usePageSeo } from '../utils/seo';
 import { PageHeader } from '../components/common/PageHeader';
 import { SectionHeading } from '../components/common/SectionHeading';
 
 export function EditorsPortalPage() {
+  const [allJournals, allSpecialIssues] = useCatalogues('journals', 'special-issues');
   usePageSeo({
     title: 'For Editors & Partner Societies — Governance & Special Issues',
     description:
@@ -110,8 +110,8 @@ export function EditorsPortalPage() {
             </h2>
             <p className="mt-2.5 font-editorial text-base leading-relaxed text-ink">
               Guest editors curate focused collections bridging emerging subfields—currently{' '}
-              <strong>{SPECIAL_ISSUES.length} thematic collections</strong> are modeled across our{' '}
-              <strong>{JOURNALS.length} demonstration journals</strong>.
+              <strong>{allSpecialIssues.length} thematic collections</strong> are modeled across our{' '}
+              <strong>{allJournals.length} demonstration journals</strong>.
             </p>
             <ul className="mt-4 space-y-2 text-sm text-ink">
               <li className="flex items-start gap-2">

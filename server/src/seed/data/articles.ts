@@ -1,4 +1,4 @@
-import type { Article } from '../types/publishing';
+import type { Article } from '@xilvoraink/contracts';
 
 export const ARTICLES: Article[] = [
   {
@@ -93,15 +93,19 @@ export const ARTICLES: Article[] = [
       {
         id: 'fig-01',
         number: 'Figure 1',
-        caption: 'CMSA dual-stream sparse dictionary placement across cross-attention residual blocks.',
-        altText: 'Architecture diagram showing vision encoder, text encoder, fusion layers, and sparse autoencoder bottleneck.',
+        caption:
+          'CMSA dual-stream sparse dictionary placement across cross-attention residual blocks.',
+        altText:
+          'Architecture diagram showing vision encoder, text encoder, fusion layers, and sparse autoencoder bottleneck.',
         diagramType: 'architecture',
       },
       {
         id: 'fig-02',
         number: 'Figure 2',
-        caption: 'Counterfactual Visual-Abstention Sensitivity across dictionary expansion factors (demo benchmark).',
-        altText: 'Line chart comparing precision and reconstruction error across 4x, 8x, 16x, and 32x dictionary widths.',
+        caption:
+          'Counterfactual Visual-Abstention Sensitivity across dictionary expansion factors (demo benchmark).',
+        altText:
+          'Line chart comparing precision and reconstruction error across 4x, 8x, 16x, and 32x dictionary widths.',
         diagramType: 'chart',
       },
     ],
@@ -109,8 +113,14 @@ export const ARTICLES: Article[] = [
       {
         id: 'tbl-01',
         number: 'Table 1',
-        caption: 'Comparison of grounding audit precision and baseline retention across methods (Simulated Demo Suite).',
-        headers: ['Audit Method', 'Hallucination Precision (%)', 'Grounded Recall (%)', 'Normalized Recon. MSE'],
+        caption:
+          'Comparison of grounding audit precision and baseline retention across methods (Simulated Demo Suite).',
+        headers: [
+          'Audit Method',
+          'Hallucination Precision (%)',
+          'Grounded Recall (%)',
+          'Normalized Recon. MSE',
+        ],
         rows: [
           ['Attention Rollout Baseline', '66.4', '94.1', 'N/A'],
           ['Dense Linear Probe', '78.9', '96.0', 'N/A'],
@@ -124,7 +134,8 @@ export const ARTICLES: Article[] = [
         title: 'CMSA Synthetic Counterfactual Probe Manifest',
         format: 'JSONL / YAML',
         sizeLabel: '2.4 MB (Demo)',
-        description: 'Prompt templates, patch-masking schedules, and evaluation configuration parameters.',
+        description:
+          'Prompt templates, patch-masking schedules, and evaluation configuration parameters.',
       },
     ],
     references: [
@@ -177,7 +188,13 @@ export const ARTICLES: Article[] = [
     ],
     abstract:
       'Edge micro-clouds deployed across cellular and satellite backhaul links experience asymmetric packet drops and bursty clock drift that trigger cascading leader elections in standard Raft deployments. We present EpochGuard, a deterministic quorum-lease protocol formally verified in TLA+ that bounds election thrashing while preserving linearizable reads during 400 ms asymmetric WAN brownouts.',
-    keywords: ['Distributed Consensus', 'Edge Computing', 'Formal Verification', 'TLA+', 'Fault Tolerance'],
+    keywords: [
+      'Distributed Consensus',
+      'Edge Computing',
+      'Formal Verification',
+      'TLA+',
+      'Fault Tolerance',
+    ],
     history: {
       received: '2025-12-10',
       revised: '2026-02-14',
@@ -220,7 +237,8 @@ export const ARTICLES: Article[] = [
         id: 'fig-01',
         number: 'Figure 1',
         caption: 'EpochGuard quorum-lease state transition and witness pre-vote sequence.',
-        altText: 'Network sequence diagram showing leader lease renewal and witness pre-vote verification.',
+        altText:
+          'Network sequence diagram showing leader lease renewal and witness pre-vote verification.',
         diagramType: 'network',
       },
     ],
@@ -229,7 +247,12 @@ export const ARTICLES: Article[] = [
         id: 'tbl-01',
         number: 'Table 1',
         caption: 'Simulated 5-node WAN brownout performance comparison (Demo Testbed).',
-        headers: ['Protocol Variant', 'p50 Latency (ms)', 'p99 Latency (ms)', 'Spurious Elections / Hr'],
+        headers: [
+          'Protocol Variant',
+          'p50 Latency (ms)',
+          'p99 Latency (ms)',
+          'Spurious Elections / Hr',
+        ],
         rows: [
           ['Standard Raft', '29', '312', '14.2'],
           ['Pre-Vote Raft', '28', '148', '3.8'],
@@ -345,7 +368,8 @@ export const ARTICLES: Article[] = [
       {
         id: 'fig-01',
         number: 'Figure 1',
-        caption: 'PRISMA-aligned screening flow and subgroup calibration metric distribution across 84 studies.',
+        caption:
+          'PRISMA-aligned screening flow and subgroup calibration metric distribution across 84 studies.',
         altText: 'Flow diagram and calibration slope matrix summarizing study inclusion.',
         diagramType: 'matrix',
       },
@@ -354,7 +378,8 @@ export const ARTICLES: Article[] = [
       {
         id: 'tbl-01',
         number: 'Table 1',
-        caption: 'Summary of subgroup calibration reporting completeness (Demonstration Synthesis).',
+        caption:
+          'Summary of subgroup calibration reporting completeness (Demonstration Synthesis).',
         headers: ['Reporting Dimension', 'Studies Reporting (%)', 'Median Deviation Observed'],
         rows: [
           ['Overall AUROC / C-statistic', '100%', '0.03 AUC shift'],
@@ -369,7 +394,8 @@ export const ARTICLES: Article[] = [
         title: 'PRISMA Extraction Matrix & Subgroup Audit Checklist',
         format: 'CSV / PDF',
         sizeLabel: '640 KB (Demo)',
-        description: 'Structured extraction sheet for the 84 included demonstration validation studies.',
+        description:
+          'Structured extraction sheet for the 84 included demonstration validation studies.',
       },
     ],
     references: [
@@ -464,7 +490,8 @@ export const ARTICLES: Article[] = [
         id: 'fig-01',
         number: 'Figure 1',
         caption: 'Dual-durometer optical tactile membrane and closed-loop impedance architecture.',
-        altText: 'System architecture diagram of tactile camera feedback feeding tendon impedance controller.',
+        altText:
+          'System architecture diagram of tactile camera feedback feeding tendon impedance controller.',
         diagramType: 'architecture',
       },
     ],
@@ -573,7 +600,8 @@ export const ARTICLES: Article[] = [
       {
         id: 'fig-01',
         number: 'Figure 1',
-        caption: 'Faradaic efficiency and cell potential stability over 120 hours of continuous electrolysis (Demo Data).',
+        caption:
+          'Faradaic efficiency and cell potential stability over 120 hours of continuous electrolysis (Demo Data).',
         altText: 'Chart showing stable CO Faradaic efficiency near 92% across 120 hours.',
         diagramType: 'chart',
       },
@@ -582,8 +610,14 @@ export const ARTICLES: Article[] = [
       {
         id: 'tbl-01',
         number: 'Table 1',
-        caption: 'Electrochemical durability comparison across membrane architectures (Demo Suite).',
-        headers: ['Catalyst Membrane', 'FE_CO (%)', 'Current Density (mA/cm2)', '120h Retention (%)'],
+        caption:
+          'Electrochemical durability comparison across membrane architectures (Demo Suite).',
+        headers: [
+          'Catalyst Membrane',
+          'FE_CO (%)',
+          'Current Density (mA/cm2)',
+          '120h Retention (%)',
+        ],
         rows: [
           ['Planar N-Carbon', '76.4', '80', '64.0'],
           ['Hierarchical N-Carbon (Proposed)', '92.6', '150', '96.8'],
@@ -649,7 +683,12 @@ export const ARTICLES: Article[] = [
     ],
     abstract:
       'Replacing coaxial microwave cables in dilution refrigerators with optical fibers eliminates passive thermal conductivity bottlenecks, yet thermo-optic modulators fail below 20 K. We demonstrate an electro-optic barium-titanate-on-silicon ring modulator operating at 4.2 K with 1.8 dB insertion loss and 14 Gbps readout bandwidth at 85 fJ/bit.',
-    keywords: ['Silicon Photonics', 'Cryogenic Electronics', 'Quantum Readout', 'Optical Interconnects'],
+    keywords: [
+      'Silicon Photonics',
+      'Cryogenic Electronics',
+      'Quantum Readout',
+      'Optical Interconnects',
+    ],
     history: {
       received: '2026-01-10',
       revised: '2026-02-24',
@@ -683,7 +722,8 @@ export const ARTICLES: Article[] = [
       {
         id: 'fig-01',
         number: 'Figure 1',
-        caption: 'Cryogenic waveguide modulator cross-section and 4.2 K optical transmission spectrum.',
+        caption:
+          'Cryogenic waveguide modulator cross-section and 4.2 K optical transmission spectrum.',
         altText: 'Architecture diagram of photonic waveguide coupled to dilution cryostat stage.',
         diagramType: 'architecture',
       },
@@ -793,7 +833,8 @@ export const ARTICLES: Article[] = [
       {
         id: 'fig-01',
         number: 'Figure 1',
-        caption: 'Seasonal poroelastic surface deformation vs. piezometer head anomalies (Demo Basin).',
+        caption:
+          'Seasonal poroelastic surface deformation vs. piezometer head anomalies (Demo Basin).',
         altText: 'Chart comparing InSAR vertical displacement and groundwater depth over 8 years.',
         diagramType: 'chart',
       },
@@ -803,7 +844,12 @@ export const ARTICLES: Article[] = [
         id: 'tbl-01',
         number: 'Table 1',
         caption: '90-day seasonal baseflow forecast error across three demonstration basins.',
-        headers: ['Model Input', 'Basin A RMSE (m3/s)', 'Basin B RMSE (m3/s)', 'Basin C RMSE (m3/s)'],
+        headers: [
+          'Model Input',
+          'Basin A RMSE (m3/s)',
+          'Basin B RMSE (m3/s)',
+          'Basin C RMSE (m3/s)',
+        ],
         rows: [
           ['Precipitation + Snowpack Only', '4.82', '3.95', '6.14'],
           ['Precipitation + InSAR Memory', '3.38', '2.81', '4.39'],
@@ -868,7 +914,12 @@ export const ARTICLES: Article[] = [
     ],
     abstract:
       'Standard split conformal prediction guarantees marginal coverage only under exchangeability, an assumption routinely violated in nonstationary grid-load and clinical telemetry streams. We derive an exponentially weighted quantile-tracking estimator with bounded regret guarantees that preserves target 90% empirical coverage across abrupt regime switches while narrowing interval width by 17%.',
-    keywords: ['Conformal Prediction', 'Time Series', 'Uncertainty Quantification', 'Covariate Shift'],
+    keywords: [
+      'Conformal Prediction',
+      'Time Series',
+      'Uncertainty Quantification',
+      'Covariate Shift',
+    ],
     history: {
       received: '2025-04-01',
       revised: '2025-07-16',
@@ -912,7 +963,12 @@ export const ARTICLES: Article[] = [
         id: 'tbl-01',
         number: 'Table 1',
         caption: 'Rolling coverage and normalized interval width (90% target, Demo Suite).',
-        headers: ['Calibration Method', 'Mean Coverage (%)', 'Min Window Coverage (%)', 'Normalized Width'],
+        headers: [
+          'Calibration Method',
+          'Mean Coverage (%)',
+          'Min Window Coverage (%)',
+          'Normalized Width',
+        ],
         rows: [
           ['Static Split Conformal', '83.2', '64.5', '1.00'],
           ['Sliding Window (W=200)', '88.6', '80.1', '1.14'],
@@ -978,7 +1034,12 @@ export const ARTICLES: Article[] = [
     ],
     abstract:
       'Long-time integration of Hamiltonian wave systems on non-uniform adaptive meshes typically introduces spurious energy drift across coarse-fine element interfaces. We construct a multisymplectic mortar projection operator that preserves discrete Noether invariants to machine precision across dynamic refinement events.',
-    keywords: ['Symplectic Integrators', 'Adaptive Mesh Refinement', 'Partial Differential Equations', 'Hamiltonian Systems'],
+    keywords: [
+      'Symplectic Integrators',
+      'Adaptive Mesh Refinement',
+      'Partial Differential Equations',
+      'Hamiltonian Systems',
+    ],
     history: {
       received: '2025-02-14',
       revised: '2025-06-22',
@@ -1013,7 +1074,8 @@ export const ARTICLES: Article[] = [
         id: 'fig-01',
         number: 'Figure 1',
         caption: 'Hamiltonian energy drift comparison over 1,000,000 integration steps.',
-        altText: 'Log-scale chart showing flat bounded energy error for multisymplectic mortar refinement.',
+        altText:
+          'Log-scale chart showing flat bounded energy error for multisymplectic mortar refinement.',
         diagramType: 'chart',
       },
     ],
@@ -1057,7 +1119,8 @@ export const ARTICLES: Article[] = [
   {
     id: 'art-10',
     slug: 'review-quantum-ldpc-stabilizer-codes-fault-tolerance',
-    title: 'Quantum Low-Density Parity-Check Codes for Fault-Tolerant Architectures: A Comprehensive Review',
+    title:
+      'Quantum Low-Density Parity-Check Codes for Fault-Tolerant Architectures: A Comprehensive Review',
     articleType: 'Review Article',
     journalSlug: 'physical-sciences-quantum-foundations',
     journalTitle: 'Physical Sciences & Quantum Foundations',
@@ -1122,7 +1185,8 @@ export const ARTICLES: Article[] = [
         id: 'fig-01',
         number: 'Figure 1',
         caption: 'Bipartite Tanner graph connectivity and planar vs. bilayer routing taxonomy.',
-        altText: 'Network graph illustrating check nodes and data qubits in lifted-product qLDPC codes.',
+        altText:
+          'Network graph illustrating check nodes and data qubits in lifted-product qLDPC codes.',
         diagramType: 'network',
       },
     ],
@@ -1197,7 +1261,12 @@ export const ARTICLES: Article[] = [
     ],
     abstract:
       'Migrating industrial control networks to hybrid post-quantum key encapsulation faces strict MTU fragmentation and deterministic handshake latency limits on constrained substation gateways. This case study documents a staged pilot across 42 simulated municipal substations, detailing certificate-chain compression, gateway proxy offloading, and zero-downtime rollback protocols.',
-    keywords: ['Post-Quantum Cryptography', 'Critical Infrastructure', 'Case Study', 'TLS Migration'],
+    keywords: [
+      'Post-Quantum Cryptography',
+      'Critical Infrastructure',
+      'Case Study',
+      'TLS Migration',
+    ],
     history: {
       received: '2025-06-18',
       revised: '2025-09-20',
@@ -1232,7 +1301,8 @@ export const ARTICLES: Article[] = [
         id: 'fig-01',
         number: 'Figure 1',
         caption: 'Dual-stack post-quantum TLS aggregation architecture for regional substations.',
-        altText: 'Architecture diagram showing substation relays connected via attested PQ-TLS gateway.',
+        altText:
+          'Architecture diagram showing substation relays connected via attested PQ-TLS gateway.',
         diagramType: 'architecture',
       },
     ],
@@ -1277,7 +1347,8 @@ export const ARTICLES: Article[] = [
   {
     id: 'art-12',
     slug: 'circular-remanufacturing-contracts-scope-three-decarbonization',
-    title: 'Incentive-Compatible Remanufacturing Contracts for Scope 3 Supply Chain Decarbonization',
+    title:
+      'Incentive-Compatible Remanufacturing Contracts for Scope 3 Supply Chain Decarbonization',
     articleType: 'Original Research',
     journalSlug: 'management-science-digital-governance',
     journalTitle: 'Management Science & Digital Governance',
@@ -1307,7 +1378,12 @@ export const ARTICLES: Article[] = [
     ],
     abstract:
       'Upstream Scope 3 emissions account for over 70% of industrial equipment manufacturers’ carbon footprints, yet conventional wholesale-price contracts under-reward supplier investments in modular remanufacturing. We formulate a two-stage principal-agent game incorporating verifiable core-return rebates and carbon-shadow pricing, demonstrating Pareto-improving abatement across multi-tier supplier networks.',
-    keywords: ['Supply Chain Decarbonization', 'Circular Economy', 'Contract Theory', 'Scope 3 Emissions'],
+    keywords: [
+      'Supply Chain Decarbonization',
+      'Circular Economy',
+      'Contract Theory',
+      'Scope 3 Emissions',
+    ],
     history: {
       received: '2025-05-03',
       revised: '2025-08-19',
@@ -1341,7 +1417,8 @@ export const ARTICLES: Article[] = [
       {
         id: 'fig-01',
         number: 'Figure 1',
-        caption: 'Pareto frontier of supplier margin vs. Scope 3 abatement across contract regimes.',
+        caption:
+          'Pareto frontier of supplier margin vs. Scope 3 abatement across contract regimes.',
         altText: 'Chart comparing wholesale, cost-share, and CRCR contract equilibrium outcomes.',
         diagramType: 'chart',
       },
@@ -1351,7 +1428,12 @@ export const ARTICLES: Article[] = [
         id: 'tbl-01',
         number: 'Table 1',
         caption: 'Equilibrium performance normalized to centralized benchmark (Demo Calibration).',
-        headers: ['Contract Structure', 'Emissions Abatement (% First-Best)', 'Core Recovery Rate (%)', 'OEM Profit Index'],
+        headers: [
+          'Contract Structure',
+          'Emissions Abatement (% First-Best)',
+          'Core Recovery Rate (%)',
+          'OEM Profit Index',
+        ],
         rows: [
           ['Wholesale Baseline', '54.2', '31.0', '100.0'],
           ['Tooling Cost-Share', '78.9', '52.4', '104.2'],
@@ -1388,7 +1470,8 @@ export const ARTICLES: Article[] = [
   {
     id: 'art-13',
     slug: 'participatory-algorithmic-audits-municipal-welfare-portals',
-    title: 'Participatory Algorithmic Audits in Municipal Benefits Screening: A Civic Field Case Study',
+    title:
+      'Participatory Algorithmic Audits in Municipal Benefits Screening: A Civic Field Case Study',
     articleType: 'Case Study',
     journalSlug: 'social-policy-ethics-technological-change',
     journalTitle: 'Social Policy, Ethics & Technological Change',
@@ -1418,7 +1501,12 @@ export const ARTICLES: Article[] = [
     ],
     abstract:
       'Technical fairness audits conducted solely by internal engineering teams frequently miss procedural friction, language barriers, and contested eligibility edge cases experienced by applicants. We examine an 18-month participatory audit co-designed with municipal caseworkers and civic advocacy panels, documenting how structured contestability logs uncovered three systemic routing defects.',
-    keywords: ['Algorithmic Accountability', 'Civic Technology', 'Participatory Audit', 'Public Policy'],
+    keywords: [
+      'Algorithmic Accountability',
+      'Civic Technology',
+      'Participatory Audit',
+      'Public Policy',
+    ],
     history: {
       received: '2025-07-02',
       revised: '2025-10-11',
@@ -1452,7 +1540,8 @@ export const ARTICLES: Article[] = [
       {
         id: 'fig-01',
         number: 'Figure 1',
-        caption: 'Quarterly participatory audit workflow linking applicant appeals to model governance.',
+        caption:
+          'Quarterly participatory audit workflow linking applicant appeals to model governance.',
         altText: 'Process network showing civic clinic feedback routing to municipal audit board.',
         diagramType: 'network',
       },
@@ -1461,8 +1550,14 @@ export const ARTICLES: Article[] = [
       {
         id: 'tbl-01',
         number: 'Table 1',
-        caption: 'Defect classes surfaced across internal vs. participatory audit phases (Demo Case Study).',
-        headers: ['Defect Category', 'Surfaced Internally', 'Surfaced via Participatory Panel', 'Remediation Window'],
+        caption:
+          'Defect classes surfaced across internal vs. participatory audit phases (Demo Case Study).',
+        headers: [
+          'Defect Category',
+          'Surfaced Internally',
+          'Surfaced via Participatory Panel',
+          'Remediation Window',
+        ],
         rows: [
           ['Seasonal Income Edge Cases', 'No', 'Yes (Cycle 1)', '30 days'],
           ['Multilingual Form Truncation', 'No', 'Yes (Cycle 2)', '14 days'],
@@ -1498,7 +1593,8 @@ export const ARTICLES: Article[] = [
   {
     id: 'art-14',
     slug: 'editorial-reproducible-artifacts-open-peer-review-charter',
-    title: 'Editorial: Advancing Reproducible Artifacts and Transparent Peer Review in AI Alignment',
+    title:
+      'Editorial: Advancing Reproducible Artifacts and Transparent Peer Review in AI Alignment',
     articleType: 'Editorial',
     journalSlug: 'reviews-artificial-intelligence-alignment',
     journalTitle: 'Reviews in Artificial Intelligence & Alignment',
@@ -1563,7 +1659,8 @@ export const ARTICLES: Article[] = [
         id: 'fig-01',
         number: 'Figure 1',
         caption: 'Artifact verification and transparent review workflow overview.',
-        altText: 'Editorial workflow diagram showing submission, artifact check, double-blind review, and publication.',
+        altText:
+          'Editorial workflow diagram showing submission, artifact check, double-blind review, and publication.',
         diagramType: 'architecture',
       },
     ],
@@ -1607,7 +1704,8 @@ export const ARTICLES: Article[] = [
   {
     id: 'art-15',
     slug: 'perspective-energy-proportional-foundation-model-training',
-    title: 'Perspective: Toward Energy-Proportional Hardware and Sparse Routing in Foundation Models',
+    title:
+      'Perspective: Toward Energy-Proportional Hardware and Sparse Routing in Foundation Models',
     articleType: 'Perspective',
     journalSlug: 'reviews-artificial-intelligence-alignment',
     journalTitle: 'Reviews in Artificial Intelligence & Alignment',
@@ -1678,7 +1776,8 @@ export const ARTICLES: Article[] = [
       {
         id: 'fig-01',
         number: 'Figure 1',
-        caption: 'Energy breakdown across dense vs. sparse photonic co-designed inference stacks (Conceptual Demo).',
+        caption:
+          'Energy breakdown across dense vs. sparse photonic co-designed inference stacks (Conceptual Demo).',
         altText: 'Chart comparing memory, interconnect, and compute energy shares.',
         diagramType: 'chart',
       },
@@ -1687,7 +1786,8 @@ export const ARTICLES: Article[] = [
       {
         id: 'tbl-01',
         number: 'Table 1',
-        caption: 'Co-design levers and estimated system-level impact pathways (Perspective Synthesis).',
+        caption:
+          'Co-design levers and estimated system-level impact pathways (Perspective Synthesis).',
         headers: ['Intervention Layer', 'Primary Bottleneck Addressed', 'Reporting Metric'],
         rows: [
           ['Co-Packaged Photonics', 'Inter-node electrical I/O dissipation', 'fJ/bit transmitted'],
@@ -1723,7 +1823,8 @@ export const ARTICLES: Article[] = [
   {
     id: 'art-16',
     slug: 'short-comm-ebpf-kernel-telemetry-zero-trust-containers',
-    title: 'Sub-Microsecond Syscall Anomaly Telemetry via Ring-Buffered eBPF Probes in Zero-Trust Containers',
+    title:
+      'Sub-Microsecond Syscall Anomaly Telemetry via Ring-Buffered eBPF Probes in Zero-Trust Containers',
     articleType: 'Short Communication',
     journalSlug: 'xilvora-letters-software-distributed-systems',
     journalTitle: 'Xilvora Letters in Software & Distributed Systems',
@@ -1788,7 +1889,8 @@ export const ARTICLES: Article[] = [
         id: 'fig-01',
         number: 'Figure 1',
         caption: 'Per-CPU eBPF map pre-aggregation and ring-buffer alert pipeline.',
-        altText: 'Architecture diagram of kernel syscall hooks feeding ring buffer and policy engine.',
+        altText:
+          'Architecture diagram of kernel syscall hooks feeding ring buffer and policy engine.',
         diagramType: 'architecture',
       },
     ],
@@ -1831,7 +1933,8 @@ export const ARTICLES: Article[] = [
   {
     id: 'art-17',
     slug: 'systematic-review-architected-lattice-metamaterials-damping',
-    title: 'Energy Dissipation in Architected Lattice Metamaterials: A Systematic Review of Additive Topologies',
+    title:
+      'Energy Dissipation in Architected Lattice Metamaterials: A Systematic Review of Additive Topologies',
     articleType: 'Systematic Review',
     journalSlug: 'bulletin-materials-chemical-engineering',
     journalTitle: 'Bulletin of Materials and Chemical Engineering',
@@ -1861,7 +1964,12 @@ export const ARTICLES: Article[] = [
     ],
     abstract:
       'Architected periodic lattices offer programmable stiffness-to-weight ratios and broadband mechanical damping for aerospace and seismic isolation. This systematic review synthesizes 68 experimental studies comparing octet-truss, triply periodic minimal surface (TPMS), and multistable snapping lattices fabricated via polymer and metal additive manufacturing.',
-    keywords: ['Mechanical Metamaterials', 'Systematic Review', 'Lattice Structures', 'Energy Damping'],
+    keywords: [
+      'Mechanical Metamaterials',
+      'Systematic Review',
+      'Lattice Structures',
+      'Energy Damping',
+    ],
     history: {
       received: '2024-06-05',
       revised: '2024-09-18',
@@ -1895,7 +2003,8 @@ export const ARTICLES: Article[] = [
       {
         id: 'fig-01',
         number: 'Figure 1',
-        caption: 'Specific energy absorption vs. relative density across lattice unit-cell families.',
+        caption:
+          'Specific energy absorption vs. relative density across lattice unit-cell families.',
         altText: 'Matrix comparison of octet, gyroid TPMS, and multistable lattices.',
         diagramType: 'matrix',
       },
@@ -1905,7 +2014,12 @@ export const ARTICLES: Article[] = [
         id: 'tbl-01',
         number: 'Table 1',
         caption: 'Normalized mechanical metrics across 68 synthesized studies (Demo Corpus).',
-        headers: ['Lattice Topology', 'Deformation Mode', 'Specific Energy Absorption', 'Cyclic Recoverability'],
+        headers: [
+          'Lattice Topology',
+          'Deformation Mode',
+          'Specific Energy Absorption',
+          'Cyclic Recoverability',
+        ],
         rows: [
           ['Octet-Truss', 'Stretch-dominated', 'High peak / sharp drop', 'Low (plastic hinge)'],
           ['Gyroid TPMS', 'Bending-sheet hybrid', 'Smooth plateau', 'Moderate'],
@@ -1941,7 +2055,8 @@ export const ARTICLES: Article[] = [
   {
     id: 'art-18',
     slug: 'review-neuromorphic-in-memory-computing-spiking-arrays',
-    title: 'In-Memory Neuromorphic Crossbar Arrays for Edge Event-Based Sensing: A State-of-the-Art Review',
+    title:
+      'In-Memory Neuromorphic Crossbar Arrays for Edge Event-Based Sensing: A State-of-the-Art Review',
     articleType: 'Review Article',
     journalSlug: 'electronics-photonics-microsystem-letters',
     journalTitle: 'Electronics, Photonics & Microsystem Letters',
@@ -1971,7 +2086,12 @@ export const ARTICLES: Article[] = [
     ],
     abstract:
       'Event-driven vision and tactile sensors output sparse asynchronous spike trains that are poorly matched to synchronous von Neumann memory hierarchies. This review surveys resistive-RAM, ferroelectric-FET, and charge-trap in-memory crossbar architectures designed for milliwatt-budget edge inference, analyzing device-variation mitigation and spike-timing calibration.',
-    keywords: ['Neuromorphic Computing', 'In-Memory Crossbar', 'Spiking Neural Networks', 'Review Article'],
+    keywords: [
+      'Neuromorphic Computing',
+      'In-Memory Crossbar',
+      'Spiking Neural Networks',
+      'Review Article',
+    ],
     history: {
       received: '2025-04-20',
       revised: '2025-08-08',
@@ -2005,8 +2125,10 @@ export const ARTICLES: Article[] = [
       {
         id: 'fig-01',
         number: 'Figure 1',
-        caption: 'Crossbar tile architecture pairing event-camera spikes with analog in-memory accumulate.',
-        altText: 'Architecture diagram of event sensor feeding resistive crossbar array and spike decoder.',
+        caption:
+          'Crossbar tile architecture pairing event-camera spikes with analog in-memory accumulate.',
+        altText:
+          'Architecture diagram of event sensor feeding resistive crossbar array and spike decoder.',
         diagramType: 'architecture',
       },
     ],
@@ -2014,8 +2136,14 @@ export const ARTICLES: Article[] = [
       {
         id: 'tbl-01',
         number: 'Table 1',
-        caption: 'Device technology trade-offs for neuromorphic inference tiles (Literature Synthesis).',
-        headers: ['Synapse Device', 'Write Endurance', 'Conductance Levels', 'Tile Energy Efficiency'],
+        caption:
+          'Device technology trade-offs for neuromorphic inference tiles (Literature Synthesis).',
+        headers: [
+          'Synapse Device',
+          'Write Endurance',
+          'Conductance Levels',
+          'Tile Energy Efficiency',
+        ],
         rows: [
           ['SRAM Digital Bitcell', '>10^15', 'Exact binary', 'Baseline (volatile)'],
           ['Oxide RRAM', '10^6–10^8', '16–32 noisy', 'High (non-volatile)'],
@@ -2050,7 +2178,8 @@ export const ARTICLES: Article[] = [
   {
     id: 'art-19',
     slug: 'perspective-shared-autonomy-ergonomics-cooperative-assembly',
-    title: 'Perspective: Designing Shared-Autonomy Interfaces That Preserve Operator Agency in Manufacturing',
+    title:
+      'Perspective: Designing Shared-Autonomy Interfaces That Preserve Operator Agency in Manufacturing',
     articleType: 'Perspective',
     journalSlug: 'journal-advanced-robotics-mechatronics',
     journalTitle: 'Journal of Advanced Robotics and Mechatronics',
@@ -2080,7 +2209,12 @@ export const ARTICLES: Article[] = [
     ],
     abstract:
       'Industrial cobot deployments frequently treat human operators as passive error-recovery handlers, eroding situational awareness and increasing musculoskeletal strain during repetitive handoffs. This perspective outlines an ergonomic shared-autonomy design framework centered on predictable motion legibility, operator-paced cadence, and transparent authority handover.',
-    keywords: ['Perspective', 'Shared Autonomy', 'Human-Robot Interaction', 'Industrial Ergonomics'],
+    keywords: [
+      'Perspective',
+      'Shared Autonomy',
+      'Human-Robot Interaction',
+      'Industrial Ergonomics',
+    ],
     history: {
       received: '2025-06-11',
       revised: '2025-09-04',
@@ -2114,7 +2248,8 @@ export const ARTICLES: Article[] = [
       {
         id: 'fig-01',
         number: 'Figure 1',
-        caption: 'Authority-sharing spectrum across manual, assistive, and supervisory cobot modes.',
+        caption:
+          'Authority-sharing spectrum across manual, assistive, and supervisory cobot modes.',
         altText: 'Matrix mapping operator agency against robotic task autonomy levels.',
         diagramType: 'matrix',
       },
@@ -2189,7 +2324,12 @@ export const ARTICLES: Article[] = [
     ],
     abstract:
       'Differentiating bacterial from viral febrile illness in decentralized clinics remains constrained by cold-chain reagent requirements. We report a wax-patterned cellulose microfluidic strip paired with smartphone-calibrated colorimetric readout that completes three biomarker panels in 12 minutes without external pumps.',
-    keywords: ['Microfluidics', 'Point-of-Care Diagnostics', 'Colorimetric Assay', 'Short Communication'],
+    keywords: [
+      'Microfluidics',
+      'Point-of-Care Diagnostics',
+      'Colorimetric Assay',
+      'Short Communication',
+    ],
     history: {
       received: '2024-07-15',
       revised: '2024-09-12',
@@ -2216,8 +2356,10 @@ export const ARTICLES: Article[] = [
       {
         id: 'fig-01',
         number: 'Figure 1',
-        caption: 'Three-zone capillary flow strip layout with neutral-gray colorimetric reference pad.',
-        altText: 'Diagram of paper microfluidic channels branching from sample inlet to three test zones.',
+        caption:
+          'Three-zone capillary flow strip layout with neutral-gray colorimetric reference pad.',
+        altText:
+          'Diagram of paper microfluidic channels branching from sample inlet to three test zones.',
         diagramType: 'architecture',
       },
     ],
@@ -2261,7 +2403,8 @@ export const ARTICLES: Article[] = [
   {
     id: 'art-21',
     slug: 'review-acoustic-biodiversity-sensing-urban-wetlands',
-    title: 'Passive Acoustic Monitoring for Urban Wetland Biodiversity Assessment: A Methodological Review',
+    title:
+      'Passive Acoustic Monitoring for Urban Wetland Biodiversity Assessment: A Methodological Review',
     articleType: 'Review Article',
     journalSlug: 'frontiers-environmental-earth-systems',
     journalTitle: 'Frontiers in Environmental & Earth Systems',
@@ -2325,7 +2468,8 @@ export const ARTICLES: Article[] = [
       {
         id: 'fig-01',
         number: 'Figure 1',
-        caption: 'Frequency partitioning of traffic noise vs. target wetland amphibian and avian calls.',
+        caption:
+          'Frequency partitioning of traffic noise vs. target wetland amphibian and avian calls.',
         altText: 'Chart showing spectral overlap across 0.2 to 8 kHz bands.',
         diagramType: 'chart',
       },
@@ -2337,7 +2481,12 @@ export const ARTICLES: Article[] = [
         caption: 'Recommended sampling schedules by restoration monitoring objective.',
         headers: ['Target Taxa', 'Duty Cycle', 'Sample Rate', 'Calibration Control'],
         rows: [
-          ['Nocturnal Amphibians', '1 min / 10 min dusk–dawn', '48 kHz', 'Road-distance paired mic'],
+          [
+            'Nocturnal Amphibians',
+            '1 min / 10 min dusk–dawn',
+            '48 kHz',
+            'Road-distance paired mic',
+          ],
           ['Dawn Avian Chorus', 'Continuous 05:00–09:00', '48 kHz', 'Human-verified 5% audit'],
         ],
       },
@@ -2425,7 +2574,8 @@ export const ARTICLES: Article[] = [
       {
         id: 'fig-01',
         number: 'Figure 1',
-        caption: 'Open bibliographic metadata flow connecting manuscripts, persistent demo identifiers, and library catalogs.',
+        caption:
+          'Open bibliographic metadata flow connecting manuscripts, persistent demo identifiers, and library catalogs.',
         altText: 'Network diagram connecting articles, sample DOIs, ORCIDs, and library feeds.',
         diagramType: 'network',
       },
@@ -2467,7 +2617,3 @@ export const ARTICLES: Article[] = [
     specialIssueSlug: 'decarbonized-supply-chains-governance',
   },
 ];
-
-export function getArticleBySlug(slug: string): Article | undefined {
-  return ARTICLES.find((article) => article.slug === slug);
-}

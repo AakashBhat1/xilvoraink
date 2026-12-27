@@ -1,11 +1,6 @@
 import { Link, useParams } from 'react-router-dom';
 import { Calendar, FileUp, FolderOpen, Layers, Sparkles } from 'lucide-react';
-import { getRelatedSubjectSlugs, getSubjectBySlug, SUBJECTS } from '../data/subjects';
-import { JOURNALS } from '../data/journals';
-import { ARTICLES } from '../data/articles';
-import { BOOKS } from '../data/books';
-import { CALLS_FOR_PAPERS, SPECIAL_ISSUES } from '../data/specialIssues';
-import { COLLECTIONS } from '../data/collections';
+import { findBySlug, useCatalogues } from '../api/catalogue';
 import { usePageSeo } from '../utils/seo';
 import { PageHeader } from '../components/common/PageHeader';
 import { SectionHeading } from '../components/common/SectionHeading';
@@ -17,8 +12,9 @@ import { BookCard } from '../components/scholarly/BookCard';
 import { SpecialIssueCard } from '../components/scholarly/SpecialIssueCard';
 
 export function SubjectDetailPage() {
+  const [allArticles, allBooks, allCollections, allJournals, allSpecialIssues, allCalls, allSubjects] = useCatalogues('articles', 'books', 'collections', 'journals', 'special-issues', 'calls-for-papers', 'subjects');
   const { slug = '' } = useParams<{ slug: string }>();
-  const subject = getSubjectBySlug(slug);
+  const subject = findBySlug(allSubjects, slug);
 
   usePageSeo({
     title: subject
@@ -36,31 +32,31 @@ export function SubjectDetailPage() {
       <div className="mx-auto max-w-container px-4 py-8 sm:px-6 lg:px-8">
         <ErrorState
           title="Subject Discipline Not Found"
-          message={`We could not find a subject portal matching "${slug}". Browse all ${SUBJECTS.length} scholarly disciplines or search the catalog.`}
+          message={`We could not find a subject portal matching "${slug}". Browse all ${allSubjects.length} scholarly disciplines or search the catalog.`}
           homeTo="/subjects"
         />
       </div>
     );
   }
 
-  const matchSlugs = getRelatedSubjectSlugs(subject.slug);
+  const matchSlugs = subject.relatedSlugs;
   const matchesSubject = (itemSlugs: string[]) =>
     itemSlugs.some((s) => matchSlugs.includes(s as typeof subject.slug));
 
-  const relatedJournals = JOURNALS.filter((j) => matchesSubject(j.subjectSlugs));
-  const relatedArticles = ARTICLES.filter((a) => matchesSubject(a.subjectSlugs));
-  const relatedBooks = BOOKS.filter((b) => matchesSubject(b.subjectSlugs));
-  const relatedSpecialIssues = SPECIAL_ISSUES.filter((si) =>
+  const relatedJournals = allJournals.filter((j) => matchesSubject(j.subjectSlugs));
+  const relatedArticles = allArticles.filter((a) => matchesSubject(a.subjectSlugs));
+  const relatedBooks = allBooks.filter((b) => matchesSubject(b.subjectSlugs));
+  const relatedSpecialIssues = allSpecialIssues.filter((si) =>
     matchesSubject(si.subjectSlugs),
   );
-  const relatedCfps = CALLS_FOR_PAPERS.filter((cfp) =>
+  const relatedCfps = allCalls.filter((cfp) =>
     matchesSubject(cfp.subjectSlugs),
   );
-  const relatedCollections = COLLECTIONS.filter((col) =>
+  const relatedCollections = allCollections.filter((col) =>
     matchesSubject(col.subjectSlugs),
   );
 
-  const siblingSubjects = SUBJECTS.filter((s) => s.slug !== subject.slug).slice(0, 6);
+  const siblingSubjects = allSubjects.filter((s) => s.slug !== subject.slug).slice(0, 6);
 
   return (
     <div>
@@ -399,7 +395,7 @@ export function SubjectDetailPage() {
               to="/subjects"
               className="inline-flex min-h-[44px] items-center rounded-full bg-ink px-5 py-2 text-sm font-medium text-page hover:bg-charcoal"
             >
-              All {SUBJECTS.length} Subjects →
+              All {allSubjects.length} Subjects →
             </Link>
           </div>
         </section>

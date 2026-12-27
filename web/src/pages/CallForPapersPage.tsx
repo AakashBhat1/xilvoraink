@@ -8,8 +8,7 @@ import {
   RotateCcw,
   Search,
 } from 'lucide-react';
-import { CALLS_FOR_PAPERS } from '../data/specialIssues';
-import { SUBJECTS, getSubjectBySlug } from '../data/subjects';
+import { findBySlug, useCatalogues } from '../api/catalogue';
 import type { CallForPapers, SubjectSlug } from '../types/publishing';
 import type { FilterGroup } from '../types/search';
 import { usePageSeo } from '../utils/seo';
@@ -35,6 +34,7 @@ function getUrgencyClasses(urgency: CallForPapers['urgency']): string {
 }
 
 export function CallForPapersPage() {
+  const [allCalls, allSubjects] = useCatalogues('calls-for-papers', 'subjects');
   const [query, setQuery] = useState('');
   const [selectedUrgencies, setSelectedUrgencies] = useState<
     CallForPapers['urgency'][]
@@ -51,7 +51,7 @@ export function CallForPapersPage() {
 
   const filteredCalls = useMemo(() => {
     const q = query.trim().toLowerCase();
-    return CALLS_FOR_PAPERS.filter((cfp) => {
+    return allCalls.filter((cfp) => {
       if (
         selectedUrgencies.length > 0 &&
         !selectedUrgencies.includes(cfp.urgency)
@@ -78,7 +78,7 @@ export function CallForPapersPage() {
       }
       return true;
     });
-  }, [query, selectedUrgencies, selectedSubjects]);
+  }, [query, allCalls, selectedUrgencies, selectedSubjects]);
 
   const filterGroups: FilterGroup[] = useMemo(
     () => [
@@ -89,22 +89,22 @@ export function CallForPapersPage() {
         options: URGENCIES.map((urg) => ({
           value: urg,
           label: urg,
-          count: CALLS_FOR_PAPERS.filter((c) => c.urgency === urg).length,
+          count: allCalls.filter((c) => c.urgency === urg).length,
         })),
       },
       {
         id: 'subject',
         label: 'Subject Area',
         defaultOpen: true,
-        options: SUBJECTS.map((s) => ({
+        options: allSubjects.map((s) => ({
           value: s.slug,
           label: s.name,
-          count: CALLS_FOR_PAPERS.filter((c) => c.subjectSlugs.includes(s.slug))
+          count: allCalls.filter((c) => c.subjectSlugs.includes(s.slug))
             .length,
         })),
       },
     ],
-    [],
+    [allCalls, allSubjects],
   );
 
   const handleToggleOption = (groupId: string, value: string) => {
@@ -142,7 +142,7 @@ export function CallForPapersPage() {
           { label: 'Home', to: '/' },
           { label: 'Calls for Papers' },
         ]}
-        badge={`${CALLS_FOR_PAPERS.length} Active & Upcoming Calls`}
+        badge={`${allCalls.length} Active & Upcoming Calls`}
       >
         <Link
           to="/submit"
@@ -328,7 +328,7 @@ export function CallForPapersPage() {
                     <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-border pt-4">
                       <div className="flex flex-wrap gap-1.5">
                         {cfp.subjectSlugs.map((subSlug) => {
-                          const sub = getSubjectBySlug(subSlug);
+                          const sub = findBySlug(allSubjects, subSlug);
                           return (
                             <Link
                               key={subSlug}

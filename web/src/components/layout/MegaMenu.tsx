@@ -1,7 +1,7 @@
 import { ArrowRight } from 'lucide-react';
 import { useEffect, useRef, type FocusEvent } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { SUBJECTS } from '../../data/subjects';
+import { useSubjectsForNavigation } from '../../api/catalogue';
 
 export type MegaMenuCategory =
   | 'journals'
@@ -221,6 +221,7 @@ export function MegaMenu({
   onClose,
   anchorId,
 }: MegaMenuProps) {
+  const allSubjects = useSubjectsForNavigation();
   const containerRef = useRef<HTMLDivElement | null>(null);
   const location = useLocation();
   const prevPathRef = useRef(`${location.pathname}${location.search}`);
@@ -284,13 +285,13 @@ export function MegaMenu({
               onClick={onClose}
               className="inline-flex min-h-[38px] items-center gap-1.5 rounded-full bg-lime px-5 text-sm font-bold text-ink transition-colors hover:bg-lime-hover"
             >
-              <span>All {SUBJECTS.length} Subjects</span>
+              <span>All {allSubjects.length > 0 ? `${allSubjects.length} ` : ''}Subjects</span>
               <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </Link>
           </div>
 
           <ul className="grid grid-cols-2 gap-x-6 gap-y-1.5 md:grid-cols-3 lg:grid-cols-4">
-            {SUBJECTS.map((subject) => (
+            {allSubjects.map((subject) => (
               <li key={subject.slug}>
                 <Link
                   to={`/subjects/${subject.slug}`}

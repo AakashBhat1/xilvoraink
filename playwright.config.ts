@@ -2,6 +2,8 @@ import { defineConfig, devices } from '@playwright/test';
 
 export default defineConfig({
   testDir: './e2e',
+  // Windows ends the server without a signal, so its database is removed here as well.
+  globalTeardown: './e2e/database.mjs',
   fullyParallel: true,
   forbidOnly: Boolean(process.env.CI),
   retries: process.env.CI ? 1 : 0,
@@ -22,9 +24,9 @@ export default defineConfig({
     },
   ],
   webServer: {
-    command:
-      'pnpm --filter @xilvoraink/web build && pnpm --filter @xilvoraink/web preview --port 4173 --host 127.0.0.1 --strictPort',
-    url: 'http://127.0.0.1:4173',
+    command: 'pnpm -r build && node e2e/serve.mjs',
+    url: 'http://127.0.0.1:4173/ready',
+    gracefulShutdown: { signal: 'SIGTERM', timeout: 10_000 },
     reuseExistingServer: !process.env.CI,
     timeout: 120 * 1000,
   },

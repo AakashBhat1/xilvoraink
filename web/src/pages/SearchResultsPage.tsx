@@ -1,7 +1,7 @@
 import { useMemo } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { ArrowRight, Bookmark, RotateCcw } from 'lucide-react';
-import { SUBJECTS } from '../data/subjects';
+import { useCatalogueSearch, useCatalogues } from '../api/catalogue';
 import type {
   AccessModel,
   ArticleType,
@@ -15,11 +15,7 @@ import type {
   SearchScope,
   SortOption,
 } from '../types/search';
-import {
-  DEFAULT_SEARCH_FILTERS,
-  paginate,
-  searchCatalog,
-} from '../utils/searchEngine';
+import { DEFAULT_SEARCH_FILTERS } from '../utils/searchEngine';
 import { usePageSeo } from '../utils/seo';
 import { PageHeader } from '../components/common/PageHeader';
 import { GlobalSearch } from '../components/search/GlobalSearch';
@@ -28,6 +24,7 @@ import { FilterSidebar } from '../components/search/FilterSidebar';
 import { SortDropdown } from '../components/search/SortDropdown';
 import { Pagination } from '../components/common/Pagination';
 import { EmptyState } from '../components/common/EmptyState';
+import { LoadingSkeleton } from '../components/common/LoadingSkeleton';
 
 const PAGE_SIZE = 10;
 
@@ -103,6 +100,7 @@ function getEntityLabel(type: SearchResultItem['entityType']): string {
 }
 
 export function SearchResultsPage() {
+  const [allSubjects] = useCatalogues('subjects');
   const [searchParams, setSearchParams] = useSearchParams();
 
   const rawScope = searchParams.get('scope') ?? 'all';
@@ -119,7 +117,7 @@ export function SearchResultsPage() {
 
   const filters: SearchFilters = useMemo(() => {
     const subjects = parseListParam(searchParams.get('subject')).filter((s) =>
-      SUBJECTS.some((sub) => sub.slug === s),
+      allSubjects.some((sub) => sub.slug === s),
     ) as SubjectSlug[];
     const accessModels = parseListParam(searchParams.get('access')).filter((a) =>
       ACCESS_MODELS.includes(a as AccessModel),
@@ -144,7 +142,7 @@ export function SearchResultsPage() {
       authorQuery: searchParams.get('author') ?? undefined,
       doiOrIsbnQuery: searchParams.get('doi') ?? undefined,
     };
-  }, [searchParams, scope]);
+  }, [searchParams, scope, allSubjects]);
 
   const activeQueryLabel = filters.query.trim();
   usePageSeo({
@@ -152,20 +150,14 @@ export function SearchResultsPage() {
       ? `Search: "${activeQueryLabel}"`
       : 'Search & Discovery',
     description:
-      'Search Xilvora Ink across demonstration journals, full-text articles, monographs, book chapters, conference proceedings, researcher profiles, and 15 scholarly subjects.',
+      'Search Xilvora Ink across demonstration journals, full-text articles, monographs, book chapters, conference proceedings, researcher profiles, and scholarly subjects.',
     canonicalPath: '/search',
     ogType: 'website',
   });
 
-  const allResults = useMemo(
-    () => searchCatalog(filters, sort),
-    [filters, sort],
-  );
-
-  const paginated = useMemo(
-    () => paginate(allResults, page, PAGE_SIZE),
-    [allResults, page],
-  );
+  const search = useCatalogueSearch(filters, sort, page, PAGE_SIZE);
+  const totalPages = Math.max(1, Math.ceil(search.total / PAGE_SIZE));
+  const resultCountLabel = search.isPending ? 'Searching…' : `${search.total} ${search.total === 1 ? 'Result' : 'Results'}`;
 
   const updateUrlFromFilters = (
     next: SearchFilters,
@@ -226,7 +218,7 @@ export function SearchResultsPage() {
         id: 'subject',
         label: 'Subject Area',
         defaultOpen: false,
-        options: SUBJECTS.map((s) => ({ value: s.slug, label: s.name })),
+        options: allSubjects.map((s) => ({ value: s.slug, label: s.name })),
       },
       {
         id: 'articleType',
@@ -241,7 +233,7 @@ export function SearchResultsPage() {
         options: BOOK_TYPES.map((b) => ({ value: b, label: b })),
       },
     ],
-    [],
+    [allSubjects],
   );
 
   const selectedFacets: Record<string, string[]> = {
@@ -313,12 +305,12 @@ export function SearchResultsPage() {
       <PageHeader
         eyebrow="Catalog Discovery"
         title="Search & Advanced Discovery"
-        subtitle="Query across peer-reviewed demonstration articles, journals, academic books, chapters, conference proceedings, researcher profiles, and all 15 subjects."
+        subtitle={`Query across peer-reviewed demonstration articles, journals, academic books, chapters, conference proceedings, researcher profiles, and all ${allSubjects.length} subjects.`}
         breadcrumbs={[
           { label: 'Home', to: '/' },
           { label: 'Search' },
         ]}
-        badge={`${allResults.length} Results`}
+        badge={resultCountLabel}
       >
         <Link
           to="/saved"
@@ -370,15 +362,15 @@ export function SearchResultsPage() {
                 updateUrlFromFilters({ ...filters, yearFrom: from, yearTo: to })
               }
               onClearAll={handleClearAll}
-              totalCount={allResults.length}
+              totalCount={search.total}
             />
           </div>
 
           <div className="min-w-0 space-y-5 lg:col-span-9">
             <div className="flex flex-col gap-3 rounded-card border border-border bg-surface px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
               <div className="text-sm text-ink">
-                <span className="font-bold text-navy">{allResults.length}</span>{' '}
-                matching {allResults.length === 1 ? 'record' : 'records'}
+                <span className="font-bold text-navy">{search.total}</span>{' '}
+                matching {search.total === 1 ? 'record' : 'records'}
                 {activeQueryLabel && (
                   <span>
                     {' '}
@@ -407,7 +399,16 @@ export function SearchResultsPage() {
               </div>
             </div>
 
-            {paginated.items.length === 0 ? (
+            {search.error ? (
+              <EmptyState
+                title="Search is not available right now"
+                description="The publishing catalogue did not respond. Please try again."
+                actionLabel="Try Again"
+                onAction={() => void search.refetch()}
+              />
+            ) : search.isPending ? (
+              <LoadingSkeleton variant="list" />
+            ) : search.items.length === 0 ? (
               <EmptyState
                 title="No matching catalog records found"
                 description="Try broadening your keywords, switching publication scope to All Content, or resetting active date and subject filters."
@@ -416,7 +417,7 @@ export function SearchResultsPage() {
               />
             ) : (
               <div className="space-y-4">
-                {paginated.items.map((item) => (
+                {search.items.map((item) => (
                   <article
                     key={`${item.entityType}-${item.id}`}
                     className="rounded-card border border-border bg-white p-5 transition-colors hover:border-secondary/60"
@@ -468,7 +469,7 @@ export function SearchResultsPage() {
                     <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-border pt-3">
                       <div className="flex flex-wrap gap-1.5">
                         {item.subjectSlugs.slice(0, 3).map((subSlug) => {
-                          const subject = SUBJECTS.find((s) => s.slug === subSlug);
+                          const subject = allSubjects.find((s) => s.slug === subSlug);
                           return (
                             <Link
                               key={subSlug}
@@ -495,10 +496,10 @@ export function SearchResultsPage() {
             )}
 
             <Pagination
-              currentPage={paginated.currentPage}
-              totalPages={paginated.totalPages}
-              totalItems={paginated.totalItems}
-              pageSize={paginated.pageSize}
+              currentPage={Math.min(page, totalPages)}
+              totalPages={totalPages}
+              totalItems={search.total}
+              pageSize={PAGE_SIZE}
               onPageChange={(nextPage) =>
                 updateUrlFromFilters(filters, sort, nextPage)
               }

@@ -42,3 +42,36 @@ for (const route of SMOKE_ROUTES) {
     expect(pageErrors).toEqual([]);
   });
 }
+
+test('book cards in the list view give their text a readable width', async ({ page }) => {
+  await page.goto('/books');
+  const title = page.locator('article h3').first();
+  await expect(title).toBeVisible();
+  const box = await title.boundingBox();
+  expect(box?.width ?? 0).toBeGreaterThan(200);
+});
+
+test('search runs on the server and opens a result', async ({ page }) => {
+  await page.goto('/');
+  const box = page.locator('main input[type="search"]').first();
+  await box.fill('quantum');
+  const searched = page.waitForResponse((response) => response.url().includes('/api/v1/search?'));
+  await box.press('Enter');
+  expect((await searched).status()).toBe(200);
+  await expect(page).toHaveURL(/\/search\?q=quantum/);
+  await expect(page.getByRole('main').locator('article').first()).toBeVisible();
+});
+
+test('article page source carries Google Scholar metadata', async ({ page, request }) => {
+  const list = await request.get('/api/v1/articles?limit=1');
+  const { data } = (await list.json()) as { data: { slug: string; title: string }[] };
+  const article = data[0]!;
+  const source = await (await request.get(`/articles/${article.slug}`)).text();
+  expect(source).toContain('name="citation_title"');
+  await page.goto(`/articles/${article.slug}`);
+  await expect(page.getByRole('heading', { level: 1, name: article.title })).toBeVisible();
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
+    'href',
+    `http://127.0.0.1:4173/articles/${article.slug}`,
+  );
+});

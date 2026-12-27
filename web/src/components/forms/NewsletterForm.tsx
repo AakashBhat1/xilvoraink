@@ -1,7 +1,7 @@
 import { useId, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
 import { AlertCircle, CheckCircle2, Mail } from 'lucide-react';
-import { SUBJECTS } from '../../data/subjects';
+import { useSubjectsForNavigation } from '../../api/catalogue';
 import { useToast } from '../../context/ToastContext';
 
 export interface NewsletterFormProps {
@@ -15,6 +15,7 @@ export function NewsletterForm({
   variant = 'card',
   defaultInterest = 'all-disciplines',
 }: NewsletterFormProps) {
+  const allSubjects = useSubjectsForNavigation();
   const { showToast } = useToast();
   const baseId = useId();
   const emailInputRef = useRef<HTMLInputElement>(null);
@@ -61,7 +62,7 @@ export function NewsletterForm({
       message: `${emailTrimmed} subscribed to ${
         interest === 'all-disciplines'
           ? 'All Disciplines'
-          : (SUBJECTS.find((s) => s.slug === interest)?.name ?? interest)
+          : (allSubjects.find((s) => s.slug === interest)?.name ?? interest)
       } (Frontend Demonstration Only).`,
       variant: 'success',
     });
@@ -269,7 +270,7 @@ export function NewsletterForm({
             className="mt-1.5 min-h-[44px] w-full rounded-full border border-border bg-page px-4 py-2 text-sm text-ink focus:border-ink"
           >
             <option value="all-disciplines">All Scholarly Disciplines</option>
-            {SUBJECTS.map((subject) => (
+            {allSubjects.map((subject) => (
               <option key={subject.slug} value={subject.slug}>
                 {subject.name}
               </option>

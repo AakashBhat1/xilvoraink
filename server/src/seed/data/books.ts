@@ -1,4 +1,4 @@
-import type { Book, BookChapter, BookSeries } from '../types/publishing';
+import type { Book, BookChapter, BookSeries } from '@xilvoraink/contracts';
 
 export const BOOK_SERIES: BookSeries[] = [
   {
@@ -1783,11 +1783,3 @@ export const BOOKS: Book[] = [
 ];
 
 export const BOOK_CHAPTERS: BookChapter[] = BOOKS.flatMap((book) => book.chapters);
-
-export function getBookBySlug(slug: string): Book | undefined {
-  return BOOKS.find((book) => book.slug === slug);
-}
-
-export function getChapterBySlug(slug: string): BookChapter | undefined {
-  return BOOK_CHAPTERS.find((chapter) => chapter.slug === slug);
-}

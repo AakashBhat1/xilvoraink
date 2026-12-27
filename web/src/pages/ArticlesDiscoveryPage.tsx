@@ -1,9 +1,7 @@
 import { useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { RotateCcw, Search } from 'lucide-react';
-import { ARTICLES } from '../data/articles';
-import { JOURNALS } from '../data/journals';
-import { SUBJECTS } from '../data/subjects';
+import { useCatalogues } from '../api/catalogue';
 import type {
   AccessModel,
   ArticleType,
@@ -34,6 +32,7 @@ const ALL_ARTICLE_TYPES: ArticleType[] = [
 const ACCESS_MODELS: AccessModel[] = ['Open Access', 'Hybrid OA', 'Subscription'];
 
 export function ArticlesDiscoveryPage() {
+  const [allArticles, allJournals, allSubjects] = useCatalogues('articles', 'journals', 'subjects');
   const [searchParams, setSearchParams] = useSearchParams();
 
   const initialQuery = searchParams.get('q') ?? '';
@@ -49,12 +48,12 @@ export function ArticlesDiscoveryPage() {
       : [],
   );
   const [selectedSubjects, setSelectedSubjects] = useState<SubjectSlug[]>(() =>
-    initialSubject && SUBJECTS.some((s) => s.slug === initialSubject)
+    initialSubject && allSubjects.some((s) => s.slug === initialSubject)
       ? [initialSubject as SubjectSlug]
       : [],
   );
   const [selectedJournals, setSelectedJournals] = useState<string[]>(() =>
-    initialJournal && JOURNALS.some((j) => j.slug === initialJournal)
+    initialJournal && allJournals.some((j) => j.slug === initialJournal)
       ? [initialJournal]
       : [],
   );
@@ -71,14 +70,14 @@ export function ArticlesDiscoveryPage() {
   usePageSeo({
     title: 'Articles Discovery',
     description:
-      'Discover peer-reviewed demonstration articles across all 7 article types, 15 scholarly subjects, access models, and Xilvora Ink journals.',
+      'Discover peer-reviewed demonstration articles across all 7 article types, all scholarly subjects, access models, and Xilvora Ink journals.',
     canonicalPath: '/articles',
     ogType: 'website',
   });
 
   const filteredArticles = useMemo(() => {
     const q = query.trim().toLowerCase();
-    const list = ARTICLES.filter((article) => {
+    const list = allArticles.filter((article) => {
       if (
         selectedTypes.length > 0 &&
         !selectedTypes.includes(article.articleType)
@@ -140,16 +139,7 @@ export function ArticlesDiscoveryPage() {
       default:
         return copy.sort((a, b) => b.publishedDate.localeCompare(a.publishedDate));
     }
-  }, [
-    query,
-    selectedTypes,
-    selectedSubjects,
-    selectedJournals,
-    selectedAccess,
-    yearFrom,
-    yearTo,
-    sort,
-  ]);
+  }, [query, allArticles, sort, selectedTypes, selectedSubjects, selectedJournals, selectedAccess, yearFrom, yearTo]);
 
   const paginated = useMemo(
     () => paginate(filteredArticles, page, PAGE_SIZE),
@@ -165,7 +155,7 @@ export function ArticlesDiscoveryPage() {
         options: ALL_ARTICLE_TYPES.map((type) => ({
           value: type,
           label: type,
-          count: ARTICLES.filter((a) => a.articleType === type).length,
+          count: allArticles.filter((a) => a.articleType === type).length,
         })),
       },
       {
@@ -175,31 +165,31 @@ export function ArticlesDiscoveryPage() {
         options: ACCESS_MODELS.map((model) => ({
           value: model,
           label: model,
-          count: ARTICLES.filter((a) => a.accessModel === model).length,
+          count: allArticles.filter((a) => a.accessModel === model).length,
         })),
       },
       {
         id: 'subject',
         label: 'Subject Area',
         defaultOpen: false,
-        options: SUBJECTS.map((s) => ({
+        options: allSubjects.map((s) => ({
           value: s.slug,
           label: s.name,
-          count: ARTICLES.filter((a) => a.subjectSlugs.includes(s.slug)).length,
+          count: allArticles.filter((a) => a.subjectSlugs.includes(s.slug)).length,
         })),
       },
       {
         id: 'journal',
         label: 'Journal',
         defaultOpen: false,
-        options: JOURNALS.map((j) => ({
+        options: allJournals.map((j) => ({
           value: j.slug,
           label: j.abbreviation,
-          count: ARTICLES.filter((a) => a.journalSlug === j.slug).length,
+          count: allArticles.filter((a) => a.journalSlug === j.slug).length,
         })),
       },
     ],
-    [],
+    [allArticles, allJournals, allSubjects],
   );
 
   const handleToggleOption = (groupId: string, value: string) => {
@@ -259,7 +249,7 @@ export function ArticlesDiscoveryPage() {
           { label: 'Home', to: '/' },
           { label: 'Articles' },
         ]}
-        badge={`${ARTICLES.length} Demonstration Articles`}
+        badge={`${allArticles.length} Demonstration Articles`}
       />
 
       <div className="mx-auto max-w-container space-y-6 px-4 py-8 sm:px-6 lg:px-8">

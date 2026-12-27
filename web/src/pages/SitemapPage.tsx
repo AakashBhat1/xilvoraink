@@ -1,8 +1,5 @@
 import { Link } from 'react-router-dom';
-import { JOURNALS } from '../data/journals';
-import { BOOKS } from '../data/books';
-import { ARTICLES } from '../data/articles';
-import { SUBJECTS } from '../data/subjects';
+import { useCatalogues } from '../api/catalogue';
 import { usePageSeo } from '../utils/seo';
 import { PageHeader } from '../components/common/PageHeader';
 
@@ -87,6 +84,7 @@ const CORE_GROUPS: SitemapGroup[] = [
 ];
 
 export function SitemapPage() {
+  const [allArticles, allBooks, allJournals, allSubjects] = useCatalogues('articles', 'books', 'journals', 'subjects');
   usePageSeo({
     title: 'Platform Sitemap — Xilvora Ink',
     description:
@@ -137,10 +135,10 @@ export function SitemapPage() {
         <section className="grid gap-8 lg:grid-cols-3">
           <div className="rounded-card border border-border bg-surface p-6">
             <h2 className="text-base font-bold text-ink">
-              Subject Disciplines ({SUBJECTS.length})
+              Subject Disciplines ({allSubjects.length})
             </h2>
             <ul className="mt-3 columns-2 gap-4 space-y-1.5 text-xs">
-              {SUBJECTS.map((subj) => (
+              {allSubjects.map((subj) => (
                 <li key={subj.slug}>
                   <Link
                     to={`/subjects/${subj.slug}`}
@@ -155,10 +153,10 @@ export function SitemapPage() {
 
           <div className="rounded-card border border-border bg-surface p-6">
             <h2 className="text-base font-bold text-ink">
-              Demonstration Journals ({JOURNALS.length})
+              Demonstration Journals ({allJournals.length})
             </h2>
             <ul className="mt-3 space-y-1.5 text-xs">
-              {JOURNALS.map((j) => (
+              {allJournals.map((j) => (
                 <li key={j.slug}>
                   <Link
                     to={`/journals/${j.slug}`}
@@ -173,10 +171,10 @@ export function SitemapPage() {
 
           <div className="rounded-card border border-border bg-surface p-6">
             <h2 className="text-base font-bold text-ink">
-              Sample Books ({BOOKS.length}) &amp; Featured Articles
+              Sample Books ({allBooks.length}) &amp; Featured Articles
             </h2>
             <ul className="mt-3 space-y-1.5 text-xs">
-              {BOOKS.slice(0, 6).map((b) => (
+              {allBooks.slice(0, 6).map((b) => (
                 <li key={b.slug}>
                   <Link
                     to={`/books/${b.slug}`}
@@ -186,7 +184,7 @@ export function SitemapPage() {
                   </Link>
                 </li>
               ))}
-              {ARTICLES.slice(0, 4).map((a) => (
+              {allArticles.slice(0, 4).map((a) => (
                 <li key={a.slug}>
                   <Link
                     to={`/articles/${a.slug}`}

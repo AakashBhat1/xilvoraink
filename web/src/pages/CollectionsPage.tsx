@@ -1,10 +1,7 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { BookOpen, FileText, FolderOpen, Sparkles } from 'lucide-react';
-import { COLLECTIONS } from '../data/collections';
-import { getArticleBySlug } from '../data/articles';
-import { getBookBySlug } from '../data/books';
-import { getJournalBySlug } from '../data/journals';
+import { findBySlug, useCatalogues } from '../api/catalogue';
 import { usePageSeo } from '../utils/seo';
 import { PageHeader } from '../components/common/PageHeader';
 import type { ScholarlyCollection } from '../types/publishing';
@@ -18,6 +15,7 @@ const CATEGORIES: Array<'All' | ScholarlyCollection['category']> = [
 ];
 
 export function CollectionsPage() {
+  const [allArticles, allBooks, allCollections, allJournals] = useCatalogues('articles', 'books', 'collections', 'journals');
   const [selectedCategory, setSelectedCategory] =
     useState<(typeof CATEGORIES)[number]>('All');
 
@@ -31,8 +29,8 @@ export function CollectionsPage() {
 
   const visibleCollections =
     selectedCategory === 'All'
-      ? COLLECTIONS
-      : COLLECTIONS.filter((c) => c.category === selectedCategory);
+      ? allCollections
+      : allCollections.filter((c) => c.category === selectedCategory);
 
   return (
     <div>
@@ -89,13 +87,13 @@ export function CollectionsPage() {
         <div className="space-y-8">
           {visibleCollections.map((collection) => {
             const itemsArticles = collection.articleSlugs
-              .map((s) => getArticleBySlug(s))
+              .map((s) => findBySlug(allArticles, s))
               .filter((x): x is NonNullable<typeof x> => Boolean(x));
             const itemsBooks = collection.bookSlugs
-              .map((s) => getBookBySlug(s))
+              .map((s) => findBySlug(allBooks, s))
               .filter((x): x is NonNullable<typeof x> => Boolean(x));
             const itemsJournals = collection.journalSlugs
-              .map((s) => getJournalBySlug(s))
+              .map((s) => findBySlug(allJournals, s))
               .filter((x): x is NonNullable<typeof x> => Boolean(x));
 
             return (

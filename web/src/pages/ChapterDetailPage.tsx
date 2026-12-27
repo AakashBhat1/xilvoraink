@@ -1,8 +1,7 @@
 import { useEffect } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { ArrowLeft, Bookmark, BookOpen } from 'lucide-react';
-import { getBookBySlug, getChapterBySlug } from '../data/books';
-import { getSubjectBySlug } from '../data/subjects';
+import { findBySlug, useCatalogueRecord, useCatalogues } from '../api/catalogue';
 import { useLibrary } from '../context/LibraryContext';
 import { useToast } from '../context/ToastContext';
 import type { CitationInput } from '../types/search';
@@ -16,12 +15,13 @@ import { DownloadButton } from '../components/scholarly/DownloadButton';
 import { ShareButton } from '../components/scholarly/ShareButton';
 
 export function ChapterDetailPage() {
+  const [allBooks, allSubjects] = useCatalogues('books', 'subjects');
   const { slug = '', chapter: chapterParam } = useParams<{
     slug?: string;
     chapter?: string;
   }>();
   const resolvedSlug = chapterParam ?? slug;
-  const chapter = getChapterBySlug(resolvedSlug);
+  const chapter = useCatalogueRecord('chapters', resolvedSlug);
   const { recordView, isSaved, toggleSaved } = useLibrary();
   const { showToast } = useToast();
 
@@ -59,7 +59,7 @@ export function ChapterDetailPage() {
     );
   }
 
-  const parentBook = getBookBySlug(chapter.bookSlug);
+  const parentBook = findBySlug(allBooks, chapter.bookSlug);
   const saved = isSaved('chapter', chapter.slug);
 
   const citationInput: CitationInput = {
@@ -298,7 +298,7 @@ export function ChapterDetailPage() {
               </h2>
               <div className="mt-3 flex flex-wrap gap-1.5">
                 {chapter.subjectSlugs.map((subSlug) => {
-                  const sub = getSubjectBySlug(subSlug);
+                  const sub = findBySlug(allSubjects, subSlug);
                   return (
                     <Link
                       key={subSlug}

@@ -1,4 +1,4 @@
-import type { Journal } from '../types/publishing';
+import type { Journal } from '@xilvoraink/contracts';
 
 export const JOURNALS: Journal[] = [
   {
@@ -610,7 +610,3 @@ export const JOURNALS: Journal[] = [
     coverTone: 'blue',
   },
 ];
-
-export function getJournalBySlug(slug: string): Journal | undefined {
-  return JOURNALS.find((journal) => journal.slug === slug);
-}

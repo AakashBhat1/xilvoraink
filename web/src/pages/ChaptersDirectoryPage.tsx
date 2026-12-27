@@ -1,7 +1,6 @@
 import { useMemo, useState } from 'react';
 import { RotateCcw, Search } from 'lucide-react';
-import { BOOK_CHAPTERS } from '../data/books';
-import { SUBJECTS } from '../data/subjects';
+import { useCatalogues } from '../api/catalogue';
 import type { AccessModel, SubjectSlug } from '../types/publishing';
 import type { FilterGroup, SortOption } from '../types/search';
 import { paginate } from '../utils/searchEngine';
@@ -17,6 +16,7 @@ const PAGE_SIZE = 8;
 const ACCESS_MODELS: AccessModel[] = ['Open Access', 'Hybrid OA', 'Subscription'];
 
 export function ChaptersDirectoryPage() {
+  const [allChapters, allSubjects] = useCatalogues('chapters', 'subjects');
   const [query, setQuery] = useState('');
   const [selectedSubjects, setSelectedSubjects] = useState<SubjectSlug[]>([]);
   const [selectedAccess, setSelectedAccess] = useState<AccessModel[]>([]);
@@ -35,7 +35,7 @@ export function ChaptersDirectoryPage() {
 
   const filteredChapters = useMemo(() => {
     const q = query.trim().toLowerCase();
-    const list = BOOK_CHAPTERS.filter((chapter) => {
+    const list = allChapters.filter((chapter) => {
       if (
         selectedSubjects.length > 0 &&
         !chapter.subjectSlugs.some((s) => selectedSubjects.includes(s))
@@ -83,7 +83,7 @@ export function ChaptersDirectoryPage() {
       default:
         return copy.sort((a, b) => b.year - a.year || a.chapterNumber - b.chapterNumber);
     }
-  }, [query, selectedSubjects, selectedAccess, yearFrom, yearTo, sort]);
+  }, [query, allChapters, sort, selectedSubjects, selectedAccess, yearFrom, yearTo]);
 
   const paginated = useMemo(
     () => paginate(filteredChapters, page, PAGE_SIZE),
@@ -99,21 +99,21 @@ export function ChaptersDirectoryPage() {
         options: ACCESS_MODELS.map((model) => ({
           value: model,
           label: model,
-          count: BOOK_CHAPTERS.filter((c) => c.accessModel === model).length,
+          count: allChapters.filter((c) => c.accessModel === model).length,
         })),
       },
       {
         id: 'subject',
         label: 'Subject Area',
         defaultOpen: true,
-        options: SUBJECTS.map((s) => ({
+        options: allSubjects.map((s) => ({
           value: s.slug,
           label: s.name,
-          count: BOOK_CHAPTERS.filter((c) => c.subjectSlugs.includes(s.slug)).length,
+          count: allChapters.filter((c) => c.subjectSlugs.includes(s.slug)).length,
         })),
       },
     ],
-    [],
+    [allChapters, allSubjects],
   );
 
   const handleToggleOption = (groupId: string, value: string) => {
@@ -158,7 +158,7 @@ export function ChaptersDirectoryPage() {
           { label: 'Books', to: '/books' },
           { label: 'Chapters' },
         ]}
-        badge={`${BOOK_CHAPTERS.length} Demonstration Chapters`}
+        badge={`${allChapters.length} Demonstration Chapters`}
       />
 
       <div className="mx-auto max-w-container space-y-6 px-4 py-8 sm:px-6 lg:px-8">

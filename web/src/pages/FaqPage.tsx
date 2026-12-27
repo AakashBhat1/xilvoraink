@@ -1,10 +1,11 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { HelpCircle, Search } from 'lucide-react';
-import { PLATFORM_FAQS, type FaqEntry } from '../data/policies';
+import { useCatalogues } from '../api/catalogue';
 import { usePageSeo } from '../utils/seo';
 import { PageHeader } from '../components/common/PageHeader';
 import { Accordion } from '../components/common/Accordion';
+import type { FaqEntry } from '../types/publishing';
 
 const FAQ_CATEGORIES: Array<'All' | FaqEntry['category']> = [
   'All',
@@ -16,6 +17,7 @@ const FAQ_CATEGORIES: Array<'All' | FaqEntry['category']> = [
 ];
 
 export function FaqPage() {
+  const [allFaqs] = useCatalogues('faqs');
   const [query, setQuery] = useState('');
   const [selectedCategory, setSelectedCategory] =
     useState<(typeof FAQ_CATEGORIES)[number]>('All');
@@ -28,7 +30,7 @@ export function FaqPage() {
     ogType: 'website',
   });
 
-  const filtered = PLATFORM_FAQS.filter((item) => {
+  const filtered = allFaqs.filter((item) => {
     if (selectedCategory !== 'All' && item.category !== selectedCategory) {
       return false;
     }
@@ -45,7 +47,7 @@ export function FaqPage() {
     <div>
       <PageHeader
         eyebrow="Platform Help & Knowledge Base"
-        badge={`${PLATFORM_FAQS.length} Answers`}
+        badge={`${allFaqs.length} Answers`}
         title="Frequently Asked Questions"
         subtitle="Clear guidance for authors, reviewers, editors, and acquisition librarians across Xilvora Ink."
         breadcrumbs={[
