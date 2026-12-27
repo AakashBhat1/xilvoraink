@@ -28,7 +28,7 @@ function nextStep({ status, address }: Order): string {
 
 export function OrderConfirmationPage() {
   const { id = '' } = useParams<{ id: string }>();
-  const { account, emailDelayed } = useAccount();
+  const { account, emailDelayed, demo } = useAccount();
   const { state } = useLocation() as { state: { changesIgnored?: boolean } | null };
   const { data: order, error, refetch } = useMyOrder(id);
 
@@ -78,7 +78,11 @@ export function OrderConfirmationPage() {
                 Order <strong className="text-ink">{order.number}</strong>, placed on{' '}
                 {formatMoment(order.placedAt)}.
               </p>
-              <p className="mt-2 text-sm text-ink">{nextStep(order)}</p>
+              <p className="mt-2 text-sm text-ink">
+                {demo
+                  ? 'This is a demo order: nothing will be sent or charged. Choose “Try as staff” to see it in the staff inbox.'
+                  : nextStep(order)}
+              </p>
               {state?.changesIgnored && (
                 <p role="alert" className="mt-3 rounded-card border border-ink bg-lime/20 p-3 text-sm text-ink">
                   This order had already been saved, so your later changes are not in it. Check it
@@ -86,7 +90,7 @@ export function OrderConfirmationPage() {
                   something should be different.
                 </p>
               )}
-              {!cancelled && account && (
+              {!demo && !cancelled && account && (
                 <p className="mt-2 text-sm text-muted">
                   {emailDelayed
                     ? 'You can always find this order in your account. Our confirmation emails are delayed at the moment.'

@@ -39,6 +39,8 @@ export interface CreateAppOptions {
   webDistDir?: string;
   headMetaResolver?: HeadMetaResolver;
   logger?: Logger;
+  /** Asks search engines to leave the whole site out. */
+  hiddenFromSearch?: boolean;
   apiBodyLimitBytes?: number;
   apiRateLimit?: {
     limit: number;
@@ -94,6 +96,7 @@ export function createApp(
     webDistDir,
     headMetaResolver,
     logger = log,
+    hiddenFromSearch = false,
     apiBodyLimitBytes = 1024 * 1024,
     apiRateLimit = { limit: 300, windowMs: 60_000 },
     configureApiV1,
@@ -105,6 +108,12 @@ export function createApp(
   app.use('*', createRequestLoggerMiddleware({ logger }));
   app.use('*', createSecureHeadersMiddleware());
   app.use('*', createHttpsRedirectMiddleware(publicOrigin));
+  if (hiddenFromSearch) {
+    app.use('*', async (c, next) => {
+      await next();
+      c.header('X-Robots-Tag', 'noindex');
+    });
+  }
   app.use('/api/*', createPrivateByDefaultMiddleware());
 
   const rateLimiter = createRateLimiter({

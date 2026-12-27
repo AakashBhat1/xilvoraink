@@ -6,12 +6,14 @@ import type { Logger } from './log';
 import { createResendSender } from './mail/resendSender';
 import { createAuthCookies, createSessionLoader, type SessionVariables } from './middleware/session';
 import { createAccountRepository } from './repositories/accountRepository';
+import { createDemoRepository } from './repositories/demoRepository';
 import { createEmailOutboxRepository } from './repositories/emailOutboxRepository';
 import { createReaderRepository } from './repositories/readerRepository';
 import { createSessionRepository } from './repositories/sessionRepository';
 import { createAuthRoutes } from './routes/authRoutes';
 import { createMeRoutes } from './routes/meRoutes';
 import { createAccountService } from './services/accountService';
+import { createDemoService } from './services/demoService';
 import { createEmailService, type EmailSender, type EmailService } from './services/emailService';
 import { noHumanCheck, type HumanCheck } from './services/humanCheck';
 import { createSessionService } from './services/sessionService';
@@ -19,6 +21,7 @@ import { createTwoFactorService } from './services/twoFactorService';
 
 const EMAIL_INTERVAL_MS = 15_000;
 const CLEANUP_INTERVAL_MS = 60 * 60_000;
+const DEMO_RESET_CHECK_MS = 5 * 60_000;
 
 export interface AccountsConfig {
   sessionSecret: string;
@@ -31,6 +34,8 @@ export interface AccountsConfig {
   turnstile?: { siteKey: string; check: HumanCheck };
   /** Told about new orders and messages, besides the staff inbox. */
   staffEmail?: string;
+  /** Visitors sign in with a button, and their data is deleted every night. Needs a demo database. */
+  demo?: boolean;
   now?: () => number;
 }
 
@@ -101,6 +106,16 @@ export function createAccounts(sql: Sql, config: AccountsConfig): AccountsModule
     logger,
   });
 
+  const demoService = config.demo
+    ? createDemoService({
+        demo: createDemoRepository(sql),
+        accounts,
+        sessionService,
+        ...desk.services,
+        logger,
+      })
+    : undefined;
+
   const routes = new Hono<{ Variables: SessionVariables }>();
   for (const area of ['/auth/*', '/me/*', '/orders', '/orders/*', '/staff/*']) {
     routes.use(area, createSessionLoader(sessionService, cookies));
@@ -112,10 +127,12 @@ export function createAccounts(sql: Sql, config: AccountsConfig): AccountsModule
       sessionService,
       twoFactorService,
       cookies,
+      demoService,
       site: {
         registrationOpen,
         emailDelayed: config.emailSender === undefined,
         turnstileSiteKey: config.turnstile?.siteKey ?? null,
+        demo: demoService !== undefined,
       },
     }),
   );
@@ -147,6 +164,9 @@ export function createAccounts(sql: Sql, config: AccountsConfig): AccountsModule
         return setInterval(run, intervalMs);
       };
       const timers = [
+        ...(demoService
+          ? [every('demo reset', DEMO_RESET_CHECK_MS, () => demoService.resetIfDue())]
+          : []),
         every('email', EMAIL_INTERVAL_MS, () => email.run()),
         every('cleanup', CLEANUP_INTERVAL_MS, async () => {
           await accounts.removeExpired();

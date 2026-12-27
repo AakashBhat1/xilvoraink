@@ -19,7 +19,12 @@ export interface CurrentAccount extends SessionState {
 }
 
 /** Assumed until the server has answered. */
-const UNKNOWN_SITE = { registrationOpen: true, emailDelayed: false, turnstileSiteKey: null };
+const UNKNOWN_SITE = {
+  registrationOpen: true,
+  emailDelayed: false,
+  turnstileSiteKey: null,
+  demo: false,
+};
 
 export function useAccount(): CurrentAccount {
   const { data, isError } = useQuery(sessionQuery);
@@ -40,6 +45,14 @@ export function adoptAccount(account: Account | null): void {
   const { ownerId, setOwner } = usePublishingStore.getState();
   if (ownerId && ownerId !== account?.id) clearBrowserData();
   if (account && ownerId !== account.id) setOwner(account.id);
+}
+
+/** The demo and the real site share this browser's storage, so demo items end with the demo. */
+function leaveDemo(demo: boolean): void {
+  const { fromDemo } = usePublishingStore.getState();
+  if (fromDemo === demo) return;
+  if (fromDemo) clearBrowserData();
+  usePublishingStore.setState({ fromDemo: demo });
 }
 
 /** Shows a new sign-in state right away and drops everything loaded for the previous one. */
@@ -73,6 +86,7 @@ export function useSessionSync(): void {
 
   useEffect(() => {
     if (!data) return;
+    leaveDemo(data.demo);
     adoptAccount(data.account);
     queryClient.removeQueries({
       predicate: ({ queryKey }) => queryKey[0] === 'me' && queryKey[1] !== data.account?.id,

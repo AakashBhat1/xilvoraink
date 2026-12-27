@@ -1,4 +1,5 @@
 import {
+  demoSignInRequestSchema,
   forgotPasswordRequestSchema,
   registerRequestSchema,
   resetPasswordRequestSchema,
@@ -8,17 +9,19 @@ import {
   type SessionState,
   type SignInResult,
 } from '@xilvoraink/contracts';
-import { Hono, type Context } from 'hono';
+import { Hono, type Context, type MiddlewareHandler } from 'hono';
 import { ok } from '../http/envelope';
 import { unauthorized } from '../http/errors';
 import { validateRequest } from '../http/validate';
 import { createRateLimiter } from '../middleware/rateLimit';
 import { clientInfo, type AuthCookies, type SessionVariables } from '../middleware/session';
 import type { AccountService } from '../services/accountService';
+import type { DemoService } from '../services/demoService';
 import type { SessionService, StartedSession } from '../services/sessionService';
 import type { TwoFactorService } from '../services/twoFactorService';
 
 const MINUTE_MS = 60_000;
+const MAX_NEW_VISITORS_PER_DAY = 50;
 
 export interface AuthRoutesDeps {
   accountService: AccountService;
@@ -26,11 +29,13 @@ export interface AuthRoutesDeps {
   twoFactorService: TwoFactorService;
   cookies: AuthCookies;
   /** What every page needs to know about this server. */
-  site: Pick<SessionState, 'registrationOpen' | 'emailDelayed' | 'turnstileSiteKey'>;
+  site: Omit<SessionState, 'account'>;
+  /** Present only in demo mode. */
+  demoService?: DemoService;
 }
 
 export function createAuthRoutes(deps: AuthRoutesDeps): Hono<{ Variables: SessionVariables }> {
-  const { accountService, sessionService, twoFactorService, cookies } = deps;
+  const { accountService, sessionService, twoFactorService, cookies, demoService } = deps;
   const router = new Hono<{ Variables: SessionVariables }>();
 
   // Per visitor. Limits per account live in the services and also hold across addresses.
@@ -88,6 +93,20 @@ export function createAuthRoutes(deps: AuthRoutesDeps): Hono<{ Variables: Sessio
     await signInBrowser(c, session);
     return ok<SignInResult>(c, { status: 'signed_in', account: session.account });
   });
+
+  if (demoService) {
+    const demoLimit = limitTo('demo-sign-in', 100, 15);
+    const visitorLimit = limitTo('demo-visitor', MAX_NEW_VISITORS_PER_DAY, 24 * 60);
+    // Changing sides is free; only a new account counts, so one address cannot use up the demo.
+    const newVisitorLimit: MiddlewareHandler<{ Variables: SessionVariables }> = (c, next) =>
+      c.get('session') ? next() : visitorLimit(c, next);
+    router.post('/demo', demoLimit, newVisitorLimit, validateRequest('json', demoSignInRequestSchema), async (c) => {
+      const { role } = c.req.valid('json');
+      const session = await demoService.signIn(role, c.get('session')?.user, clientInfo(c));
+      await signInBrowser(c, session);
+      return ok<SignInResult>(c, { status: 'signed_in', account: session.account });
+    });
+  }
 
   router.post('/sign-out', async (c) => {
     const token = cookies.readSession(c);

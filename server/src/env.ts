@@ -2,6 +2,7 @@ import { existsSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import * as z from 'zod';
+import { demoDatabaseUrl } from './db/demoDatabase';
 
 const emptyStringToUndefined = (value: unknown): unknown =>
   typeof value === 'string' && value.trim() === '' ? undefined : value;
@@ -17,6 +18,8 @@ export const envSchema = z
       emptyStringToUndefined,
       z.enum(['development', 'test', 'production']).default('development'),
     ),
+    // demo: own database, no email, no Turnstile, and visitors sign in with a button.
+    SITE_MODE: z.preprocess(emptyStringToUndefined, z.enum(['live', 'demo']).default('live')),
     HOST: z.preprocess(
       emptyStringToUndefined,
       z.string().trim().min(1).default('127.0.0.1'),
@@ -128,7 +131,15 @@ export function loadEnv(
       .join('; ');
     throw new Error(`Invalid environment configuration: ${details}`);
   }
-  return parsed.data;
+  const env = parsed.data;
+  if (env.SITE_MODE === 'live') return env;
+  return {
+    ...env,
+    DATABASE_URL: demoDatabaseUrl(env.DATABASE_URL),
+    EMAIL_MODE: 'outbox_sink',
+    TURNSTILE_MODE: 'bypass_test',
+    STAFF_NOTIFY_EMAIL: undefined,
+  };
 }
 
 export function resolveWebDistDir(

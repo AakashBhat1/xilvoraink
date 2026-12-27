@@ -11,9 +11,9 @@ import { createCartRoutes, createOrderRoutes } from './routes/orderRoutes';
 import { createStaffRoutes } from './routes/staffRoutes';
 import type { EmailService } from './services/emailService';
 import type { HumanCheck } from './services/humanCheck';
-import { createInquiryService, FORM_LIMITS } from './services/inquiryService';
+import { createInquiryService, FORM_LIMITS, type InquiryService } from './services/inquiryService';
 import { createNewsletterService } from './services/newsletterService';
-import { createOrderService } from './services/orderService';
+import { createOrderService, type OrderService } from './services/orderService';
 import { createThrottles } from './services/throttles';
 
 export interface DeskDeps {
@@ -31,6 +31,7 @@ export interface Desk {
   cart: Hono;
   orders: Hono<{ Variables: SignedInVariables }>;
   staff: Hono<{ Variables: SignedInVariables }>;
+  services: { orders: OrderService; inquiries: InquiryService };
 }
 
 /** Wires what visitors send to the publisher: orders, messages and newsletter sign-ups. */
@@ -65,5 +66,6 @@ export function createDesk(sql: Sql, deps: DeskDeps): Desk {
     cart: createCartRoutes(orders),
     orders: createOrderRoutes(orders),
     staff: createStaffRoutes({ orders, inquiries, newsletter }),
+    services: { orders, inquiries },
   };
 }
